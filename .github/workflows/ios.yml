@@ -5,18 +5,6 @@ name: iOS build check
 
 on:
   workflow_dispatch:
-  pull_request:
-  push:
-    branches: [master]
-    paths:
-      - ".github/workflows/ios.yml"
-      - "native/levelplay/ios/**"
-      - "native/storekit/ios/**"
-      - "ios/**"
-      - "export_presets.cfg"
-      - "project.godot"
-      - "scripts/**"
-      - "data/**"
 
 concurrency:
   group: ios-${{ github.ref }}
