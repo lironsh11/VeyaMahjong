@@ -32,7 +32,7 @@ env:
 jobs:
   ios-simulator-build:
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -57,6 +57,12 @@ jobs:
         with:
           path: ~/.cache/lishi-godot
           key: godot-src-${{ env.GODOT_TAG }}-v1
+
+      - name: Cache arm64 simulator libgodot
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/lishi-godot/sim-arm64-libs
+          key: godot-ios-sim-arm64-${{ env.GODOT_TAG }}-v1
 
       - name: Cache Godot editor and export templates
         id: godot-cache
@@ -95,12 +101,24 @@ jobs:
           grep -q "app_store_team_id=\"${IOS_DUMMY_TEAM_ID}\"" export_presets.cfg
           "$GODOT" --headless --path . --import || "$GODOT" --headless --path . --editor --quit
           mkdir -p "$EXPORT_DIR"
-          "$GODOT" --headless --path . --export-debug "iOS" "$EXPORT_DIR/LiShiMahjong.ipa" 2>&1 | tee /tmp/godot-export.log
+          # Release export ships the template_release xcframework. The arm64 simulator
+          # libgodot below is template_release, so the two slices match.
+          "$GODOT" --headless --path . --export-release "iOS" "$EXPORT_DIR/LiShiMahjong.ipa" 2>&1 | tee /tmp/godot-export.log
           ls "$EXPORT_DIR"
           test -d "$EXPORT_DIR/LiShiMahjong.xcodeproj"
 
+      - name: Install arm64 simulator libgodot
+        run: |
+          # Stock Godot "simulator" libgodot is x86_64 only. IronSource and Meta
+          # have no x86_64 slice, so the ads link has to be arm64.
+          SIM_LIB_DIR="$(bash .github/scripts/build-godot-ios-arm64-simulator.sh)"
+          bash .github/scripts/install-godot-arm64-simulator-slice.sh "$SIM_LIB_DIR" "$EXPORT_DIR"
+
       - name: CocoaPods + project preparation
-        run: bash native/levelplay/ios/scripts/prepare_xcode_project.sh "$EXPORT_DIR"
+        run: |
+          # Drop FBAudienceNetwork's ios-arm64 (device) folder from the simulator
+          # search path. Otherwise ld loads the device dylib and the build fails.
+          LISHI_SIMULATOR_ARM64=1 bash native/levelplay/ios/scripts/prepare_xcode_project.sh "$EXPORT_DIR"
 
       - name: xcodebuild (iOS Simulator, no signing)
         run: |
@@ -115,7 +133,7 @@ jobs:
             -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$EXPORT_DIR/DerivedData" \
-            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO EXCLUDED_ARCHS=x86_64 \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee /tmp/xcodebuild.log | grep -E "error:|warning: .*(LSLevelPlay|LiShi|levelplay|storekit)|BUILD (SUCCEEDED|FAILED)" || true
           grep -q "BUILD SUCCEEDED" /tmp/xcodebuild.log

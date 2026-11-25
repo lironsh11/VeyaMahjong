@@ -64,11 +64,13 @@ The `.xcframework` binaries are build outputs: `ios/plugins/.gitignore` keeps th
 On a GitHub macOS runner, the workflow:
 1. installs Godot 4.7.2 and its templates;
 2. builds both plugins;
-3. exports the Xcode project with a dummy Team ID (CI checkout only, never committed; override
-   with the repository variable `IOS_DUMMY_TEAM_ID`);
-4. runs `prepare_xcode_project.sh` (`pod install`);
-5. runs `xcodebuild` for the iOS Simulator with `CODE_SIGNING_ALLOWED=NO`;
-6. checks that the app bundle has the plist keys, the 10 `InfoPlist.strings` files and the
+3. exports the Xcode project (release) with a dummy Team ID (CI checkout only, never committed;
+   override with the repository variable `IOS_DUMMY_TEAM_ID`);
+4. compiles an arm64 simulator `libgodot` (the stock template slice is x86_64) and links it in;
+5. runs `prepare_xcode_project.sh` with `LISHI_SIMULATOR_ARM64=1` so Meta's device slice is
+   not on the simulator link path;
+6. runs `xcodebuild` for the arm64 iOS Simulator with `CODE_SIGNING_ALLOWED=NO`;
+7. checks that the app bundle has the plist keys, the 10 `InfoPlist.strings` files and the
    linked plugin symbols.
 
 It catches compile and link errors only. It does not show ads, run consent, ATT or purchases,
