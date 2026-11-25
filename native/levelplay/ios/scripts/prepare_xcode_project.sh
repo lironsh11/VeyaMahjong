@@ -23,6 +23,10 @@ ruby "$HERE/prepare_xcode_project.rb" "$EXPORT_DIR" "$ROOT"
 # PODS_ROOT framework search path that holds a raw .xcframework (and any direct
 # .xcframework/ios-arm64 path) so ld uses XCFrameworkIntermediates instead.
 if [ "${LISHI_SIMULATOR_ARM64:-}" = "1" ]; then
+  # Godot's exported project uses recursive $(SRCROOT)/** in FRAMEWORK_SEARCH_PATHS,
+  # which pulls Pods/**/*.xcframework/ios-arm64 into -F before XCFrameworkIntermediates.
+  # Remove the device-only ios-arm64 slices from Pods so simulator links cannot pick them.
+  find "$EXPORT_DIR/Pods" -type d -path '*.xcframework/ios-arm64' -prune -exec echo "[prepare] removing device slice: {}" \; -exec rm -rf {} +
   python3 - "$EXPORT_DIR/Pods" <<'PY'
 import pathlib, re, sys
 pods_root = pathlib.Path(sys.argv[1])
