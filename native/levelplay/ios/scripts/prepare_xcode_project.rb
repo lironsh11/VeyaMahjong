@@ -41,6 +41,27 @@ target.build_configurations.each do |config|
       config.build_settings[key] = "$(inherited) #{value}"
     end
   end
+
+  # Godot's iOS export sets $(SRCROOT)/** / $(PROJECT_DIR)/** in FRAMEWORK_SEARCH_PATHS
+  # and LIBRARY_SEARCH_PATHS. When Pods/ lives inside the export dir, Xcode expands /**
+  # into Pods/**/*.xcframework/ios-arm64 before XCFrameworkIntermediates, breaking
+  # arm64 simulator links. Scope the recursive search to LiShiMahjong/dylibs/** instead.
+  if ENV['LISHI_SIMULATOR_ARM64'].to_s == '1'
+    %w[FRAMEWORK_SEARCH_PATHS LIBRARY_SEARCH_PATHS].each do |key|
+      value = config.build_settings[key]
+      next if value.nil?
+      items = value.is_a?(Array) ? value : value.to_s.split(/\s+/)
+      rewritten = items.flat_map do |item|
+        clean = item.gsub(/\A"|"\z/, '')
+        if clean =~ /\A\$\((SRCROOT|PROJECT_DIR)\)\/\*\*\z/
+          ['$(PROJECT_DIR)', '$(PROJECT_DIR)/LiShiMahjong/dylibs/**']
+        else
+          [item]
+        end
+      end.uniq
+      config.build_settings[key] = value.is_a?(Array) ? rewritten : rewritten.join(' ')
+    end
+  end
 end
 
 # --- 2. localized InfoPlist.strings ---------------------------------------------------------
