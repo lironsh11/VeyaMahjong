@@ -42,18 +42,23 @@ target.build_configurations.each do |config|
     end
   end
 
-  # Godot's iOS export sets $(SRCROOT)/** / $(PROJECT_DIR)/** in FRAMEWORK_SEARCH_PATHS
-  # and LIBRARY_SEARCH_PATHS. When Pods/ lives inside the export dir, Xcode expands /**
-  # into Pods/**/*.xcframework/ios-arm64 before XCFrameworkIntermediates, breaking
-  # arm64 simulator links. Scope the recursive search to LiShiMahjong/dylibs/** instead.
-  if ENV['LISHI_SIMULATOR_ARM64'].to_s == '1'
+  # Godot's iOS export sets recursive /** (e.g. $(SRCROOT)/**, $(PROJECT_DIR)/**, ./**)
+  # in FRAMEWORK_SEARCH_PATHS / LIBRARY_SEARCH_PATHS (on project and/or target configs).
+  # When Pods/ lives inside the export dir, Xcode expands /** into
+  # Pods/**/*.xcframework/ios-arm64 before XCFrameworkIntermediates, breaking arm64
+  # simulator links. Scope any root recursive search to LiShiMahjong/dylibs/** instead.
+end
+
+if ENV['LISHI_SIMULATOR_ARM64'].to_s == '1'
+  (project.build_configurations + target.build_configurations).each do |config|
     %w[FRAMEWORK_SEARCH_PATHS LIBRARY_SEARCH_PATHS].each do |key|
       value = config.build_settings[key]
       next if value.nil?
       items = value.is_a?(Array) ? value : value.to_s.split(/\s+/)
       rewritten = items.flat_map do |item|
         clean = item.gsub(/\A"|"\z/, '')
-        if clean =~ /\A\$\((SRCROOT|PROJECT_DIR)\)\/\*\*\z/
+        if clean =~ /\A(\.|\$\((SRCROOT|PROJECT_DIR)\))\/\*\*\z/
+          puts "[prepare] #{config.name} #{key}: scoping #{item} -> $(PROJECT_DIR)/LiShiMahjong/dylibs/**"
           ['$(PROJECT_DIR)', '$(PROJECT_DIR)/LiShiMahjong/dylibs/**']
         else
           [item]
