@@ -42,29 +42,31 @@ target.build_configurations.each do |config|
     end
   end
 
-  # Godot's iOS export sets recursive /** (e.g. $(SRCROOT)/**, $(PROJECT_DIR)/**, ./**)
-  # in FRAMEWORK_SEARCH_PATHS / LIBRARY_SEARCH_PATHS (on project and/or target configs).
-  # When Pods/ lives inside the export dir, Xcode expands /** into
-  # Pods/**/*.xcframework/ios-arm64 before XCFrameworkIntermediates, breaking arm64
-  # simulator links. Scope any root recursive search to LiShiMahjong/dylibs/** instead.
 end
 
+# Godot's iOS export sets "FRAMEWORK_SEARCH_PATHS[arch=*]" = ("$(PROJECT_DIR)/**") on the
+# project configs and LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/**") on target
+# configs. When Pods/ lives inside the export dir, Xcode expands /** into
+# Pods/**/*.xcframework/ios-arm64 before XCFrameworkIntermediates, breaking arm64 simulator
+# links. ProcessXCFramework already copies Godot/plugin libs to $(BUILT_PRODUCTS_DIR).
 if ENV['LISHI_SIMULATOR_ARM64'].to_s == '1'
   (project.build_configurations + target.build_configurations).each do |config|
-    %w[FRAMEWORK_SEARCH_PATHS LIBRARY_SEARCH_PATHS].each do |key|
+    config.build_settings.keys.grep(/\A(FRAMEWORK_SEARCH_PATHS|LIBRARY_SEARCH_PATHS)(\[.*\])?\z/).each do |key|
       value = config.build_settings[key]
       next if value.nil?
       items = value.is_a?(Array) ? value : value.to_s.split(/\s+/)
-      rewritten = items.flat_map do |item|
+      remaining = items.reject do |item|
         clean = item.gsub(/\A"|"\z/, '')
-        if clean =~ /\A(\.|\$\((SRCROOT|PROJECT_DIR)\))\/\*\*\z/
-          puts "[prepare] #{config.name} #{key}: scoping #{item} -> $(PROJECT_DIR)/LiShiMahjong/dylibs/**"
-          ['$(PROJECT_DIR)', '$(PROJECT_DIR)/LiShiMahjong/dylibs/**']
-        else
-          [item]
-        end
-      end.uniq
-      config.build_settings[key] = value.is_a?(Array) ? rewritten : rewritten.join(' ')
+        clean == '$(inherited)' || clean =~ /\A(\.|\*\*|(\.|\$\((SRCROOT|PROJECT_DIR)\))\/\*\*)\z/
+      end
+      if key.include?('[') && remaining.empty?
+        puts "[prepare] #{config.name}: deleted #{key} (was #{items.inspect})"
+        config.build_settings.delete(key)
+      else
+        rewritten = (['$(inherited)'] + remaining).uniq
+        puts "[prepare] #{config.name} #{key}: #{items.inspect} -> #{rewritten.inspect}"
+        config.build_settings[key] = value.is_a?(Array) ? rewritten : rewritten.join(' ')
+      end
     end
   end
 end

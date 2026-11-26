@@ -15,6 +15,12 @@ EXPORT_DIR="$(cd "$EXPORT_DIR" && pwd)"
 command -v pod >/dev/null || { echo "CocoaPods not found: brew install cocoapods" >&2; exit 1; }
 
 ruby "$HERE/prepare_xcode_project.rb" "$EXPORT_DIR" "$ROOT"
+if [ "${LISHI_SIMULATOR_ARM64:-}" = "1" ]; then
+  if grep -E -q '\$\((PROJECT_DIR|SRCROOT)\)/\*\*' "$EXPORT_DIR"/*.xcodeproj/project.pbxproj; then
+    echo "[prepare] ERROR: recursive PROJECT_DIR/SRCROOT search path still in project.pbxproj" >&2
+    exit 1
+  fi
+fi
 (cd "$EXPORT_DIR" && pod install --repo-update)
 # CocoaPods puts "${PODS_ROOT}/<Pod>/..." (parent of *.xcframework) on
 # FRAMEWORK_SEARCH_PATHS before "${PODS_XCFRAMEWORKS_BUILD_DIR}/...". Xcode's
@@ -48,6 +54,10 @@ for cfg in pods_root.rglob("*.xcconfig"):
         print(f"[prepare] {cfg.name}: removed {total} raw/device xcframework path(s)")
 print(f"[prepare] simulator link: removed {n} raw/device xcframework search path(s)")
 PY
+  if grep -R -q 'FBAudienceNetwork/Dynamic' "$EXPORT_DIR/Pods/Target Support Files"; then
+    echo "[prepare] ERROR: raw FBAudienceNetwork/Dynamic path still in Pods xcconfigs" >&2
+    exit 1
+  fi
 fi
 if ! grep -R -q 'LiShiStoreKitBridge' "$EXPORT_DIR/Pods/Target Support Files" ; then
   echo "[prepare] LiShiStoreKitBridge is not in the Pods xcconfigs" >&2

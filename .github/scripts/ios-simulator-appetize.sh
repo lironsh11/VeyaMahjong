@@ -45,10 +45,12 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
+  VALIDATE_PRODUCT=NO \
   ARCHS="$APPETIZE_ARCH" \
   ONLY_ACTIVE_ARCH=YES \
   "EXCLUDED_ARCHS=$APPETIZE_EXCLUDED_ARCH" \
-  COMPILER_INDEX_STORE_ENABLE=NO
+  COMPILER_INDEX_STORE_ENABLE=NO \
+  2>&1 | tee "$BUILD_DIR/xcodebuild-appetize.log"
 
 APP_PATH=""
 while IFS= read -r candidate; do
@@ -71,6 +73,15 @@ cp -R "$APP_PATH" "$APPETIZE_STAGING_DIR/"
 STAGED_APP="$APPETIZE_STAGING_DIR/$APP_NAME"
 export APPETIZE_APP_PATH="$STAGED_APP"
 
+if [ -d "$STAGED_APP/Frameworks" ]; then
+  shopt -s nullglob
+  for fw in "$STAGED_APP/Frameworks"/*.framework "$STAGED_APP/Frameworks"/*.dylib; do
+    codesign --force --sign - --timestamp=none "$fw"
+  done
+  shopt -u nullglob
+fi
+codesign --force --sign - --timestamp=none "$STAGED_APP"
+
 if [ -n "${GITHUB_ENV:-}" ]; then
   {
     echo "APPETIZE_APP_PATH=$STAGED_APP"
@@ -89,14 +100,19 @@ if ! grep -q "${APP_NAME}/Info.plist" "$BUILD_DIR/appetize-zip-listing.txt"; the
   exit 1
 fi
 BIN="$STAGED_APP/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$STAGED_APP/Info.plist")"
-file "$BIN"
-if ! file "$BIN" | grep -q "$APPETIZE_ARCH"; then
-  echo "ERROR: Simulator binary is not $APPETIZE_ARCH." >&2
-  exit 1
-fi
+BIN_INFO="$(file "$BIN")"
+echo "$BIN_INFO"
+case "$BIN_INFO" in
+  *"$APPETIZE_ARCH"*) ;;
+  *)
+    echo "ERROR: Simulator binary is not $APPETIZE_ARCH." >&2
+    exit 1
+    ;;
+esac
 if [ "${APPETIZE_WITH_ADS:-}" = "1" ]; then
-  if ! find "$STAGED_APP" \( -iname '*IronSource*' -o -iname '*FBAudienceNetwork*' -o -iname '*UnityAds*' \) | grep -q . \
-    && ! nm -gU "$BIN" | grep -E -q 'IronSource|LevelPlay|FBAd|FBAudience'; then
+  FOUND_FW="$(find "$STAGED_APP" \( -iname '*IronSource*' -o -iname '*FBAudienceNetwork*' -o -iname '*UnityAds*' \) -print -quit || true)"
+  nm -gU "$BIN" > "$BUILD_DIR/appetize-symbols.txt" || true
+  if [ -z "$FOUND_FW" ] && ! grep -E -q 'IronSource|LevelPlay|FBAd|FBAudience' "$BUILD_DIR/appetize-symbols.txt"; then
     echo "ERROR: arm64 Appetize app has no IronSource/Meta binary. Ads will not show." >&2
     find "$STAGED_APP" -iname '*.framework' -o -iname '*.a' >&2 || true
     exit 1

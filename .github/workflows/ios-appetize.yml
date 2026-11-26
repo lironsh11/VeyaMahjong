@@ -57,6 +57,21 @@ jobs:
       - name: Export Godot iOS and package Appetize
         run: bash .github/scripts/godot-ios-appetize-run.sh
 
+      - name: Upload diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-appetize-logs-${{ github.run_number }}
+          path: |
+            build/xcodebuild-appetize.log
+            build/godot-export.log
+            build/godot-import.log
+            build/ios/Podfile
+            build/ios/LiShiMahjong.xcodeproj/project.pbxproj
+            build/ios/Pods/Target Support Files/Pods-LiShiMahjong/*.xcconfig
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload Appetize simulator .app
         uses: actions/upload-artifact@v4
         with:

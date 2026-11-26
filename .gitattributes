@@ -3,3 +3,4 @@
 codemagic.yaml text eol=lf
 .github/workflows/*.yml text eol=lf
 ios/exportOptions.plist text eol=lf
+*.rb text eol=lf
