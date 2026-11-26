@@ -1,4 +1,4 @@
-# iOS — Godot 4.7.2 TestFlight (manual). Same pipeline as codemagic.yaml.
+# iOS — Godot 4.7.2 TestFlight (manual dispatch). Same pipeline as codemagic.yaml.
 # The unsigned compile check stays in ios.yml and does not need these secrets.
 name: iOS — Godot TestFlight
 
