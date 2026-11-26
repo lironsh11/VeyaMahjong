@@ -48,16 +48,14 @@ for cfg in pods_root.rglob("*.xcconfig"):
     # Count actual removals from pods_var_pat
     removed_vars = len(pods_var_pat.findall(new)) - len(pods_var_pat.findall(new2))
     total = k + removed_vars
+    if "FBAudienceNetwork/Dynamic" in new2:
+        sys.exit(f"[prepare] ERROR: raw FBAudienceNetwork/Dynamic still in {cfg}")
     if total:
         cfg.write_text(new2)
         n += total
         print(f"[prepare] {cfg.name}: removed {total} raw/device xcframework path(s)")
 print(f"[prepare] simulator link: removed {n} raw/device xcframework search path(s)")
 PY
-  if grep -R -q 'FBAudienceNetwork/Dynamic' "$EXPORT_DIR/Pods/Target Support Files"; then
-    echo "[prepare] ERROR: raw FBAudienceNetwork/Dynamic path still in Pods xcconfigs" >&2
-    exit 1
-  fi
 fi
 if ! grep -R -q 'LiShiStoreKitBridge' "$EXPORT_DIR/Pods/Target Support Files" ; then
   echo "[prepare] LiShiStoreKitBridge is not in the Pods xcconfigs" >&2
