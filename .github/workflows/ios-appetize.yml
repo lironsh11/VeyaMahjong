@@ -1,4 +1,4 @@
-# iOS Simulator zip for Appetize. No App Store Connect secrets.
+# iOS Simulator zip for Appetize (arm64 + LevelPlay/Meta). No App Store Connect secrets.
 name: iOS — Godot Appetize
 
 on:
