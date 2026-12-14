@@ -35,12 +35,14 @@ if [ "${IOS_CUSTOM_TEMPLATE:-0}" = "1" ]; then
   export IOS_CUSTOM_TEMPLATE_ZIP="$CUSTOM_TPL_DIR/godot_ios.zip"
 fi
 
-echo "=== Build iOS plugins (LevelPlayBanner, LiShiStoreKit) ==="
+echo "=== Build iOS plugins (LevelPlayBanner, LiShiStoreKit, LiShiNotifications) ==="
 export GODOT_TAG GODOT_SRC
 bash "$REPO_ROOT/native/levelplay/ios/build.sh"
 bash "$REPO_ROOT/native/storekit/ios/build.sh"
+bash "$REPO_ROOT/native/notifications/ios/build.sh"
 test -d "$REPO_ROOT/ios/plugins/LevelPlayBanner/LevelPlayBanner.release.xcframework"
 test -d "$REPO_ROOT/ios/plugins/LiShiStoreKit/LiShiStoreKit.release.xcframework"
+test -d "$REPO_ROOT/ios/plugins/LiShiNotifications/LiShiNotifications.release.xcframework"
 
 echo "=== Resolve iOS build and marketing version ==="
 # shellcheck source=ios-resolve-versions.sh

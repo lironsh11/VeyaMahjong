@@ -18,6 +18,7 @@ func build() -> void:
 
 	_section(t("section_general"))
 	_language_row()
+	_notifications_row()
 
 	_section(t("section_sound"))
 	_toggle_row(t("music"), "music_on")
@@ -144,6 +145,18 @@ func _language_row() -> void:
 		GameState.save_now()
 		LocalizationService.apply_setting(code))
 	_row(t("language"), ob)
+
+
+func _notifications_row() -> void:
+	var cb := CheckButton.new()
+	cb.button_pressed = NotificationService.is_enabled()
+	cb.custom_minimum_size = Vector2(80, 52)
+	cb.focus_mode = Control.FOCUS_ALL
+	AccessibilityService.set_access_name(cb, t("notif_setting_label"))
+	cb.toggled.connect(func(on: bool) -> void:
+		AudioService.play("tap")
+		NotificationService.set_enabled(on))
+	_row(t("notif_setting_label"), cb, t("notif_setting_note"))
 
 
 func _graphics_row() -> void:

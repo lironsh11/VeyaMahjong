@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <meta-data
+            android:name="org.godotengine.plugin.v2.LiShiNotifications"
+            android:value="com.veyamahjong.notifications.LiShiNotificationsPlugin" />
+
+        <receiver
+            android:name="com.veyamahjong.notifications.LiShiNotificationsPlugin$AlarmReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

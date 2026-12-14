@@ -665,6 +665,16 @@ func float_text(text: String, color: Color) -> void:
 	_float_text(text, Vector2(size.x * 0.5, TRAY_H * 0.3), color, UITheme.FONT_H2)
 
 
+func play_harmony_milestone(combo: int) -> void:
+	## Subtle floating harmony sparkle near the tray/HUD at milestone combos (4, 6, 8).
+	if not AccessibilityService.effects_on():
+		return
+	var center := Vector2(size.x * 0.5, TRAY_H + COMBO_BAR_H)
+	_spawn_flipbook("gold_twinkle", center, 96.0)
+	if _anim():
+		_float_text("✨ ×%d" % combo, Vector2(size.x * 0.5, TRAY_H * 0.25), UITheme.VIOLET.lightened(0.45), UITheme.FONT_H2)
+
+
 func set_slot_marks(colors: Array) -> void:
 	## A coloured dot under each tray tile showing who put it there (Play Together). Colors may
 	## hold null for unknown. An empty array removes the marks.

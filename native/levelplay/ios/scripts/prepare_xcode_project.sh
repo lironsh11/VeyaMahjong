@@ -61,4 +61,8 @@ if ! grep -R -q 'LiShiStoreKitBridge' "$EXPORT_DIR/Pods/Target Support Files" ; 
   echo "[prepare] LiShiStoreKitBridge is not in the Pods xcconfigs" >&2
   exit 1
 fi
+if ! grep -R -q 'LiShiNotificationsBridge' "$EXPORT_DIR/Pods/Target Support Files" ; then
+  echo "[prepare] LiShiNotificationsBridge is not in the Pods xcconfigs" >&2
+  exit 1
+fi
 echo "[prepare] Done. Open $(ls -d "$EXPORT_DIR"/*.xcworkspace | head -n 1)"

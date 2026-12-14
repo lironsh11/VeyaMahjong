@@ -320,6 +320,9 @@ func _on_won() -> void:
 	if _won:
 		return
 	_won = true
+	_stop_auto_finish()
+	if _auto_finish_row != null:
+		_auto_finish_row.visible = false
 	board.input_enabled = false
 	var fin := Scoring.final(session.score, level.tiles.size(), session.stats)
 	var stats := {"score": int(fin.score), "stars": int(fin.stars), "clean_bonus": int(fin.bonus),
@@ -356,6 +359,7 @@ func _open_free_win(stats: Dictionary, best: bool) -> void:
 		box.add_child(UIKit.label(t("clean_bonus", {"count": int(stats.clean_bonus)}), UITheme.FONT_SMALL, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER, false))
 	if best:
 		box.add_child(UIKit.label(t("new_best_score"), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER, false))
+	var duet_team_ups := 0
 	if kind == "duet":
 		var s := DuetTurns.summary(session.history, first)
 		for i in 2:
@@ -367,12 +371,25 @@ func _open_free_win(stats: Dictionary, best: bool) -> void:
 			row.add_child(nl)
 			row.add_child(UIKit.label(t("duet_pairs_n", {"count": int(s.pairs[i])}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER, false))
 			box.add_child(row)
-		var team_ups := int(s.team_ups[0]) + int(s.team_ups[1])
-		if team_ups > 0:
-			box.add_child(UIKit.label(t("duet_team_ups_n", {"count": team_ups}), UITheme.FONT_SMALL, true, UITheme.GOLD.darkened(0.25), HORIZONTAL_ALIGNMENT_CENTER, false))
+		duet_team_ups = int(s.team_ups[0]) + int(s.team_ups[1])
+		if duet_team_ups > 0:
+			box.add_child(UIKit.label(t("duet_team_ups_n", {"count": duet_team_ups}), UITheme.FONT_SMALL, true, UITheme.GOLD.darkened(0.25), HORIZONTAL_ALIGNMENT_CENTER, false))
 	if bool(GameState.setting("show_timer")):
 		box.add_child(UIKit.label(t("time_taken", {"time": _fmt_time(int(stats.elapsed_ms))}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
 	box.add_child(code_row(code))
+	if kind == "duet":
+		var url := StudioCode.share_url()
+		box.add_child(UIKit.button(t("duet_share_btn"), "gold", "small", func() -> void:
+			DisplayServer.clipboard_set(t("duet_share_invite", {
+				"player_one": FreePlayService.player_name(0),
+				"player_two": FreePlayService.player_name(1),
+				"score": int(stats.score),
+				"team_ups": duet_team_ups,
+				"code": code,
+				"url": url,
+			}))
+			AnalyticsService.track("board_invite_shared", {"kind": "duet"})
+			Router.toast(t("duet_share_copied"))))
 	m.add_content(box)
 	if kind == "duet":
 		m.add_action(t("duet_new_board"), "new", "green")
@@ -405,7 +422,8 @@ static func code_row(p_code: String) -> Control:
 	AccessibilityService.set_access_name(l, LocalizationService.t("studio_code_label") + " " + p_code)
 	row.add_child(l)
 	var copy := UIKit.button(LocalizationService.t("copy_code"), "cream", "small", func() -> void:
-		DisplayServer.clipboard_set(LocalizationService.t("studio_share_text", {"code": p_code}))
+		DisplayServer.clipboard_set(LocalizationService.t("share_board_invite", {"code": p_code, "url": StudioCode.share_url()}))
+		AnalyticsService.track("board_invite_shared", {"kind": "code_row"})
 		Router.toast(LocalizationService.t("code_copied")))
 	AccessibilityService.set_access_name(copy, LocalizationService.t("a11y_copy_code"))
 	row.add_child(copy)

@@ -17,6 +17,9 @@ signal inventory_changed(item: String)
 
 const PATH := "res://data/config/economy.json"
 const AD_LEDGER_KEEP := 400  ## newest ad grant ids kept (ids are monotonic, so old ones can't recur)
+const PIGGY_MIN := 1200
+const PIGGY_MAX := 3000
+const PIGGY_PER_LEVEL := 25
 
 var cfg: Dictionary = {}
 
@@ -71,6 +74,54 @@ func count(item: String) -> int:
 
 func has_grant(grant_id: String) -> bool:
 	return _econ().ledger.has(grant_id)
+
+
+# --- Jade Piggy Bank ------------------------------------------------------------------
+
+func piggy_coins() -> int:
+	return int(_econ().get("piggy_coins", 0))
+
+
+func piggy_broken() -> int:
+	return int(_econ().get("piggy_broken", 0))
+
+
+func piggy_is_ready() -> bool:
+	return piggy_coins() >= PIGGY_MIN
+
+
+func piggy_is_full() -> bool:
+	return piggy_coins() >= PIGGY_MAX
+
+
+func add_piggy_coins(grant_id: String, amount: int) -> int:
+	if grant_id == "" or amount <= 0 or has_grant(grant_id):
+		return 0
+	var e := _econ()
+	var cur := piggy_coins()
+	var next := mini(PIGGY_MAX, cur + amount)
+	var added := maxi(0, next - cur)
+	e["piggy_coins"] = next
+	e.ledger[grant_id] = int(Time.get_unix_time_from_system())
+	GameState.save_now()
+	if added > 0:
+		wallet_changed.emit()
+	return added
+
+
+func break_piggy_bank(tx: String) -> int:
+	if tx == "":
+		return 0
+	var payout := maxi(PIGGY_MIN, piggy_coins())
+	if not grant("iap:" + tx, {"coins": payout}, "piggy_bank"):
+		return 0
+	var e := _econ()
+	e["piggy_coins"] = 0
+	e["piggy_broken"] = piggy_broken() + 1
+	GameState.save_now()
+	AnalyticsService.track("piggy_bank_broken", {"coins": payout})
+	wallet_changed.emit()
+	return payout
 
 
 # --- adding ---------------------------------------------------------------------------

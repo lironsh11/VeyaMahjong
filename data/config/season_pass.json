@@ -1,0 +1,28 @@
+{
+  "points_per_tier": 50,
+  "max_tiers": 20,
+  "points_per_level": 10,
+  "points_per_daily": 15,
+  "tiers": [
+    {"tier": 1, "free": {"coins": 40}, "vip": {"coins": 150}},
+    {"tier": 2, "free": {"undo": 1}, "vip": {"coins": 180, "extra_slot": 1}},
+    {"tier": 3, "free": {"coins": 50}, "vip": {"hint": 2}},
+    {"tier": 4, "free": {"hint": 1}, "vip": {"coins": 220, "shuffle": 2}},
+    {"tier": 5, "free": {"coins": 60}, "vip": {"coins": 250, "card": 1}},
+    {"tier": 6, "free": {"shuffle": 1}, "vip": {"extra_slot": 1, "hint": 2}},
+    {"tier": 7, "free": {"coins": 70}, "vip": {"coins": 280}},
+    {"tier": 8, "free": {"undo": 1}, "vip": {"shuffle": 2, "extra_slot": 1}},
+    {"tier": 9, "free": {"coins": 80}, "vip": {"coins": 320}},
+    {"tier": 10, "free": {"coins": 100, "card": 1}, "vip": {"coins": 400, "extra_slot": 1, "card": 1}},
+    {"tier": 11, "free": {"hint": 1}, "vip": {"coins": 340, "hint": 2}},
+    {"tier": 12, "free": {"coins": 90}, "vip": {"shuffle": 2, "extra_slot": 1}},
+    {"tier": 13, "free": {"shuffle": 1}, "vip": {"coins": 360}},
+    {"tier": 14, "free": {"coins": 100}, "vip": {"hint": 2, "extra_slot": 2}},
+    {"tier": 15, "free": {"undo": 1}, "vip": {"coins": 420, "card": 1}},
+    {"tier": 16, "free": {"coins": 110}, "vip": {"shuffle": 2, "hint": 2}},
+    {"tier": 17, "free": {"hint": 1}, "vip": {"coins": 460}},
+    {"tier": 18, "free": {"coins": 120}, "vip": {"extra_slot": 2, "shuffle": 2}},
+    {"tier": 19, "free": {"shuffle": 1}, "vip": {"coins": 520, "hint": 2}},
+    {"tier": 20, "free": {"coins": 150, "card": 1}, "vip": {"coins": 600, "extra_slot": 2, "card": 1}}
+  ]
+}

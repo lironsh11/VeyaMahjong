@@ -159,3 +159,116 @@ func test_v4_migration_drops_old_level_board() -> void:
 	check(m.progress.completed.has("5"), "progress kept")
 	var old2 := {"schema_version": 3, "settings": {}, "active_session": {"mode": "daily", "key": "daily:2026-10-19", "session": {}}}
 	check_eq(str(GameState.migrate(old2).active_session.mode), "daily", "daily snapshot left to its own checks")
+
+
+# --- Smart rating prompt ---------------------------------------------------------------
+
+func test_rating_prompt_state_transitions() -> void:
+	_reset()
+	check(not ProgressionService.should_prompt_rating(4, true), "not before level 5")
+	check(not ProgressionService.should_prompt_rating(5, false), "never on replay")
+	check(ProgressionService.should_prompt_rating(5, true), "prompts at level 5 first clear")
+	ProgressionService.record_rating_prompt(5, false)
+	check(not ProgressionService.should_prompt_rating(5, true), "does not re-prompt at level 5")
+	check(not ProgressionService.should_prompt_rating(17, true), "waits until level 18 after later")
+	check(ProgressionService.should_prompt_rating(18, true), "re-prompts once at level 18")
+	ProgressionService.record_rating_prompt(18, false)
+	check(not ProgressionService.should_prompt_rating(18, true), "stops after 2 prompts")
+	# Accepting rate_now at level 5 stops all future prompts.
+	_reset()
+	check(ProgressionService.should_prompt_rating(5, true))
+	ProgressionService.record_rating_prompt(5, true)
+	check(not ProgressionService.should_prompt_rating(18, true), "stops permanently once rated")
+
+
+# --- Phase 2: Harmony Flow Bonus & Special Tiles --------------------------------------
+
+func test_special_tiles_assignment_and_resync() -> void:
+	var l7 := ContentService.get_level(7)
+	var st7 := l7.build_state()
+	var sp7 := SpecialTiles.assign(7, st7)
+	check(sp7.golden.is_empty(), "no golden pair before level 8")
+	check(sp7.mystery.is_empty(), "no mystery tiles before level 101")
+
+	var l8 := ContentService.get_level(8)
+	var st8 := l8.build_state()
+	var sp8 := SpecialTiles.assign(8, st8)
+	check_eq(sp8.golden.size(), 2, "level 8 gets a golden pair")
+	check_eq(st8.keys[sp8.golden[0]], st8.keys[sp8.golden[1]], "golden pair shares match key")
+	check(sp8.mystery.is_empty(), "no mystery tiles on level 8")
+	var sp8_again := SpecialTiles.assign(8, l8.build_state())
+	check_eq(sp8.golden, sp8_again.golden, "golden assignment is deterministic")
+
+	var l105 := ContentService.get_level(105)
+	var st105 := l105.build_state()
+	var sp105 := SpecialTiles.assign(105, st105)
+	check_eq(sp105.golden.size(), 2, "world 2 gets golden pair")
+	check(sp105.mystery.size() >= 1 and sp105.mystery.size() <= SpecialTiles.MYSTERY_MAX_COUNT, "world 2 gets up to 4 mystery tiles")
+	for idx in sp105.mystery:
+		check(not st105.is_free(idx), "mystery tile %d starts blocked" % idx)
+		check(not sp105.golden.has(idx), "mystery tile never overlaps golden pair")
+
+	# Resync after shuffle preserves a valid golden pair for golden_key.
+	var g := GameSession.start(l8)
+	var res := g.shuffle()
+	check(res.ok)
+	var synced := SpecialTiles.resync_golden(g.state, int(sp8.golden_key), sp8.golden, g.tray)
+	check_eq(synced.size(), 2)
+	check_eq(g.state.keys[synced[0]], int(sp8.golden_key))
+	check_eq(g.state.keys[synced[1]], int(sp8.golden_key))
+
+
+func test_harmony_and_golden_bonuses_are_idempotent() -> void:
+	_reset()
+	check_eq(Scoring.harmony_bonus(3), 0)
+	check_eq(Scoring.harmony_bonus(4), 5)
+	check_eq(Scoring.harmony_bonus(6), 10)
+	check_eq(Scoring.harmony_bonus(8), 15)
+
+	var c0 := EconomyService.coins()
+	var stats := _clean()
+	stats["best_combo"] = 6
+	stats["golden_cleared"] = 1
+	var r1 := ProgressionService.complete_level(8, stats)
+	check_eq(int(r1.harmony_bonus), 10, "combo 6 pays harmony bonus on first clear")
+	check_eq(int(r1.golden_bonus), 15, "golden pair pays 15 coins")
+	var expect := c0 + EconomyService.level_reward(8) + 10 + 15
+	check_eq(EconomyService.coins(), expect)
+
+	# Replaying the same level cannot farm harmony or golden bonus again.
+	var r2 := ProgressionService.complete_level(8, stats)
+	check_eq(int(r2.harmony_bonus), 0, "replay cannot farm harmony bonus")
+	check_eq(int(r2.golden_bonus), 0, "replay cannot farm golden bonus")
+	check_eq(EconomyService.coins(), expect)
+
+	# Undoing a golden pair match in GameSession clears golden_cleared flag.
+	var row := level_from_rows(["X.X.X.X"], [], ["circle_1", "circle_1", "circle_2", "circle_2"])
+	var gs := GameSession.start(row)
+	gs.tap(0)
+	gs.tap(1)
+	gs.mark_golden_cleared()
+	check_eq(int(gs.stats.golden_cleared), 1)
+	check(gs.undo().t == "p")
+	check_eq(int(gs.stats.golden_cleared), 0, "undo reverts golden_cleared")
+
+
+func test_gameplay_screen_phase2_ui() -> void:
+	_reset()
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	for lvl in [8, 105]:
+		Router.params = {"mode": "level", "level": lvl, "restart": true}
+		var scr: Control = load(Router.SCREENS["gameplay"]).instantiate()
+		root.add_child(scr)
+		check(scr.session != null and scr.board != null, "level %d built" % lvl)
+		check(scr.get("_btn_auto_finish") != null, "auto_finish button exists on level %d" % lvl)
+		check(not scr.get("_auto_finish_row").visible, "auto_finish hidden at start on level %d" % lvl)
+		check_eq(scr.controller.golden_tiles.size(), 2, "level %d has golden pair" % lvl)
+		if lvl >= 101:
+			check(not scr.controller.mystery_tiles.is_empty(), "level %d has mystery tiles" % lvl)
+		scr._open_win({"first_time": true, "light_awarded": true, "lights": 1, "next_progress": Vector2i(1, 5),
+			"discoveries": [], "themes": [], "backs": [], "coins": 20, "world_bonus": 0, "harmony_bonus": 10, "golden_bonus": 15},
+			{"score": 250, "stars": 3, "clean_bonus": 50, "best_combo": 6, "elapsed_ms": 10000})
+		root.remove_child(scr)
+		scr.free()
+	Router.params = {}
+	_reset()

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "set_reward": {
+    "coins": 500,
+    "hint": 2,
+    "shuffle": 2
+  },
+  "sets": [
+    {
+      "world": "aurora_garden",
+      "cards": [
+        {"id": "ag_1", "discovery_id": "ag_stone_path"},
+        {"id": "ag_2", "discovery_id": "ag_flower_bed"},
+        {"id": "ag_3", "discovery_id": "ag_sakura_tree"},
+        {"id": "ag_4", "discovery_id": "ag_pond"},
+        {"id": "ag_5", "discovery_id": "ag_stone_lantern"},
+        {"id": "ag_6", "discovery_id": "ag_pagoda"}
+      ]
+    },
+    {
+      "world": "pearl_coast",
+      "cards": [
+        {"id": "pc_1", "discovery_id": "pc_shell"},
+        {"id": "pc_2", "discovery_id": "pc_coral"},
+        {"id": "pc_3", "discovery_id": "pc_pearl"},
+        {"id": "pc_4", "discovery_id": "pc_leaf_tree"},
+        {"id": "pc_5", "discovery_id": "pc_lotus"},
+        {"id": "pc_6", "discovery_id": "pc_blossom_white"}
+      ]
+    },
+    {
+      "world": "crystal_nocturne",
+      "cards": [
+        {"id": "cn_1", "discovery_id": "cn_lantern"},
+        {"id": "cn_2", "discovery_id": "cn_crystal_cluster"},
+        {"id": "cn_3", "discovery_id": "cn_pond"},
+        {"id": "cn_4", "discovery_id": "cn_blossom_blue"},
+        {"id": "cn_5", "discovery_id": "cn_maple_tree"},
+        {"id": "cn_6", "discovery_id": "cn_pagoda_night"}
+      ]
+    },
+    {
+      "world": "jade_bamboo_valley",
+      "cards": [
+        {"id": "jb_1", "discovery_id": "jb_bamboo"},
+        {"id": "jb_2", "discovery_id": "jb_koi"},
+        {"id": "jb_3", "discovery_id": "jb_lotus"},
+        {"id": "jb_4", "discovery_id": "jb_bridge"},
+        {"id": "jb_5", "discovery_id": "jb_stone_lantern"},
+        {"id": "jb_6", "discovery_id": "jb_pagoda"}
+      ]
+    },
+    {
+      "world": "sunset_lotus_palace",
+      "cards": [
+        {"id": "sl_1", "discovery_id": "sl_lotus"},
+        {"id": "sl_2", "discovery_id": "sl_maple_leaves"},
+        {"id": "sl_3", "discovery_id": "sl_fan"},
+        {"id": "sl_4", "discovery_id": "sl_pagoda"},
+        {"id": "sl_5", "discovery_id": "sl_lantern"},
+        {"id": "sl_6", "discovery_id": "sl_flower"}
+      ]
+    },
+    {
+      "world": "frostlight_village",
+      "cards": [
+        {"id": "fv_1", "discovery_id": "fv_snow_house"},
+        {"id": "fv_2", "discovery_id": "fv_snow_tree"},
+        {"id": "fv_3", "discovery_id": "fv_snowflake"},
+        {"id": "fv_4", "discovery_id": "fv_stone_lantern"},
+        {"id": "fv_5", "discovery_id": "fv_bridge"},
+        {"id": "fv_6", "discovery_id": "fv_pagoda"}
+      ]
+    }
+  ]
+}

@@ -53,6 +53,8 @@ var _pressing: bool = false
 var _dragged: bool = false
 var _hi_res: bool = false
 var input_enabled: bool = true
+var _golden_tiles := PackedInt32Array()
+var _mystery_tiles := PackedInt32Array()
 
 
 func _ready() -> void:
@@ -250,12 +252,43 @@ func _emit_tap(p: Vector2) -> void:
 
 # --- visual state API used by the gameplay controller --------------------------------
 
+func set_special_tiles(golden: PackedInt32Array, mystery: PackedInt32Array) -> void:
+	_golden_tiles = golden.duplicate()
+	_mystery_tiles = mystery.duplicate()
+	for i in tiles.size():
+		var tv := tiles[i]
+		if tv == null or tv.body == null:
+			continue
+		tv.set_golden(_golden_tiles.has(i))
+		tv.set_mystery(_mystery_tiles.has(i) and not state.is_removed(i) and not state.is_free(i), false)
+
+
+func update_golden_tiles(golden: PackedInt32Array) -> void:
+	_golden_tiles = golden.duplicate()
+	for i in tiles.size():
+		var tv := tiles[i]
+		if tv == null or tv.body == null:
+			continue
+		tv.set_golden(_golden_tiles.has(i))
+
+
+func play_golden_fx(tile_a: int, tile_b: int) -> void:
+	if not AccessibilityService.effects_on():
+		return
+	for idx in [tile_a, tile_b]:
+		if idx >= 0 and idx < tiles.size() and tiles[idx] != null:
+			var center := tiles[idx].base_pos + tiles[idx].size * 0.5
+			_spawn_fx("gold_twinkle", center, maxf(90.0, tile_w * 1.4))
+
+
 func refresh_free() -> void:
 	for i in tiles.size():
 		var tv := tiles[i]
 		if tv == null or tv.body == null:
 			continue
 		tv.set_dimmed(highlight_free and not state.is_removed(i) and not state.is_free(i), high_contrast)
+		if _mystery_tiles.has(i) and not state.is_removed(i):
+			tv.set_mystery(not state.is_free(i), _anim())
 	if _debug != null:
 		_debug.queue_redraw()
 

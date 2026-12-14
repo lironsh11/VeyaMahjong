@@ -78,6 +78,18 @@ func build() -> void:
 		iv.add_child(ad)
 	elif np.x >= 0:
 		AdsService.load_rewarded("bloom_bonus")
+	var harvest_amt := RetentionService.harvest_amount()
+	if harvest_amt > 0:
+		if RetentionService.can_claim_harvest():
+			iv.add_child(UIKit.button(t("bloom_harvest_btn", {"coins": harvest_amt}), "gold", "small", func() -> void:
+				var gained := RetentionService.claim_harvest()
+				if gained > 0:
+					AudioService.play("coin")
+					AccessibilityService.haptic("win")
+					Router.toast(t("bloom_harvest_claimed", {"coins": gained}))
+					_rebuild()))
+		else:
+			iv.add_child(UIKit.label(t("bloom_harvest_done", {"coins": harvest_amt}), UITheme.FONT_SMALL, false, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
 	root.add_child(info)
 	root.add_child(UIKit.spacer(0, true))
 	var cap_panel := UIKit.panel("HudPill")
@@ -156,6 +168,18 @@ func _on_deco(b: Control, idx: int, _did: String, sprite: String) -> void:
 			var tw := b.create_tween()
 			tw.tween_property(b, "scale", Vector2(1.1, 0.92), 0.08)
 			tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if AccessibilityService.effects_on():
+			var frames := ContentService.effect_frames("petal_pop")
+			if frames.is_empty():
+				frames = ContentService.effect_frames("gold_twinkle")
+			if not frames.is_empty() and is_instance_valid(_stage):
+				var fx := UIKit.texrect(frames[0])
+				_stage.add_child(fx)
+				fx.size = b.size
+				fx.position = b.position
+				var ft := fx.create_tween()
+				ft.tween_method(func(f: float) -> void: fx.texture = frames[clampi(int(f), 0, frames.size() - 1)], 0.0, float(frames.size()), 0.55)
+				ft.tween_callback(fx.queue_free)
 	else:
 		AudioService.play("tap")
 		var per := ContentService.lights_per_discovery()

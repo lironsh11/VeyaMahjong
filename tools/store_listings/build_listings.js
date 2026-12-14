@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'STORE_LISTINGS');
-const VERSION = '1.1.4';
+const VERSION = '1.1.5';
 const LIMITS = {name: 30, short: 80, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 500};
 const chars = (s) => [...s].length;
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -16,11 +16,11 @@ const bytes = (s) => Buffer.byteLength(s, 'utf8');
 const L = {
   en: {
     title: 'English (en)', locales: 'Google Play `en-US` (copy to `en-GB` / `en-AU` / `en-CA` if desired) · Apple `English (U.S.)` (copy to `English (U.K.)` etc.)',
-    name: 'LiShi Mahjong',
-    short: 'Calm Mahjong tile puzzles for 1 or 2 players. Build boards, share codes.',
-    subtitle: 'Play Together · Build & Share',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Calm Mahjong Solitaire with large tiles. Play solo, 2-player, or build boards.',
+    subtitle: 'Zen Tile Match · 1-2 Players',
     promo: 'New: Play Together – two players, one phone, one board. And Board Studio – build a board, our solver proves it can be cleared, share it as a code.',
-    keywords: 'co-op,pass and play,2 player,family,level maker,builder,share code,tile,solitaire,daily,zen',
+    keywords: 'mahjong,solitaire,tile,match,puzzle,zen,brain,classic,offline,large,2 player,co-op,daily',
     description: `LiShi Mahjong is a calm Mahjong tile puzzle you can play on your own, side by side with someone you love, or on boards you build yourself.
 
 PLAY TOGETHER
@@ -61,11 +61,11 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   he: {
     title: 'Hebrew (he)', locales: 'Google Play `iw-IL` · Apple `Hebrew`',
-    name: 'LiShi Mahjong',
-    short: "פאזל אריחי מהג'ונג רגוע לשחקן אחד או לשניים. בונים לוחות ומשתפים בקוד.",
-    subtitle: 'משחק בשניים · בונים ומשתפים',
+    name: "LiShi: מהג'ונג סוליטר",
+    short: "מהג'ונג סוליטר רגוע עם אריחים גדולים. שחקו לבד, בשניים או בנו לוחות משלכם.",
+    subtitle: 'התאמת אריחים · 1-2 שחקנים',
     promo: 'חדש: משחק בשניים – שני שחקנים, טלפון אחד ולוח אחד. וגם סטודיו לוחות – בונים לוח, הפותר מוכיח שאפשר לפנות אותו, ומשתפים אותו בקוד.',
-    keywords: 'בשניים,משפחה,זוגי,אריחים,פאזל,יומי,לוחות,קוד,רגוע',
+    keywords: "מהג'ונג,סוליטר,אריחים,פאזל,בשניים,אופליין,רגוע,יומי",
     description: `LiShi Mahjong הוא פאזל אריחי מהג'ונג רגוע שאפשר לשחק לבד, יחד עם מישהו קרוב, או על לוחות שבונים בעצמכם.
 
 משחק בשניים
@@ -105,11 +105,11 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   ja: {
     title: 'Japanese (ja)', locales: 'Google Play `ja-JP` · Apple `Japanese`',
-    name: 'LiShi Mahjong',
-    short: '1人でも2人でも遊べる、やさしい麻雀牌パズル。盤面を作ってコードで共有。',
-    subtitle: 'ふたりで遊ぶ・作って共有',
+    name: 'LiShi: 麻雀ソリティア',
+    short: '大きな牌で見やすい麻雀ソリティア。1人でも2人でも遊べて、盤面作成と共有も。',
+    subtitle: '大きな牌・1〜2人・盤面作成',
     promo: '新登場：ふたりで遊ぶ ― 1台のスマホ、1つの盤面をふたりで。ボードスタジオ ― 盤面を作ると、ソルバーがクリアできることを証明。コードで共有できます。',
-    keywords: '麻雀,ソリティア,協力,ふたり,家族,パズル,牌,デイリー',
+    keywords: '麻雀,ソリティア,牌,パズル,脳トレ,オフライン,2人,協力,定番,デイリー',
     description: `LiShi Mahjong は、ひとりでも、大切な人と並んでも、自分で作った盤面でも遊べる、やさしい麻雀牌パズルです。
 
 ふたりで遊ぶ
@@ -146,11 +146,11 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   ko: {
     title: 'Korean (ko)', locales: 'Google Play `ko-KR` · Apple `Korean`',
-    name: 'LiShi Mahjong',
-    short: '혼자서도 둘이서도 즐기는 차분한 마작 패 퍼즐. 보드를 만들고 코드로 공유해요.',
-    subtitle: '함께 플레이 · 만들고 공유',
+    name: 'LiShi: 마작 솔리테어',
+    short: '큰 타일로 편안한 마작 솔리테어. 혼자, 2인 협동, 나만의 보드 제작까지.',
+    subtitle: '큰 타일 짝맞추기 · 1-2인용',
     promo: '새 기능: 함께 플레이 – 휴대폰 하나, 보드 하나로 두 사람이 함께. 보드 스튜디오 – 보드를 만들면 솔버가 클리어 가능함을 증명하고, 코드로 공유할 수 있어요.',
-    keywords: '마작,솔리테어,협동,2인,가족,퍼즐,타일,데일리',
+    keywords: '마작,솔리테어,타일,퍼즐,두뇌,오프라인,2인,협동,짝맞추기,데일리',
     description: `LiShi Mahjong은 혼자서도, 소중한 사람과 나란히도, 직접 만든 보드로도 즐길 수 있는 차분한 마작 패 퍼즐이에요.
 
 함께 플레이
@@ -187,11 +187,11 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   de: {
     title: 'German (de)', locales: 'Google Play `de-DE` · Apple `German`',
-    name: 'LiShi Mahjong',
-    short: 'Entspannte Mahjong-Steinrätsel für 1 oder 2 Spieler. Bretter bauen & teilen.',
-    subtitle: 'Zu zweit · Bauen & Teilen',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Entspanntes Mahjong Solitaire mit großen Steinen. Solo, zu zweit & Brett-Studio.',
+    subtitle: 'Zen Steine · 1-2 Spieler',
     promo: 'Neu: Zu zweit spielen – zwei Spieler, ein Handy, ein Feld. Und das Brett-Studio – bau ein Brett, unser Löser beweist, dass es lösbar ist, und teil es per Code.',
-    keywords: 'koop,zu zweit,familie,editor,code,steine,solitär,täglich,rätsel,entspannt',
+    keywords: 'mahjong,solitär,solitaire,steine,rätsel,puzzle,gehirn,offline,groß,zu zweit,koop',
     description: `LiShi Mahjong ist ein entspanntes Mahjong-Steinrätsel – allein, zu zweit mit einem lieben Menschen oder auf Brettern, die du selbst baust.
 
 ZU ZWEIT SPIELEN
@@ -228,11 +228,11 @@ Auf Deutsch, Englisch, Hebräisch, Japanisch, Koreanisch, Französisch, Spanisch
   },
   fr: {
     title: 'French (fr)', locales: 'Google Play `fr-FR` · Apple `French`',
-    name: 'LiShi Mahjong',
-    short: 'Puzzles de tuiles Mahjong apaisants, à 1 ou 2 joueurs. Créez et partagez.',
-    subtitle: 'Jouer à deux · Créer, partager',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Mahjong Solitaire calme à grandes tuiles. Jouez seul, à deux ou créez.',
+    subtitle: 'Tuiles Zen · 1 à 2 joueurs',
     promo: 'Nouveau : Jouer à deux – deux joueurs, un téléphone, une grille. Studio de grilles – créez une grille, le solveur prouve qu’elle est faisable, partagez son code.',
-    keywords: 'coop,à deux,famille,éditeur,code,tuiles,solitaire,quotidien,zen,casse-tête',
+    keywords: 'mahjong,solitaire,tuiles,puzzle,zen,cerveau,hors ligne,grandes,à deux,coop',
     description: `LiShi Mahjong est un puzzle de tuiles Mahjong apaisant, à jouer seul, à deux avec un proche, ou sur des grilles que vous créez vous-même.
 
 JOUER À DEUX
@@ -269,11 +269,11 @@ Disponible en français, anglais, hébreu, japonais, coréen, allemand, espagnol
   },
   es: {
     title: 'Spanish (es)', locales: 'Google Play `es-ES` / `es-419` (review each) · Apple `Spanish (Spain)` / `Spanish (Mexico)`',
-    name: 'LiShi Mahjong',
-    short: 'Puzzles de fichas Mahjong relajantes para 1 o 2 jugadores. Crea y comparte.',
-    subtitle: 'Jugar juntos · Crea y comparte',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Mahjong Solitaire tranquilo con fichas grandes. Solo, 2 jugadores o crea.',
+    subtitle: 'Fichas Zen · 1-2 Jugadores',
     promo: 'Nuevo: Jugar juntos – dos jugadores, un teléfono, un tablero. Estudio de tableros – crea un tablero, el solucionador demuestra que tiene solución, compártelo por código.',
-    keywords: 'cooperativo,dos jugadores,familia,editor,código,fichas,solitario,diario,zen',
+    keywords: 'mahjong,solitario,fichas,puzzle,zen,mente,sin conexión,grandes,2 jugadores',
     description: `LiShi Mahjong es un puzzle de fichas Mahjong relajante para jugar solo, junto a alguien querido o en tableros que creas tú.
 
 JUGAR JUNTOS
@@ -310,11 +310,11 @@ Disponible en español, inglés, hebreo, japonés, coreano, alemán, francés, p
   },
   'pt-BR': {
     title: 'Brazilian Portuguese (pt-BR)', locales: 'Google Play `pt-BR` · Apple `Portuguese (Brazil)`',
-    name: 'LiShi Mahjong',
-    short: 'Quebra-cabeças Mahjong tranquilos para 1 ou 2 jogadores. Crie e compartilhe.',
-    subtitle: 'Jogar juntos · Crie e divida',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Mahjong Solitaire calmo com peças grandes. Jogue só, em 2 ou crie tabuleiros.',
+    subtitle: 'Peças Zen · 1-2 Jogadores',
     promo: 'Novo: Jogar juntos – dois jogadores, um celular, um tabuleiro. Estúdio de tabuleiros – crie um tabuleiro, o solucionador prova que tem solução, compartilhe o código.',
-    keywords: 'cooperativo,dois jogadores,família,editor,código,peças,paciência,diário,zen',
+    keywords: 'mahjong,paciência,peças,puzzle,zen,mente,offline,grandes,2 jogadores,coop',
     description: `LiShi Mahjong é um quebra-cabeça de peças Mahjong tranquilo para jogar sozinho, ao lado de alguém querido ou em tabuleiros que você mesmo cria.
 
 JOGAR JUNTOS
@@ -351,11 +351,11 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
   },
   'zh-Hant-TW': {
     title: 'Traditional Chinese (zh-Hant-TW)', locales: 'Google Play `zh-TW` · Apple `Chinese (Traditional)`',
-    name: 'LiShi Mahjong',
-    short: '一個人或兩個人都能玩的悠閒麻將牌益智遊戲。自己製作牌陣，用代碼分享。',
-    subtitle: '雙人同樂・製作並分享',
+    name: 'LiShi: 麻將接龍',
+    short: '大字清晰的經典麻將接龍。可單人放鬆、雙人同樂，還能自製牌陣並用代碼分享。',
+    subtitle: '大字舒壓配對・1至2人同樂',
     promo: '全新：雙人同樂 ― 兩個人、一支手機、一局牌。還有牌陣工作室 ― 自己做牌陣，求解器證明可以清完，再用代碼分享。',
-    keywords: '麻將,接龍,雙人,合作,家庭,益智,牌陣,每日',
+    keywords: '麻將,接龍,配對,益智,大字,離線,雙人,合作,舒壓,每日',
     description: `LiShi Mahjong 是悠閒的麻將牌益智遊戲：可以自己玩、和重要的人一起玩，也能玩自己製作的牌陣。
 
 雙人同樂
@@ -392,11 +392,11 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
   },
   ru: {
     title: 'Russian (ru)', locales: 'Google Play `ru-RU` · Apple `Russian`',
-    name: 'LiShi Mahjong',
-    short: 'Спокойные головоломки с фишками маджонга для 1 или 2 игроков. Создавайте поля.',
-    subtitle: 'Вдвоём · Создать и поделиться',
+    name: 'LiShi: Маджонг Пасьянс',
+    short: 'Спокойный маджонг пасьянс с крупными фишками. Один, вдвоём или свой расклад.',
+    subtitle: 'Крупные фишки · 1-2 игрока',
     promo: 'Новое: Играть вдвоём – два игрока, один телефон, одно поле. И Студия раскладов – создайте расклад, решатель докажет, что его можно пройти, и поделитесь кодом.',
-    keywords: 'вдвоём,семья,редактор,код,фишки,пасьянс,дзен',
+    keywords: 'маджонг,пасьянс,фишки,головоломка,дзен,офлайн,вдвоём',
     description: `LiShi Mahjong – спокойная головоломка с фишками маджонга: играйте одни, вдвоём с близким человеком или на раскладах, которые создаёте сами.
 
 ИГРАТЬ ВДВОЁМ
@@ -435,30 +435,30 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
 
 // What's New for ${VERSION} (App Store "What's New", Google Play release notes: 500 characters).
 const WHATS_NEW = {
-  "en": "iOS ads fix: banners and rewarded videos can fill again through LevelPlay. Shop scroll still stays put while ads and the store catalog load.",
-  "he": "תיקון פרסומות ב־iOS: באנרים וסרטונים עם תגמול יכולים להיטען שוב דרך LevelPlay. הגלילה בחנות עדיין נשארת במקום בזמן טעינה.",
-  "ja": "iOSの広告を修正し、バナーとリワード動画がLevelPlay経由で再び表示されるようにしました。ショップのスクロール位置も維持します。",
-  "ko": "iOS 광고를 고쳐 LevelPlay 배너와 보상형 영상이 다시 채워집니다. 상점 스크롤 위치도 그대로 유지됩니다.",
-  "de": "iOS-Anzeigen repariert: Banner und Reward-Videos können über LevelPlay wieder laden. Der Shop behält weiterhin die Scroll-Position.",
-  "fr": "Pubs iOS corrigées : bannières et vidéos récompensées se chargent à nouveau via LevelPlay. Le défilement de la boutique reste stable.",
-  "es": "Anuncios de iOS arreglados: banners y vídeos recompensados vuelven a cargar con LevelPlay. La tienda sigue sin saltar al hacer scroll.",
-  "pt-BR": "Anúncios no iOS corrigidos: banners e vídeos com recompensa voltam a carregar pelo LevelPlay. A rolagem da loja continua estável.",
-  "zh-Hant-TW": "修復 iOS 廣告：橫幅與獎勵影片可再透過 LevelPlay 載入。商店捲動位置仍會保持。",
-  "ru": "Исправлены объявления на iOS: баннеры и rewarded снова заполняются через LevelPlay. Прокрутка магазина по-прежнему не прыгает."
+  "en": "Major 1.1.5 update! Auto-Finish cascade when boards open up, Golden Pairs (+15 coins), Mystery Tiles, Harmony Flow bonuses, 7-day Daily Gifts & Lucky Spin, Star Chests every 20 stars, 36-card Blossom Album, Garden Harvest coins, Weekend Rush x1.5, Jade Piggy Bank & monthly Bloom Pass.",
+  "he": "עדכון גדול 1.1.5! השלמה אוטומטית מהירה, זוגות זהב (+15 מטבעות), אריחי ערפל, בונוס Harmony Flow, לוח מתנות 7 ימים וגלגל מזל יומי, תיבת כוכבים כל 20 כוכבים, אלבום גלויות פריחה (36 קלפים), יבול יומי מהגינה, סופ\"ש ×1.5, קופת ג'ייד ו-Bloom Pass חודשי.",
+  "ja": "大型アップデート1.1.5！盤面クリアが快適になるオートフィニッシュ、ゴールデンペア、ミステリー牌、ハーモニーフローボーナス、7日間の毎日ギフト＆ラッキースピン、スターチェスト、36枚のブロッサムアルバム、ガーデンの日次収穫、週末1.5倍、ジェイド貯金箱＆ブルームパスが登場。",
+  "ko": "대형 1.1.5 업데이트! 자동 완성 캐스케이드, 골든 페어, 미스터리 패, 하모니 플로우 보너스, 7일 출석 선물 & 럭키 스핀, 별 상자, 36종 블로섬 앨범, 정원 일일 수확, 주말 1.5배, 제이드 저금통 및 월간 블룸 패스가 추가되었어요.",
+  "de": "Großes Update 1.1.5! Auto-Abschluss-Kaskade, Goldene Paare (+15 Münzen), Geheimnis-Steine, Harmony-Flow-Boni, 7-Tage-Login-Kalender & Glücksrad, Sternentruhen, 36-Karten-Blütenalbum, Gartenernte, Wochenend-Rush x1,5, Jade-Sparschwein & monatlicher Bloom Pass.",
+  "fr": "Grande mise à jour 1.1.5 ! Finition auto en cascade, paires dorées (+15 pièces), tuiles mystère, bonus Harmony Flow, cadeaux 7 jours & roue porte-bonheur, coffres d'étoiles, album floral 36 cartes, récolte du jardin, week-end x1,5, tirelire de jade et Bloom Pass.",
+  "es": "¡Gran actualización 1.1.5! Finalización automática en cascada, parejas doradas (+15 monedas), fichas misteriosas, bonus Harmony Flow, calendario de 7 días y ruleta diaria, cofres de estrellas, álbum de 36 postales, cosecha del jardín, fin de semana x1,5, hucha de jade y Bloom Pass.",
+  "pt-BR": "Grande atualização 1.1.5! Conclusão automática em cascata, pares dourados (+15 moedas), peças misteriosas, bônus Harmony Flow, presentes de 7 dias e roleta diária, baús de estrelas, álbum floral de 36 cartas, colheita do jardim, fim de semana x1,5, cofrinho de jade e Bloom Pass.",
+  "zh-Hant-TW": "1.1.5 重大更新！新增自動完成連鎖、黃金配對、神秘牌面、和諧連擊獎勵、7日登入禮與幸運轉盤、每20星開啟星辰寶箱、36張花語相冊、花園每日收成、週末1.5倍獎勵、翡翠存錢罐與每月花語通行證。",
+  "ru": "Крупное обновление 1.1.5! Автозавершение каскадом, золотые пары, таинственные костяшки, бонусы Harmony Flow, 7-дневный календарь подарков и колесо удачи, звёздные сундуки, альбом из 36 открыток, ежедневный урожай сада, уикенд x1.5, нефритовая копилка и Bloom Pass."
 };
 
 // Google Play release notes for ${VERSION} (≤500 characters).
 const PLAY_NOTES = {
-  "en": "iOS ads fix: banners and rewarded videos can fill again through LevelPlay. Shop scroll still stays put while ads and the store catalog load.",
-  "he": "תיקון פרסומות ב־iOS: באנרים וסרטונים עם תגמול יכולים להיטען שוב דרך LevelPlay. הגלילה בחנות עדיין נשארת במקום בזמן טעינה.",
-  "ja": "iOSの広告を修正し、バナーとリワード動画がLevelPlay経由で再び表示されるようにしました。ショップのスクロール位置も維持します。",
-  "ko": "iOS 광고를 고쳐 LevelPlay 배너와 보상형 영상이 다시 채워집니다. 상점 스크롤 위치도 그대로 유지됩니다.",
-  "de": "iOS-Anzeigen repariert: Banner und Reward-Videos können über LevelPlay wieder laden. Der Shop behält weiterhin die Scroll-Position.",
-  "fr": "Pubs iOS corrigées : bannières et vidéos récompensées se chargent à nouveau via LevelPlay. Le défilement de la boutique reste stable.",
-  "es": "Anuncios de iOS arreglados: banners y vídeos recompensados vuelven a cargar con LevelPlay. La tienda sigue sin saltar al hacer scroll.",
-  "pt-BR": "Anúncios no iOS corrigidos: banners e vídeos com recompensa voltam a carregar pelo LevelPlay. A rolagem da loja continua estável.",
-  "zh-Hant-TW": "修復 iOS 廣告：橫幅與獎勵影片可再透過 LevelPlay 載入。商店捲動位置仍會保持。",
-  "ru": "Исправлены объявления на iOS: баннеры и rewarded снова заполняются через LevelPlay. Прокрутка магазина по-прежнему не прыгает."
+  "en": "Major 1.1.5 update! Auto-Finish cascade when boards open up, Golden Pairs (+15 coins), Mystery Tiles, Harmony Flow bonuses, 7-day Daily Gifts & Lucky Spin, Star Chests every 20 stars, 36-card Blossom Album, Garden Harvest coins, Weekend Rush x1.5, Jade Piggy Bank & monthly Bloom Pass.",
+  "he": "עדכון גדול 1.1.5! השלמה אוטומטית מהירה, זוגות זהב (+15 מטבעות), אריחי ערפל, בונוס Harmony Flow, לוח מתנות 7 ימים וגלגל מזל יומי, תיבת כוכבים כל 20 כוכבים, אלבום גלויות פריחה (36 קלפים), יבול יומי מהגינה, סופ\"ש ×1.5, קופת ג'ייד ו-Bloom Pass חודשי.",
+  "ja": "大型アップデート1.1.5！盤面クリアが快適になるオートフィニッシュ、ゴールデンペア、ミステリー牌、ハーモニーフローボーナス、7日間の毎日ギフト＆ラッキースピン、スターチェスト、36枚のブロッサムアルバム、ガーデンの日次収穫、週末1.5倍、ジェイド貯金箱＆ブルームパスが登場。",
+  "ko": "대형 1.1.5 업데이트! 자동 완성 캐스케이드, 골든 페어, 미스터리 패, 하모니 플로우 보너스, 7일 출석 선물 & 럭키 스핀, 별 상자, 36종 블로섬 앨범, 정원 일일 수확, 주말 1.5배, 제이드 저금통 및 월간 블룸 패스가 추가되었어요.",
+  "de": "Großes Update 1.1.5! Auto-Abschluss-Kaskade, Goldene Paare (+15 Münzen), Geheimnis-Steine, Harmony-Flow-Boni, 7-Tage-Login-Kalender & Glücksrad, Sternentruhen, 36-Karten-Blütenalbum, Gartenernte, Wochenend-Rush x1,5, Jade-Sparschwein & monatlicher Bloom Pass.",
+  "fr": "Grande mise à jour 1.1.5 ! Finition auto en cascade, paires dorées (+15 pièces), tuiles mystère, bonus Harmony Flow, cadeaux 7 jours & roue porte-bonheur, coffres d'étoiles, album floral 36 cartes, récolte du jardin, week-end x1,5, tirelire de jade et Bloom Pass.",
+  "es": "¡Gran actualización 1.1.5! Finalización automática en cascada, parejas doradas (+15 monedas), fichas misteriosas, bonus Harmony Flow, calendario de 7 días y ruleta diaria, cofres de estrellas, álbum de 36 postales, cosecha del jardín, fin de semana x1,5, hucha de jade y Bloom Pass.",
+  "pt-BR": "Grande atualização 1.1.5! Conclusão automática em cascata, pares dourados (+15 moedas), peças misteriosas, bônus Harmony Flow, presentes de 7 dias e roleta diária, baús de estrelas, álbum floral de 36 cartas, colheita do jardim, fim de semana x1,5, cofrinho de jade e Bloom Pass.",
+  "zh-Hant-TW": "1.1.5 重大更新！新增自動完成連鎖、黃金配對、神秘牌面、和諧連擊獎勵、7日登入禮與幸運轉盤、每20星開啟星辰寶箱、36張花語相冊、花園每日收成、週末1.5倍獎勵、翡翠存錢罐與每月花語通行證。",
+  "ru": "Крупное обновление 1.1.5! Автозавершение каскадом, золотые пары, таинственные костяшки, бонусы Harmony Flow, 7-дневный календарь подарков и колесо удачи, звёздные сундуки, альбом из 36 открыток, ежедневный урожай сада, уикенд x1.5, нефритовая копилка и Bloom Pass."
 };
 
 const rows = [];

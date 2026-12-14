@@ -1,0 +1,14 @@
+[config]
+
+name="LiShiNotifications"
+binary_type="local"
+binary="LiShiNotifications.aar"
+
+[dependencies]
+
+remote=[]
+custom_maven_repos=[]
+
+[permissions]
+
+"android.permission.POST_NOTIFICATIONS"=true

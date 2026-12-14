@@ -20,6 +20,7 @@ signal tray_failed
 signal won
 signal solvability(status: String)   # solvable | dead | unknown
 signal hint_result(result: Dictionary)
+signal golden_pair_cleared(tile: int, partner: int)
 signal changed
 
 const CHECK_NODES := 40000
@@ -49,6 +50,10 @@ var extra: Dictionary = {}
 ## each finish a pair, and any pick into the tray ends it. Passing the phone takes time, so a
 ## 3-second window would almost never connect two players' matches.
 var chain_combo: bool = false
+var special_enabled: bool = false
+var golden_tiles := PackedInt32Array()
+var golden_key: int = -1
+var mystery_tiles := PackedInt32Array()
 
 
 func _init(p_session: GameSession, p_mode: String, p_persist: bool = true) -> void:
@@ -64,6 +69,55 @@ func attach_view(v: BoardView, t: TrayView = null) -> void:
 	if tray_view:
 		tray_view.show_tray(session.tray, session.state.faces, session.capacity)
 		tray_view.popped.connect(_on_popped)
+	if special_enabled:
+		view.set_special_tiles(active_golden_tiles(), mystery_tiles)
+
+
+func init_special_tiles(saved_golden: PackedInt32Array = PackedInt32Array()) -> void:
+	special_enabled = mode == "level" and FeatureFlags.enabled("special_tiles_enabled")
+	golden_tiles = PackedInt32Array()
+	golden_key = -1
+	mystery_tiles = PackedInt32Array()
+	if not special_enabled or session == null or session.level == null:
+		return
+	var base_state := session.level.build_state()
+	var assigned := SpecialTiles.assign(session.level.id, base_state)
+	mystery_tiles = assigned.mystery
+	golden_key = int(assigned.golden_key)
+	if saved_golden.size() == 2 and saved_golden[0] >= 0 and saved_golden[1] >= 0 and saved_golden[0] < session.state.size() and saved_golden[1] < session.state.size():
+		golden_tiles = saved_golden.duplicate()
+	else:
+		golden_tiles = assigned.golden
+	extra["golden_tiles"] = Array(golden_tiles)
+	if view != null:
+		view.set_special_tiles(active_golden_tiles(), mystery_tiles)
+
+
+func active_golden_tiles() -> PackedInt32Array:
+	if not special_enabled or session == null or int(session.stats.get("golden_cleared", 0)) > 0 or golden_tiles.size() != 2:
+		return PackedInt32Array()
+	for t in golden_tiles:
+		if t < 0 or t >= session.state.size():
+			return PackedInt32Array()
+		if session.state.is_removed(t) and not session.tray.has(t):
+			return PackedInt32Array()
+	return golden_tiles
+
+
+func can_auto_finish() -> bool:
+	if chain_combo or session == null:
+		return false
+	return session.can_auto_finish()
+
+
+func step_auto_finish() -> bool:
+	if session == null or session.completed or session.failed:
+		return false
+	var idx := session.next_auto_finish_tile()
+	if idx < 0:
+		return false
+	_on_tap(idx)
+	return true
 
 
 func start_clock() -> void:
@@ -122,17 +176,19 @@ func add_slot() -> bool:
 
 
 func _on_tap(i: int) -> void:
-	var from := view.tile_global_rect(i) if session.state.size() > i and i >= 0 else Rect2()
+	var from := view.tile_global_rect(i) if (view != null and session.state.size() > i and i >= 0) else Rect2()
 	var r := session.tap(i)
 	match r.r:
 		GameSession.Tap.BLOCKED:
-			view.play_blocked(i)
+			if view:
+				view.play_blocked(i)
 			AudioService.play("invalid")
 			AccessibilityService.haptic("invalid")
 			blocked_tapped.emit(i)
 		GameSession.Tap.TO_TRAY, GameSession.Tap.FAILED:
-			view.clear_hint()
-			view.lift(i)
+			if view:
+				view.clear_hint()
+				view.lift(i)
 			if tray_view:
 				tray_view.fly_in(i, session.state.faces[i], from, session.tray)
 			AudioService.play("select")
@@ -142,8 +198,9 @@ func _on_tap(i: int) -> void:
 			else:
 				_after_pick(i, int(r.slot))
 		GameSession.Tap.MATCHED:
-			view.clear_hint()
-			view.lift(i)
+			if view:
+				view.clear_hint()
+				view.lift(i)
 			_after_match(i, int(r.partner), int(r.slot), from)
 
 
@@ -177,6 +234,15 @@ func _after_match(i: int, partner: int, partner_slot: int, from: Rect2) -> void:
 		_on_popped(Vector2.ZERO, combo)
 	if tracked():
 		DailyService.record_match(session.state.faces[i])
+	if special_enabled and int(session.stats.get("golden_cleared", 0)) == 0 and golden_tiles.size() == 2:
+		if golden_tiles.has(i) and golden_tiles.has(partner):
+			session.mark_golden_cleared()
+			if view:
+				view.update_golden_tiles(PackedInt32Array())
+			golden_pair_cleared.emit(i, partner)
+		elif golden_tiles.has(i) or golden_tiles.has(partner):
+			if view:
+				view.update_golden_tiles(active_golden_tiles())
 	dead_known = false
 	_gen += 1
 	save()
@@ -223,7 +289,12 @@ func undo() -> bool:
 				view.lift(i)
 			_sync_tray()
 		_:
+			if special_enabled and int(session.stats.get("golden_cleared", 0)) == 0 and golden_tiles.size() == 2:
+				golden_tiles = SpecialTiles.resync_golden(session.state, golden_key, golden_tiles, session.tray)
+				extra["golden_tiles"] = Array(golden_tiles)
 			view.play_reshuffle()
+	if special_enabled and view:
+		view.update_golden_tiles(active_golden_tiles())
 	AudioService.play("undo")
 	combo = 0
 	dead_known = false
@@ -288,6 +359,11 @@ func shuffle() -> Dictionary:
 		AnalyticsService.track("shuffle_used", {"level": session.level.id, "ok": bool(res.ok)})
 	if not res.ok:
 		return res
+	if special_enabled and int(session.stats.get("golden_cleared", 0)) == 0 and golden_tiles.size() == 2:
+		golden_tiles = SpecialTiles.resync_golden(session.state, golden_key, golden_tiles, session.tray)
+		extra["golden_tiles"] = Array(golden_tiles)
+		if view:
+			view.update_golden_tiles(active_golden_tiles())
 	view.play_reshuffle()
 	AudioService.play("shuffle")
 	combo = 0

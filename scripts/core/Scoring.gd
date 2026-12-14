@@ -40,6 +40,16 @@ static func stars(total: int, tiles: int) -> int:
 	return 1
 
 
+static func harmony_bonus(best_combo: int, bonus_4: int = 5, bonus_6: int = 10, bonus_8: int = 15) -> int:
+	if best_combo >= 8:
+		return bonus_8
+	if best_combo >= 6:
+		return bonus_6
+	if best_combo >= 4:
+		return bonus_4
+	return 0
+
+
 static func final(score: int, tiles: int, stats: Dictionary) -> Dictionary:
 	## {"score": total incl. bonus, "bonus": clean bonus, "stars": 1..3}
 	var bonus := clean_bonus(tiles, stats)

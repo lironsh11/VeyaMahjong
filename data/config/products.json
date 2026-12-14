@@ -6,6 +6,8 @@
     {"id": "coins_s", "type": "consumable", "title_key": "product_coins_s", "desc_key": "product_coins_s_desc", "google_play_id": "coins_s", "app_store_id": "coins_s", "grants": []},
     {"id": "coins_m", "type": "consumable", "title_key": "product_coins_m", "desc_key": "product_coins_m_desc", "google_play_id": "coins_m", "app_store_id": "coins_m", "grants": []},
     {"id": "coins_l", "type": "consumable", "title_key": "product_coins_l", "desc_key": "product_coins_l_desc", "google_play_id": "coins_l", "app_store_id": "coins_l", "grants": []},
-    {"id": "starter_bundle", "type": "non_consumable", "title_key": "product_starter_bundle", "desc_key": "product_starter_bundle_desc", "google_play_id": "starter_bundle", "app_store_id": "starter_bundle", "grants": ["remove_ads"], "bundle": true}
+    {"id": "starter_bundle", "type": "non_consumable", "title_key": "product_starter_bundle", "desc_key": "product_starter_bundle_desc", "google_play_id": "starter_bundle", "app_store_id": "starter_bundle", "grants": ["remove_ads"], "bundle": true},
+    {"id": "piggy_bank", "type": "consumable", "title_key": "product_piggy_bank", "desc_key": "product_piggy_bank_desc", "google_play_id": "piggy_bank", "app_store_id": "piggy_bank", "grants": []},
+    {"id": "bloom_pass", "type": "consumable", "title_key": "product_bloom_pass", "desc_key": "product_bloom_pass_desc", "google_play_id": "bloom_pass", "app_store_id": "bloom_pass", "grants": []}
   ]
 }

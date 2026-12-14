@@ -16,6 +16,8 @@ config/secrets*.json
 android/build/
 native/levelplay/android/build/
 native/levelplay/android/.gradle/
+native/notifications/android/build/
+native/notifications/android/.gradle/
 tools/audio/out/
 .idea/
 android/.idea/

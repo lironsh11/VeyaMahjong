@@ -29,6 +29,7 @@ var history: Array = []
 var stats := {
 	"moves": 0, "hints": 0, "undos": 0, "shuffles": 0, "elapsed_ms": 0,
 	"flowers_cleared": 0, "seasons_cleared": 0, "fails": 0, "best_combo": 0,
+	"golden_cleared": 0,
 }
 ## history.size() at which the board was last proven solvable (0 = the verified start).
 var checkpoint: int = 0
@@ -37,7 +38,7 @@ var checkpoint: int = 0
 ## extra_slots_used: Extra Slot boosters spent here; streak_slot: 1 when the win-streak bonus
 ## slot was given; retry: 1 when this is not the first attempt at the level (no streak win).
 var assists := {"free_undos_used": 0, "rescue_shuffles_used": 0, "continues_used": 0, "hints_used": 0,
-	"extra_slots_used": 0, "streak_slot": 0, "retry": 0}
+	"extra_slots_used": 0, "streak_slot": 0, "retry": 0, "ad_rescues_used": 0}
 var completed: bool = false
 var shuffle_counter: int = 0
 
@@ -94,6 +95,82 @@ func award(points: int, combo: int) -> void:
 	stats.best_combo = maxi(int(stats.best_combo), combo)
 
 
+func mark_golden_cleared() -> void:
+	## Marks the Golden Pair as cleared on the latest match entry so undo can revert it.
+	stats["golden_cleared"] = 1
+	if not history.is_empty() and history[-1].t == "p" and int(history[-1].m) >= 0:
+		history[-1]["gc"] = 1
+
+
+func can_auto_finish() -> bool:
+	## True only when every remaining tile on the board is completely unobstructed (is_free)
+	## AND a greedy step sequence clears the remaining board + tray without filling the tray.
+	if completed or failed or state == null or state.remaining <= 0:
+		return false
+	var rem_counts := {}
+	for i in state.size():
+		if state.is_removed(i):
+			continue
+		if not state.is_free(i):
+			return false
+		var k := state.keys[i]
+		rem_counts[k] = int(rem_counts.get(k, 0)) + 1
+	var sim_tray_keys := {}
+	for t in tray:
+		var k := state.keys[t]
+		if sim_tray_keys.has(k):
+			return false
+		sim_tray_keys[k] = true
+	var rem_left := state.remaining
+	var tray_sz := tray.size()
+	while rem_left > 0:
+		var matched := false
+		for k in sim_tray_keys.keys():
+			if int(rem_counts.get(k, 0)) > 0:
+				rem_counts[k] = int(rem_counts[k]) - 1
+				rem_left -= 1
+				sim_tray_keys.erase(k)
+				tray_sz -= 1
+				matched = true
+				break
+		if matched:
+			continue
+		if tray_sz + 1 >= capacity:
+			return false
+		var paired := false
+		for k in rem_counts:
+			if int(rem_counts[k]) >= 2:
+				rem_counts[k] = int(rem_counts[k]) - 1
+				rem_left -= 1
+				sim_tray_keys[k] = true
+				tray_sz += 1
+				paired = true
+				break
+		if not paired:
+			return false
+	return tray_sz == 0
+
+
+func next_auto_finish_tile() -> int:
+	## Next guaranteed-safe pick for auto-finish: first a free tile matching the tray, else
+	## a free tile with a free partner on the board when the tray has room. Returns -1 if none.
+	if completed or failed or state == null or state.remaining <= 0:
+		return -1
+	for i in state.size():
+		if not state.is_removed(i) and state.is_free(i) and TrayRules.partner_slot(tray, state.keys, i) >= 0:
+			return i
+	if tray.size() + 1 < capacity:
+		var seen := {}
+		for i in state.size():
+			if state.is_removed(i) or not state.is_free(i):
+				continue
+			var k := state.keys[i]
+			if seen.has(k):
+				return int(seen[k])
+			seen[k] = i
+	return -1
+
+
 func match_pair(a: int, b: int) -> bool:
 	## Programmatic pair (tutorial/autoplay tests): picks a then b. Same legality as tapping.
 	if completed or failed or not state.can_pair(a, b):
@@ -127,6 +204,8 @@ func undo() -> Dictionary:
 				score = maxi(0, score - int(e.pts))
 				if e.has("bc"):
 					stats.best_combo = int(e.bc)
+				if e.has("gc"):
+					stats.golden_cleared = 0
 				_count_family(i, -2)
 			else:
 				slot = tray.find(i)
@@ -232,6 +311,8 @@ func to_dict() -> Dictionary:
 				var pe := {"t": "p", "i": e.i, "m": e.m, "ms": e.ms, "pts": e.pts}
 				if e.has("bc"):
 					pe.bc = e.bc
+				if e.has("gc"):
+					pe.gc = e.gc
 				hist.append(pe)
 			"r":
 				hist.append({"t": "r", "tiles": Array(e.tiles), "slots": Array(e.slots)})
@@ -303,6 +384,8 @@ static func restore(p_level: LevelDefinition, d: Dictionary) -> GameSession:
 				var pe := {"t": "p", "i": int(e.i), "m": int(e.get("m", -1)), "ms": int(e.get("ms", -1)), "pts": maxi(0, int(e.get("pts", 0)))}
 				if e.has("bc"):
 					pe.bc = maxi(0, int(e.bc))
+				if e.has("gc"):
+					pe.gc = int(e.gc)
 				s.history.append(pe)
 			"r":
 				var tiles := PackedInt32Array(e.get("tiles", []))

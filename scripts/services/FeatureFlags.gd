@@ -24,6 +24,7 @@ const DEFAULTS := {
 	"qa_mock_services": false,
 	"show_session_timer_option": true,
 	"banner_ads_enabled": false,
+	"special_tiles_enabled": true,
 }
 
 var _flags: Dictionary = DEFAULTS.duplicate()

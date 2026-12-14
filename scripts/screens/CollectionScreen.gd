@@ -16,6 +16,12 @@ func build() -> void:
 	root.add_child(UIKit.header(t("tile_collections"), func() -> void: Router.back(), true))
 	var list := UIKit.vbox(12)
 	root.add_child(UIKit.scroll(list))
+	# Blossom Postcard Album section
+	list.add_child(UIKit.label(t("album_title"), UITheme.FONT_H2, true, null, HORIZONTAL_ALIGNMENT_CENTER))
+	list.add_child(UIKit.label(t("album_total_progress", {"owned": RetentionService.owned_cards().size(), "total": RetentionService.total_cards_count()}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+	for s in RetentionService.album_sets():
+		list.add_child(_album_set_card(s))
+	list.add_child(UIKit.label(t("tile_collections"), UITheme.FONT_H2, true, null, HORIZONTAL_ALIGNMENT_CENTER))
 	var equipped := ProgressionService.equipped_theme()
 	for th in ContentService.themes():
 		list.add_child(_theme_card(str(th.id), equipped))
@@ -115,4 +121,58 @@ func _back_card(back_id: String, equipped: String) -> Control:
 				_rebuild()))
 	else:
 		v.add_child(UIKit.label(t("unlock_back_by_world", {"world": world_name}), UITheme.FONT_SMALL, false, UITheme.text_soft()))
+	return p
+
+
+func _album_set_card(set_def: Dictionary) -> Control:
+	var wid := str(set_def.get("world", ""))
+	var world_name := t(ContentService.world_name_key(wid))
+	var cards: Array = set_def.get("cards", [])
+	var owned_in_set := 0
+	for c in cards:
+		if RetentionService.has_card(str(c.get("id", ""))):
+			owned_in_set += 1
+	var complete := RetentionService.is_set_complete(wid)
+	var claimed := RetentionService.is_set_claimed(wid)
+	var set_reward := RetentionService.album_set_reward()
+
+	var p := UIKit.panel("CollectionCard")
+	var v := UIKit.vbox(8)
+	p.add_child(v)
+	var top := UIKit.hbox(8)
+	var nl := UIKit.label(world_name, UITheme.FONT_BODY, true)
+	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(nl)
+	if claimed:
+		top.add_child(UIKit.chip(t("claimed_short"), "BadgeGreen"))
+	elif complete:
+		top.add_child(UIKit.chip(t("ready_short"), "BadgeGold"))
+	else:
+		top.add_child(UIKit.chip(t("album_set_progress", {"owned": owned_in_set, "total": cards.size()}), "ChipCream"))
+	v.add_child(top)
+
+	var row := UIKit.hbox(6)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	for c in cards:
+		var cid := str(c.get("id", ""))
+		var has_c := RetentionService.has_card(cid)
+		var d := RetentionService.card_discovery(cid)
+		var tex: Texture2D = ContentService.discovery_texture(d, false) if not d.is_empty() else ContentService.icon("flower")
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.IVORY, 0.9), 10, UITheme.GOLD if has_c else Color("E8CFA0"), 2 if has_c else 1, 4))
+		var img := UIKit.texrect(tex, Vector2(54, 54))
+		if not has_c:
+			img.modulate = Color(0.2, 0.25, 0.35, 0.25)
+		frame.add_child(img)
+		row.add_child(frame)
+	v.add_child(row)
+
+	if complete and not claimed:
+		v.add_child(UIKit.button(t("album_claim_set", {"coins": int(set_reward.get("coins", 500))}), "green", "small", func() -> void:
+			if RetentionService.claim_set_reward(wid):
+				AudioService.play("reward")
+				AccessibilityService.haptic("win")
+				Router.toast(t("album_set_claimed_toast", {"world": world_name, "coins": int(set_reward.get("coins", 500))}))
+				_rebuild()))
 	return p

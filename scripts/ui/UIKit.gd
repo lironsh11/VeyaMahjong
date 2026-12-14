@@ -127,13 +127,13 @@ static func icon_button(icon_name: String, access_name: String, on_press: Callab
 	return b
 
 
-static func focus_initial(c: Control) -> void:
+static func focus_initial(c: Variant) -> void:
 	## Keyboard/gamepad users get an initial focus target; touch users never see a stray
 	## focus ring (Godot draws focus whenever a control holds it).
 	if DisplayServer.is_touchscreen_available():
 		return
-	if is_instance_valid(c) and c.is_inside_tree():
-		c.grab_focus()
+	if is_instance_valid(c) and c is Control and (c as Control).is_inside_tree():
+		(c as Control).grab_focus()
 
 
 static func vbox(sep: int = 12) -> VBoxContainer:

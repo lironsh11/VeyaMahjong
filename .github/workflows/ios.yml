@@ -75,11 +75,12 @@ jobs:
           mv /tmp/tpl/templates/* "$dest/"
           ls "$dest" | head
 
-      - name: Build iOS plugins (LevelPlayBanner, LiShiStoreKit)
+      - name: Build iOS plugins (LevelPlayBanner, LiShiStoreKit, LiShiNotifications)
         run: |
           bash native/levelplay/ios/build.sh
           bash native/storekit/ios/build.sh
-          ls -R ios/plugins | head -n 40
+          bash native/notifications/ios/build.sh
+          ls -R ios/plugins | head -n 50
 
       - name: Export Xcode project (project only, dummy Team ID)
         run: |

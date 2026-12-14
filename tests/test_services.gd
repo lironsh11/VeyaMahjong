@@ -6,6 +6,7 @@ func _reset() -> void:
 	SaveService.save_dir = "user://test_run"
 	SaveService.delete_all()
 	GameState.data = GameState.defaults()
+	AnalyticsService.clear_local()
 	DailyService.today_override = ""
 	AdsService.dispose()
 	AdsService.initialize()
@@ -367,7 +368,8 @@ func test_interstitial_policy() -> void:
 	_interstitial_ready_state()
 	check(not AdsService.can_show_interstitial_now("board", 20), "never mid-board")
 	check(AdsService.can_show_interstitial_now("level_complete_continue", 20), "allowed at natural break")
-	check(not AdsService.can_show_interstitial_now("level_complete_continue", 5), "none before level 6")
+	check(not AdsService.can_show_interstitial_now("level_complete_continue", 10), "none before level 11")
+	check(AdsService.can_show_interstitial_now("level_complete_continue", 11), "allowed from level 11")
 	GameState.data.ads.levels_since_interstitial = 1
 	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "every 2 levels at most")
 	GameState.data.ads.levels_since_interstitial = 10
@@ -519,7 +521,33 @@ func test_analytics_schema_and_consent() -> void:
 	check(not AnalyticsService.track("level_started", {"email": "x"}), "unknown param rejected")
 	check(AnalyticsService.track("level_started", {"level": 1, "world": "aurora_garden", "resumed": false}))
 	check(not AnalyticsService.collecting(), "nothing collected without flag+consent+provider")
+	check(not FileAccess.file_exists(AnalyticsService.SUMMARY_PATH), "no summary written without consent")
 	check_eq(AnalyticsService.sanitize("Hello World!/<script>"), "helloworldscript")
+	# All gameplay/growth events validate cleanly.
+	check(AnalyticsService.track("win_streak", {"count": 3}))
+	check(AnalyticsService.track("win_streak_lost", {"count": 3, "reason": "fail"}))
+	check(AnalyticsService.track("tray_full", {"level": 5, "tiles_left": 12}))
+	check(AnalyticsService.track("tray_full_dialog", {"level": 5, "continues_used": 1}))
+	check(AnalyticsService.track("level_continued", {"level": 5, "free": false, "coins": 100}))
+	check(AnalyticsService.track("level_failed_restart", {"level": 5}))
+	check(AnalyticsService.track("rating_prompt_shown", {"level": 5}))
+	check(AnalyticsService.track("rating_prompt_response", {"choice": "rate_now", "level": 5}))
+	check(AnalyticsService.track("ad_rescue_offered", {"level": 5}))
+	check(AnalyticsService.track("ad_rescue_completed", {"level": 5}))
+	# With consent granted, LocalSummaryProvider persists aggregated funnel/retention metrics.
+	PrivacyService.set_analytics_consent(true)
+	check(AnalyticsService.collecting(), "collecting active with flag + consent + local provider")
+	GameState.data.created_unix = int(Time.get_unix_time_from_system()) - 8 * 86400
+	check(AnalyticsService.track("level_completed", {"level": 12, "moves": 20, "hints": 0, "undos": 1, "shuffles": 0, "first_time": true}))
+	AnalyticsService.flush()
+	check(FileAccess.file_exists(AnalyticsService.SUMMARY_PATH), "summary persisted")
+	var sum := AnalyticsService.local_summary()
+	check_eq(int(sum.event_counts.get("level_completed", 0)), 1)
+	check_eq(int(sum.get("last_level", 0)), 12)
+	check(bool(sum.get("d1_retained", false)) and bool(sum.get("d7_retained", false)), "retention flags updated")
+	AnalyticsService.clear_local()
+	check(not FileAccess.file_exists(AnalyticsService.SUMMARY_PATH), "clear_local wipes summary")
+	_reset()
 
 
 func test_banner_respects_flag_consent_and_remove_ads() -> void:

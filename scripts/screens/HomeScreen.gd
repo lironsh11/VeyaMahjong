@@ -18,6 +18,30 @@ func _ready() -> void:
 		_show_welcome.call_deferred()
 	elif bool(GameState.data.progress.get("new_levels_notice", false)):
 		_show_new_levels.call_deferred()
+	elif bool(GameState.data.ads.get("first_interstitial_offer_pending", false)):
+		_maybe_open_no_ads_offer.call_deferred()
+
+
+func _maybe_open_no_ads_offer() -> void:
+	if IAPService.has_entitlement("remove_ads") or SeasonPassService.is_vip():
+		GameState.data.ads["first_interstitial_offer_pending"] = false
+		return
+	if IAPService.status != IAPService.Status.READY:
+		return
+	var price := IAPService.price_text("remove_ads")
+	if price == "":
+		return
+	GameState.data.ads["first_interstitial_offer_pending"] = false
+	GameState.data.ads["no_ads_offer_shown"] = true
+	GameState.save_now()
+	AnalyticsService.track("no_ads_offer_shown")
+	var m := ModalDialog.open(self, t("no_ads_offer_title"), t("no_ads_offer_body"))
+	m.add_action(t("buy_for", {"price": price}), "buy", "gold")
+	m.add_action(t("not_now"), "later", "cream", "small")
+	m.closed.connect(func(r: String) -> void:
+		if r == "buy":
+			AnalyticsService.track("no_ads_offer_accepted")
+			IAPService.purchase("remove_ads"))
 
 
 func _show_new_levels() -> void:
@@ -53,13 +77,20 @@ func build() -> void:
 	var bloom_btn := UIKit.icon_button("flower", t("veya_bloom"), func() -> void: Router.go("bloom"), 60)
 	top.add_child(bloom_btn)
 	top.add_child(UIKit.spacer(0, true))
-	top.add_child(UIKit.coin_pill(func() -> void: Router.go("shop", {"from": "home"})))
+	var coin_btn := UIKit.coin_pill(func() -> void: Router.go("shop", {"from": "home"}))
+	top.add_child(coin_btn)
+	if EconomyService.piggy_is_full():
+		var pb := UIKit.chip(t("piggy_full_badge"), "BadgeGold")
+		coin_btn.add_child(pb)
+		pb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 2)
+		pb.position.y += 14
+		pb.z_index = 1
 	if ProgressionService.streak_count() > 0:
 		top.add_child(UIKit.streak_pill(ProgressionService.streak_count()))
 	top.add_child(UIKit.spacer(0, true))
 	top.add_child(UIKit.icon_button("settings", t("settings"), func() -> void: Router.go("settings"), 60))
 	root.add_child(top)
-	var logo := UIKit.texrect(ContentService.art("branding/logo_ornate_large.png"), Vector2(270, 130))
+	var logo := UIKit.texrect(ContentService.art("branding/logo_ornate_large.png"), Vector2(250, 114))
 	root.add_child(logo)
 	root.add_child(UIKit.spacer(0, true))
 	# Continue card
@@ -95,6 +126,7 @@ func build() -> void:
 	play.add_theme_font_size_override("font_size", UITheme.FONT_TITLE)
 	root.add_child(play)
 	UIKit.focus_initial.call_deferred(play)
+	root.add_child(_retention_row())
 	# The two ways to play beyond the journey: Play Together and Board Studio.
 	var sig := UIKit.hbox(10)
 	var duet_sub := t("duet_in_progress") if not GameState.session(FreePlayService.SLOT_DUET).is_empty() else t("play_together_sub")
@@ -136,6 +168,12 @@ func _bloom_card() -> Control:
 		c.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 		c.position.y = -16
 		c.z_index = 1
+	elif RetentionService.can_claim_harvest():
+		var hc := UIKit.chip(t("harvest_badge", {"count": RetentionService.harvest_amount()}), "BadgeGold")
+		b.add_child(hc)
+		hc.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
+		hc.position.y = -16
+		hc.z_index = 1
 	AccessibilityService.set_access_name(b, t("veya_bloom"))
 	b.pressed.connect(func() -> void:
 		AudioService.play("button")
@@ -243,3 +281,72 @@ func _studio_art() -> Control:
 	_tile(c, "character_7", Vector2(54, 10), 32.0)
 	_tile(c, "dragon_red", Vector2(38, -2), 32.0)
 	return c
+
+
+func _retention_row() -> Control:
+	var row := UIKit.hbox(8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	# Daily Gift & Spin pill
+	var gift_ready := RetentionService.can_claim_login() or RetentionService.can_free_spin()
+	var gift_btn := _retention_pill("gift", t("daily_gift_btn"), gift_ready, func() -> void:
+		var dlg := DailyRewardsDialog.open(self)
+		dlg.closed.connect(func(_r: String) -> void: _rebuild()))
+	row.add_child(gift_btn)
+
+	# Star Chest pill
+	var chests := RetentionService.star_chests_available()
+	var sp := RetentionService.star_chest_progress()
+	var chest_txt := t("star_chest_open_btn") if chests > 0 else t("star_chest_progress_short", {"have": sp.x, "need": sp.y})
+	var chest_btn := _retention_pill("star", chest_txt, chests > 0, func() -> void:
+		if RetentionService.star_chests_available() > 0:
+			StarChestDialog.open(self, _rebuild)
+		else:
+			var cur := RetentionService.star_chest_progress()
+			Router.toast(t("star_chest_need_more", {"count": cur.y - cur.x})))
+	row.add_child(chest_btn)
+
+	# Bloom Pass pill
+	var pass_unclaimed := SeasonPassService.unclaimed_count()
+	var pass_txt := t("bloom_pass_home_btn", {"tier": SeasonPassService.current_tier(), "max": SeasonPassService.max_tiers()})
+	var pass_btn := _retention_pill("flower", pass_txt, pass_unclaimed > 0, func() -> void:
+		var dlg := BloomPassDialog.open(self)
+		dlg.closed.connect(func(_r: String) -> void: _rebuild()))
+	row.add_child(pass_btn)
+
+	if RetentionService.is_weekend_rush_now():
+		var rush := UIKit.chip(t("weekend_rush_badge"), "BadgeGold")
+		rush.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(rush)
+
+	return row
+
+
+func _retention_pill(icon_name: String, text: String, highlight: bool, on_press: Callable) -> Control:
+	var b := Button.new()
+	b.theme_type_variation = "FlatTool"
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 54)
+	var p := UIKit.panel("CardFlat")
+	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := UIKit.hbox(6)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(h)
+	h.add_child(UIKit.texrect(ContentService.icon(icon_name), Vector2(24, 24)))
+	var l := UIKit.label(text, UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false)
+	UIKit.fit_label(l, 150.0, UITheme.FONT_SMALL, 12)
+	h.add_child(l)
+	b.add_child(p)
+	if highlight:
+		var c := UIKit.chip(t("ready_short"), "BadgeRed")
+		b.add_child(c)
+		c.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
+		c.position.y = -12
+		c.z_index = 1
+	AccessibilityService.set_access_name(b, text)
+	b.pressed.connect(func() -> void:
+		AudioService.play("button")
+		on_press.call())
+	return b

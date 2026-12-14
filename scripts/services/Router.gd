@@ -27,6 +27,7 @@ const SCREENS := {
 
 var current_name: String = ""
 var params: Dictionary = {}
+var pending_deep_link_code: String = ""
 var _stack: Array = []
 var _modals: Array = []
 var _layer: CanvasLayer
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_toast_box.offset_bottom = -170
 	_toast_box.alignment = BoxContainer.ALIGNMENT_END
 	_layer.add_child(_toast_box)
+	pending_deep_link_code = parse_deep_link_args(OS.get_cmdline_args() + OS.get_cmdline_user_args())
 	# Debug-only visual QA tour (never available in release builds).
 	if OS.is_debug_build():
 		for a in OS.get_cmdline_user_args():
@@ -62,6 +64,16 @@ func _ready() -> void:
 				add_child.call_deferred(tour)
 		if OS.get_cmdline_user_args().has("--perf-log") or FileAccess.file_exists("user://perf_log.flag"):
 			add_child.call_deferred(load("res://scripts/debug/PerfLogger.gd").new())
+
+
+static func parse_deep_link_args(args: PackedStringArray) -> String:
+	for raw in args:
+		var a := str(raw)
+		if a.contains("lishi://") or a.contains("code=") or a.begins_with("--code="):
+			var code := StudioCode.extract_code(a)
+			if code != "":
+				return code
+	return ""
 
 
 func current_screen() -> Node:

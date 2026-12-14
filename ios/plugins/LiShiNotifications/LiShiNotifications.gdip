@@ -1,0 +1,20 @@
+; Local notifications (singleton "LiShiNotifications"), used by
+; scripts/services/NotificationService.gd.
+; Binaries: LiShiNotifications.debug.xcframework / LiShiNotifications.release.xcframework,
+; built by native/notifications/ios/build.sh (macOS).
+
+[config]
+
+name="LiShiNotifications"
+binary="LiShiNotifications.xcframework"
+initialization="lishi_notifications_init"
+deinitialization="lishi_notifications_deinit"
+
+[dependencies]
+
+linked=[]
+embedded=[]
+system=["UserNotifications.framework"]
+capabilities=[]
+files=[]
+linker_flags=[]

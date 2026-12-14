@@ -701,7 +701,7 @@ func _ensure_home() -> void:
 	await _wait(0.6)
 
 
-const IAP_REVIEW_PRICES := {"coins_s": "$1.99", "coins_m": "$4.99", "coins_l": "$9.99", "remove_ads": "$3.99", "theme_bundle": "$2.99", "starter_bundle": "$4.99"}
+const IAP_REVIEW_PRICES := {"coins_s": "$1.99", "coins_m": "$4.99", "coins_l": "$9.99", "remove_ads": "$3.99", "theme_bundle": "$2.99", "starter_bundle": "$4.99", "piggy_bank": "$2.99", "bloom_pass": "$4.99"}
 
 
 func _iap_review_shots() -> void:
@@ -713,6 +713,7 @@ func _iap_review_shots() -> void:
 	GameState.data.tutorial_done = true
 	for id in range(1, 21):
 		ProgressionService.complete_level(id, {"moves": 10, "hints": 0, "score": 300, "stars": 3})
+	EconomyService.add_piggy_coins("tour_piggy", 1500)
 	FeatureFlags.set_override("qa_mock_services", true)
 	FeatureFlags.set_override("shop_enabled", true)
 	IAPService.provider = null

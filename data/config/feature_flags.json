@@ -4,7 +4,8 @@
   "effects_enabled": true,
   "daily_tasks_enabled": true,
   "shop_enabled": true,
-  "analytics_enabled": false,
+  "analytics_enabled": true,
+  "cloud_analytics_enabled": true,
   "ads_enabled": true,
   "rewarded_ads_enabled": true,
   "interstitials_enabled": true,
@@ -15,7 +16,8 @@
   "show_session_timer_option": true,
   "banner_ads_enabled": true,
   "economy_enabled": true,
-  "interstitial_first_level": 6,
+  "interstitial_first_level": 11,
   "fullscreen_min_seconds_between": 90,
-  "ads_allow_unset_consent": false
+  "ads_allow_unset_consent": false,
+  "special_tiles_enabled": true
 }

@@ -21,7 +21,14 @@
     ],
     "world_complete": 250,
     "daily_first_clear": 50,
-    "daily_tasks_claim": 75
+    "daily_tasks_claim": 75,
+    "harmony_bonus_4": 5,
+    "harmony_bonus_6": 10,
+    "harmony_bonus_8": 15,
+    "golden_pair_bonus": 15,
+    "star_chest_coins": 150,
+    "garden_coins_per_discovery": 3,
+    "weekend_rush_pct": 50
   },
   "prices": {
     "hint": {"1": 120, "5": 480},
@@ -34,7 +41,11 @@
     "win_double": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 6},
     "booster": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 5, "item_qty": 1},
     "shop_coins": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 3, "coins": 60},
-    "bloom_bonus": {"ad_unit": "rewarded_bloom_bonus", "daily_cap": 1}
+    "bloom_bonus": {"ad_unit": "rewarded_bloom_bonus", "daily_cap": 1},
+    "tray_rescue": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 4},
+    "pre_level_slot": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 3},
+    "lucky_spin": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 3},
+    "star_chest_double": {"ad_unit": "rewarded_bonus_coins", "daily_cap": 3}
   },
   "interstitial": {"ad_unit": "interstitial_level_complete"},
   "iap_contents": {
@@ -43,5 +54,6 @@
     "coins_l": {"coins": 8000},
     "starter_bundle": {"coins": 1500, "hint": 5, "shuffle": 5, "undo": 10}
   },
+  "piggy_bank": {"min": 1200, "max": 3000, "per_level": 25},
   "starter_bundle_min_level": 5
 }

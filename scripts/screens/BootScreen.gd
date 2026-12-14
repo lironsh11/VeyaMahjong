@@ -54,5 +54,9 @@ func _start() -> void:
 		await ConsentDialog.open(self).closed
 	if not bool(GameState.data.get("tutorial_done", false)):
 		Router.replace("tutorial")
+	elif Router.pending_deep_link_code != "":
+		var code := Router.pending_deep_link_code
+		Router.pending_deep_link_code = ""
+		Router.replace("studio", {"tab": "code", "code": code})
 	else:
 		Router.replace("home")

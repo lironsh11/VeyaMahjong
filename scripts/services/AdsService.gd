@@ -55,6 +55,8 @@ func _ready() -> void:
 		PrivacyService.consent_changed.connect(_on_consent_changed)
 	if not IAPService.entitlements_changed.is_connected(_sync_banner):
 		IAPService.entitlements_changed.connect(_sync_banner)
+	if not SeasonPassService.pass_changed.is_connected(_sync_banner):
+		SeasonPassService.pass_changed.connect(_sync_banner)
 	call_deferred("_connect_lifecycle")
 	_sync_banner()
 
@@ -267,8 +269,12 @@ func on_level_finished() -> void:
 	GameState.data.ads.levels_since_interstitial = int(GameState.data.ads.levels_since_interstitial) + 1
 
 
+func _ad_free() -> bool:
+	return IAPService.has_entitlement("remove_ads") or SeasonPassService.is_vip()
+
+
 func _interstitial_eligible_soon() -> bool:
-	return FeatureFlags.enabled("interstitials_enabled") and not IAPService.has_entitlement("remove_ads") \
+	return FeatureFlags.enabled("interstitials_enabled") and not _ad_free() \
 		and bool(GameState.data.get("tutorial_done", false)) \
 		and GameState.highest_completed() + 1 >= FeatureFlags.get_int("interstitial_first_level")
 
@@ -287,7 +293,7 @@ func can_show_interstitial_now(context: String, level_id: int = 0) -> bool:
 		return false
 	if state != State.READY or not FeatureFlags.enabled("interstitials_enabled") or _showing:
 		return false
-	if IAPService.has_entitlement("remove_ads"):
+	if _ad_free():
 		return false
 	if not bool(GameState.data.get("tutorial_done", false)):
 		return false
@@ -344,6 +350,9 @@ func _finish_interstitial(serial: int) -> void:
 	_pending_close = Callable()
 	_showing = false
 	_stamp_fullscreen()
+	if not _ad_free() and not bool(GameState.data.ads.get("no_ads_offer_shown", false)):
+		GameState.data.ads["first_interstitial_offer_pending"] = true
+		GameState.save_now()
 	cb.call()
 	load_interstitial()
 
@@ -385,7 +394,7 @@ func banner_allowed() -> bool:
 		return false
 	if not FeatureFlags.enabled("banner_ads_enabled"):
 		return false
-	if IAPService.has_entitlement("remove_ads"):
+	if _ad_free():
 		return false
 	# "unset" only means a Europe/UK device that has not answered the consent dialog yet.
 	# A decline still allows non-personalized ads.

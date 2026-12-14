@@ -26,6 +26,8 @@ func _ready() -> void:
 	_tab = str(Router.params.get("tab", "create"))
 	if not _tab in ["create", "mine", "code"]:
 		_tab = "create"
+	if Router.params.has("code"):
+		_code_text = str(Router.params.get("code", ""))
 	if _params.is_empty():
 		_params = {"family": "pyramid", "cols": 6, "layers": 3, "mode": "top", "tiles": 72, "seed": Time.get_ticks_usec() % (StudioCode.SEED_MAX + 1)}
 	_clamp_tiles()
@@ -265,7 +267,7 @@ func _build_code(root: VBoxContainer) -> void:
 	var c := UIKit.panel("Card")
 	var v := UIKit.vbox(10)
 	v.add_child(UIKit.label(t("studio_code_intro"), UITheme.FONT_BODY, false, null, HORIZONTAL_ALIGNMENT_CENTER))
-	_code_field = UIKit.text_field("LS-XXXX-XXXX", 16, true)
+	_code_field = UIKit.text_field("LS-XXXX-XXXX", 256, true)
 	_code_field.text = _code_text
 	_code_field.text_changed.connect(func(s: String) -> void:
 		_code_text = s
@@ -279,7 +281,9 @@ func _build_code(root: VBoxContainer) -> void:
 	v.add_child(_code_error)
 	var row := UIKit.hbox(8)
 	var paste := UIKit.button(t("code_paste"), "cream", "small", func() -> void:
-		_code_text = DisplayServer.clipboard_get().strip_edges().left(40)
+		var raw := DisplayServer.clipboard_get().strip_edges().left(256)
+		var extracted := StudioCode.extract_code(raw)
+		_code_text = extracted if extracted != "" else raw.left(40)
 		_code_field.text = _code_text)
 	paste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(paste)
@@ -293,7 +297,8 @@ func _build_code(root: VBoxContainer) -> void:
 
 
 func _play_code() -> void:
-	var res := StudioBoard.from_code(_code_text)
+	var extracted := StudioCode.extract_code(_code_text)
+	var res := StudioBoard.from_code(extracted if extracted != "" else _code_text)
 	if res.err != StudioCode.Err.OK:
 		_code_error.text = t(StudioCode.error_key(res.err))
 		_code_error.visible = true
@@ -326,7 +331,8 @@ func _on_board_choice(r: String, code: String) -> void:
 		"together":
 			Router.go("duet", {"code": code})
 		"copy":
-			DisplayServer.clipboard_set(t("studio_share_text", {"code": code}))
+			DisplayServer.clipboard_set(t("share_board_invite", {"code": code, "url": StudioCode.share_url()}))
+			AnalyticsService.track("board_invite_shared", {"kind": "studio"})
 			Router.toast(t("code_copied"))
 		_:
 			if _tab == "create":

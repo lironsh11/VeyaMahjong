@@ -125,7 +125,12 @@ func _on_purchase_update(purchases: Array, silent: bool = false) -> void:
 			"purchased":
 				var newly := false
 				if is_consumable(product):
-					newly = EconomyService.grant("iap:" + tx, EconomyService.iap_contents(str(product.id)), "iap")
+					if str(product.id) == "piggy_bank":
+						newly = EconomyService.break_piggy_bank(tx) > 0
+					elif str(product.id) == "bloom_pass":
+						newly = SeasonPassService.activate_vip(tx)
+					else:
+						newly = EconomyService.grant("iap:" + tx, EconomyService.iap_contents(str(product.id)), "iap")
 					_mark_processed(tx)
 					provider.consume(tx)  # after the grant is saved; retried on the next sync if lost
 				else:
@@ -255,7 +260,7 @@ func purchase(product_id: String) -> bool:
 		return false
 	for p in configured_products():
 		if p.id == product_id:
-			if is_owned(p) or (bool(p.get("bundle", false)) and has_entitlement("remove_ads")):
+			if is_owned(p) or (bool(p.get("bundle", false)) and has_entitlement("remove_ads")) or (str(p.id) == "bloom_pass" and SeasonPassService.is_vip()):
 				purchase_result.emit(product_id, "already_owned", "")
 				return true
 			AnalyticsService.track("iap_attempted", {"product": product_id})

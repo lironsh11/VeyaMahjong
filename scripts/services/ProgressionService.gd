@@ -74,10 +74,35 @@ func complete_level(id: int, stats: Dictionary) -> Dictionary:
 		var coins := EconomyService.level_reward(id)
 		if coins > 0 and EconomyService.grant("level:%d" % id, {"coins": coins}, "level"):
 			result["coins"] = coins
+			if RetentionService.is_weekend_rush_now():
+				var pct := EconomyService.reward("weekend_rush_pct")
+				if pct <= 0:
+					pct = 50
+				var extra := ceili(float(coins) * float(pct) / 100.0)
+				if extra > 0 and EconomyService.grant("weekend:%d" % id, {"coins": extra}, "weekend_rush"):
+					result["weekend_bonus"] = extra
 		if not w.is_empty() and id == int(w.levels[1]):
 			var bonus := EconomyService.reward("world_complete")
 			if bonus > 0 and EconomyService.grant("world:" + str(w.id), {"coins": bonus}, "world"):
 				result["world_bonus"] = bonus
+			var world_card := RetentionService.grant_random_card("world_clear")
+			if world_card != "":
+				result["album_card"] = world_card
+		var harmony := Scoring.harmony_bonus(
+			int(stats.get("best_combo", 0)),
+			EconomyService.reward("harmony_bonus_4"),
+			EconomyService.reward("harmony_bonus_6"),
+			EconomyService.reward("harmony_bonus_8")
+		)
+		if harmony > 0 and EconomyService.grant("harmony:%d" % id, {"coins": harmony}, "harmony"):
+			result["harmony_bonus"] = harmony
+		if id >= 1:
+			result["piggy_added"] = EconomyService.add_piggy_coins("piggy:%d" % id, EconomyService.PIGGY_PER_LEVEL)
+		SeasonPassService.add_points("level:%d" % id, SeasonPassService.points_per_level())
+	if bool(stats.get("golden_cleared", false)) or int(stats.get("golden_cleared", 0)) > 0:
+		var golden_bonus := EconomyService.reward("golden_pair_bonus")
+		if golden_bonus > 0 and EconomyService.grant("golden:%d" % id, {"coins": golden_bonus}, "golden_pair"):
+			result["golden_bonus"] = golden_bonus
 	_count_board(stats)
 	GameState.save_now()
 	return result
@@ -172,6 +197,11 @@ func complete_daily(date: String, stats: Dictionary) -> Dictionary:
 	var coins := EconomyService.reward("daily_first_clear")
 	if first and coins > 0 and EconomyService.grant("daily:" + date, {"coins": coins}, "daily"):
 		result["coins"] = coins
+	if first:
+		var daily_card := RetentionService.grant_random_card("daily")
+		if daily_card != "":
+			result["album_card"] = daily_card
+		SeasonPassService.add_points("daily:%s" % date, SeasonPassService.points_per_daily())
 	_count_board(stats)
 	GameState.save_now()
 	return result
@@ -198,6 +228,7 @@ func _result(first: bool, light: bool, before_disc: int, before_themes: Array) -
 		"first_time": first, "light_awarded": light, "lights": lights(),
 		"next_progress": lights_progress(), "discoveries": new_disc, "themes": new_themes,
 		"world_unlocked": "", "coins": 0, "world_bonus": 0,
+		"harmony_bonus": 0, "golden_bonus": 0, "weekend_bonus": 0, "album_card": "", "piggy_added": 0,
 	}
 
 
@@ -326,3 +357,36 @@ func equip_back(back_id: String) -> bool:
 	GameState.save_now()
 	AnalyticsService.track("tile_back_equipped", {"back": back_id if back_id != "" else "none"})
 	return true
+
+
+# --- Smart rating prompt ------------------------------------------------------------
+
+func should_prompt_rating(level_id: int, first_time: bool = true) -> bool:
+	if not first_time:
+		return false
+	var r: Variant = GameState.data.get("rating", {})
+	if typeof(r) != TYPE_DICTIONARY:
+		return false
+	if bool(r.get("rated", false)):
+		return false
+	var prompted := int(r.get("prompted", 0))
+	if prompted >= 2:
+		return false
+	var last_level := int(r.get("last_level", 0))
+	if level_id == 5 and prompted == 0 and last_level < 5:
+		return true
+	if level_id == 18 and prompted <= 1 and last_level < 18:
+		return true
+	return false
+
+
+func record_rating_prompt(level_id: int, rated: bool) -> void:
+	var r: Variant = GameState.data.get("rating", {})
+	if typeof(r) != TYPE_DICTIONARY:
+		r = {"prompted": 0, "rated": false, "last_level": 0}
+		GameState.data["rating"] = r
+	r["prompted"] = int(r.get("prompted", 0)) + 1
+	if rated:
+		r["rated"] = true
+	r["last_level"] = maxi(int(r.get("last_level", 0)), level_id)
+	GameState.save_now()

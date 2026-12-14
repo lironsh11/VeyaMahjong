@@ -163,6 +163,8 @@ podfile = <<~RUBY
     # StoreKit 2 bridge. Pod name must stay LiShiStoreKitBridge: the Godot
     # plugin already ships LiShiStoreKit.xcframework.
     pod 'LiShiStoreKitBridge', :path => '#{File.join(repo_root, 'native/storekit/ios/pod')}'
+    # Local notifications bridge for LiShiNotifications.xcframework.
+    pod 'LiShiNotificationsBridge', :path => '#{File.join(repo_root, 'native/notifications/ios/pod')}'
   end
 
   post_install do |installer|

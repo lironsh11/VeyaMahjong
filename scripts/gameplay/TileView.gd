@@ -33,6 +33,7 @@ class TileBody extends Control:
 	var face_color := Color.WHITE
 	var side_shade := Color.WHITE
 	var shadow_on := false
+	var golden_border := false
 
 	func _draw() -> void:
 		if tex == null:
@@ -44,6 +45,10 @@ class TileBody extends Control:
 		draw_texture_rect(tex, Rect2(Vector2(BoardFit.SIDE.x * w, 0.0), r.size), false, SIDE_BACK_TINT * side_shade)
 		draw_texture_rect(tex, Rect2(Vector2(BoardFit.SIDE.x * SIDE_LIP_SHARE * w, 0.0), r.size), false, SIDE_LIP_TINT * side_shade)
 		draw_texture_rect(tex, r, false, face_color)
+		if golden_border:
+			var face_r := Rect2(BoardFit.BODY.position * size, Vector2(BoardFit.FACE.x * size.x, BoardFit.FACE_FRAC * size.y))
+			draw_rect(face_r.grow(-1.5), Color("E0A12E", 0.95), false, 3.0)
+			draw_rect(face_r.grow(-3.0), Color("FFF0A6", 0.75), false, 1.5)
 
 
 var index: int = -1
@@ -59,7 +64,13 @@ var _high_contrast: bool = false
 var _layer_shade := Color.WHITE
 var _tw: Tween
 var _hint_tw: Tween
+var _mystery_tw: Tween
 var _back_rect: TextureRect  ## the tile back while a deal flip is pending (BoardView.play_deal)
+var golden_on: bool = false
+var mystery_hidden: bool = false
+var _golden_badge: TextureRect
+var _mystery_ov: Panel
+var _mystery_label: Label
 
 
 func setup(p_index: int, tex: Texture2D, sprite_size: Vector2, hi_res: bool) -> void:
@@ -129,9 +140,12 @@ func _apply_tint() -> void:
 		c = Color(0.82, 1.0, 0.94)
 	elif blocked_ov.visible and _high_contrast:
 		c = Color(0.72, 0.74, 0.78) * _layer_shade
-	if c != body.face_color or _layer_shade != body.side_shade:
+	elif golden_on:
+		c = Color(1.0, 0.95, 0.78) * _layer_shade
+	if c != body.face_color or _layer_shade != body.side_shade or golden_on != body.golden_border:
 		body.face_color = c
 		body.side_shade = _layer_shade
+		body.golden_border = golden_on
 		body.queue_redraw()
 
 
@@ -170,6 +184,89 @@ func fit_back() -> void:
 		_back_rect.position = BoardView.BODY.position * size
 		_back_rect.size = BoardView.BODY.size * size
 		_back_rect.self_modulate = _layer_shade
+		_back_rect.z_index = 2
+	fit_special()
+
+
+func set_golden(on: bool) -> void:
+	golden_on = on
+	if on and _golden_badge == null:
+		_golden_badge = TextureRect.new()
+		add_child(_golden_badge)  # attach BEFORE positioning (RTL safety)
+		_golden_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_golden_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_golden_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_golden_badge.texture = ContentService.tex("ui/rewards/star.png")
+		_golden_badge.modulate = Color("FFE48A")
+	if _golden_badge != null:
+		_golden_badge.visible = on and not gone
+		fit_special()
+	_apply_tint()
+
+
+func set_mystery(hidden: bool, animate: bool = true) -> void:
+	var was_hidden := mystery_hidden
+	mystery_hidden = hidden
+	if hidden and _mystery_ov == null:
+		_mystery_ov = Panel.new()
+		add_child(_mystery_ov)  # attach BEFORE positioning (RTL safety)
+		_mystery_ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("224C56", 0.94)
+		sb.border_color = Color("86D0CC", 0.85)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(6)
+		_mystery_ov.add_theme_stylebox_override("panel", sb)
+		_mystery_label = Label.new()
+		_mystery_label.text = "?"
+		_mystery_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_mystery_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_mystery_label.add_theme_color_override("font_color", Color("E8FAF8", 0.92))
+		_mystery_label.add_theme_font_override("font", UITheme.font_bold)
+		_mystery_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_mystery_ov.add_child(_mystery_label)
+		_mystery_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _mystery_ov == null:
+		return
+	if _mystery_tw and _mystery_tw.is_valid():
+		_mystery_tw.kill()
+	if hidden and not gone:
+		fit_special()
+		_mystery_ov.visible = true
+		_mystery_ov.modulate.a = 1.0
+		_mystery_ov.scale = Vector2.ONE
+		if _back_rect != null:
+			move_child(_back_rect, -1)
+	elif was_hidden and not hidden and _mystery_ov.visible and animate and not AccessibilityService.reduced_motion():
+		_mystery_ov.pivot_offset = _mystery_ov.size * 0.5
+		_mystery_tw = _mystery_ov.create_tween().set_parallel(true)
+		_mystery_tw.tween_property(_mystery_ov, "modulate:a", 0.0, 0.22).set_ease(Tween.EASE_OUT)
+		_mystery_tw.tween_property(_mystery_ov, "scale", Vector2(1.12, 1.12), 0.22).set_ease(Tween.EASE_OUT)
+		_mystery_tw.chain().tween_callback(func() -> void:
+			if is_instance_valid(_mystery_ov):
+				_mystery_ov.visible = false
+				_mystery_ov.scale = Vector2.ONE)
+	else:
+		_mystery_ov.visible = false
+		_mystery_ov.modulate.a = 1.0
+		_mystery_ov.scale = Vector2.ONE
+
+
+func fit_special() -> void:
+	if size.x <= 0.0:
+		return
+	var face_pos := BoardFit.BODY.position * size
+	var face_size := Vector2(BoardFit.FACE.x * size.x, BoardFit.FACE_FRAC * size.y)
+	if _golden_badge != null:
+		var badge_px := clampf(size.x * 0.25, 14.0, 26.0)
+		_golden_badge.size = Vector2(badge_px, badge_px)
+		_golden_badge.position = Vector2(face_pos.x + face_size.x - badge_px - 2.0, face_pos.y + 2.0)
+	if _mystery_ov != null:
+		_mystery_ov.position = face_pos + Vector2(2.0, 2.0)
+		_mystery_ov.size = (face_size - Vector2(4.0, 4.0)).max(Vector2(8.0, 8.0))
+		_mystery_ov.pivot_offset = _mystery_ov.size * 0.5
+		if _mystery_label != null:
+			_mystery_label.add_theme_font_size_override("font_size", maxi(14, int(face_size.y * 0.48)))
 
 
 func flip_to_face(delay: float) -> void:
@@ -223,6 +320,10 @@ func play_remove(animate: bool) -> void:
 	ring.visible = false
 	hint_ring.visible = false
 	blocked_ov.visible = false
+	if _golden_badge != null:
+		_golden_badge.visible = false
+	if _mystery_ov != null:
+		_mystery_ov.visible = false
 	_apply_tint()
 	match_ov.visible = true
 	z_index = 0
@@ -252,6 +353,10 @@ func lift_off() -> void:
 	hint_ring.visible = false
 	blocked_ov.visible = false
 	match_ov.visible = false
+	if _golden_badge != null:
+		_golden_badge.visible = false
+	if _mystery_ov != null:
+		_mystery_ov.visible = false
 	_apply_tint()
 	z_index = 0
 	position = base_pos
@@ -263,6 +368,8 @@ func play_restore(animate: bool) -> void:
 	gone = false
 	_kill()
 	match_ov.visible = false
+	if _golden_badge != null:
+		_golden_badge.visible = golden_on
 	show()
 	position = base_pos
 	scale = Vector2.ONE

@@ -20,12 +20,14 @@ if [ ! -x "$GODOT_BIN" ]; then
   exit 1
 fi
 
-echo "=== Build iOS plugins (LevelPlayBanner, LiShiStoreKit) ==="
+echo "=== Build iOS plugins (LevelPlayBanner, LiShiStoreKit, LiShiNotifications) ==="
 export GODOT_TAG GODOT_SRC
 bash "$REPO_ROOT/native/levelplay/ios/build.sh"
 bash "$REPO_ROOT/native/storekit/ios/build.sh"
+bash "$REPO_ROOT/native/notifications/ios/build.sh"
 test -d "$REPO_ROOT/ios/plugins/LevelPlayBanner/LevelPlayBanner.release.xcframework"
 test -d "$REPO_ROOT/ios/plugins/LiShiStoreKit/LiShiStoreKit.release.xcframework"
+test -d "$REPO_ROOT/ios/plugins/LiShiNotifications/LiShiNotifications.release.xcframework"
 
 export MARKETING_VERSION="${MARKETING_VERSION:-$(ci_read_marketing_version)}"
 export IOS_MARKETING_VERSION="$MARKETING_VERSION"

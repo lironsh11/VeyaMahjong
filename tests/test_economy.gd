@@ -149,3 +149,12 @@ func test_hint_counted_only_when_shown() -> void:
 	var c := BoardController.new(s, "level", false)
 	c._on_hint_done({"tiles": PackedInt32Array(), "safe": false, "dead": false}, c._gen)
 	check_eq(int(s.stats.hints), 0, "nothing shown -> not counted")
+
+
+func test_rewarded_phase1_placements_and_pacing() -> void:
+	_reset()
+	check_eq(FeatureFlags.get_int("interstitial_first_level"), 11, "D1 interstitial pacing starts at level 11")
+	check(EconomyService.rewarded_placements().has("tray_rescue"), "tray_rescue placement configured")
+	check_eq(int(EconomyService.rewarded_cfg("tray_rescue").get("daily_cap", 0)), 4)
+	check(EconomyService.rewarded_placements().has("pre_level_slot"), "pre_level_slot placement configured")
+	check_eq(int(EconomyService.rewarded_cfg("pre_level_slot").get("daily_cap", 0)), 3)

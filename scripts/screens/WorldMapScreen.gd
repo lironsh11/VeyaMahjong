@@ -47,6 +47,20 @@ func build() -> void:
 	sv.add_child(UIKit.progress_bar(done, r.y - r.x + 1, 12))
 	if not GameState.is_level_unlocked(r.x):
 		sv.add_child(UIKit.label(t("world_locked_hint", {"level": r.x - 1}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+	# Star Chest summary bar
+	var sp := RetentionService.star_chest_progress()
+	var chest_row := UIKit.hbox(6)
+	chest_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	chest_row.add_child(UIKit.texrect(ContentService.icon("star"), Vector2(20, 20)))
+	chest_row.add_child(UIKit.label(t("total_stars_n", {"count": RetentionService.total_stars()}), UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false))
+	var cp := UIKit.progress_bar(sp.x, sp.y, 10)
+	cp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chest_row.add_child(cp)
+	chest_row.add_child(UIKit.label(t("star_chest_progress_short", {"have": sp.x, "need": sp.y}), UITheme.FONT_SMALL - 2, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER, false))
+	if RetentionService.star_chests_available() > 0:
+		chest_row.add_child(UIKit.button(t("star_chest_open_btn"), "gold", "small", func() -> void:
+			StarChestDialog.open(self, _rebuild)))
+	sv.add_child(chest_row)
 	root.add_child(summary)
 	# Level grid
 	var grid := GridContainer.new()

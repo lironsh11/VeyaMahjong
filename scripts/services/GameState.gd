@@ -52,11 +52,13 @@ static func defaults() -> Dictionary:
 		"processed_transactions": [],
 		"ads": {"reward_grants": [], "rewarded_day": "", "rewarded_count": 0, "rewarded_counts": {},
 			"placement_seq": {}, "last_fullscreen_unix": 0,
-			"interstitial_day": "", "interstitial_count": 0, "levels_since_interstitial": 0},
+			"interstitial_day": "", "interstitial_count": 0, "levels_since_interstitial": 0,
+			"no_ads_offer_shown": false, "first_interstitial_offer_pending": false},
 		# Coins and boosters. Balances start at zero; the start pack (and the one-time welcome
 		# pack for players from before the economy) is applied by EconomyService.grant().
 		"economy": {"coins": 0, "inv": {"hint": 0, "shuffle": 0, "undo": 0, "extra_slot": 0}, "ledger": {},
-			"legacy_player": false, "welcome_notice_pending": false, "clock_hw_day": ""},
+			"legacy_player": false, "welcome_notice_pending": false, "clock_hw_day": "",
+			"piggy_coins": 0, "piggy_broken": 0, "consecutive_fails": 0},
 		"daily": {"completed": {}, "tasks_date": "", "task_stats": {}, "tasks_claimed": false},
 		# Win streak: consecutive first-try wins of new levels (ProgressionService). `run`
 		# numbers each streak so milestone gifts are paid once per streak; `attempt` is the
@@ -70,8 +72,35 @@ static func defaults() -> Dictionary:
 		"duet": {"players": [{"name": "", "color": 0}, {"name": "", "color": 1}], "first": 0, "wins": 0, "games": 0,
 			"best": {}, "seen": false, "difficulty": "easy"},
 		"studio": {"boards": [], "made": 0, "seen": false},
+		"retention": {
+			"login_day": 0,
+			"login_cycle": 0,
+			"login_last_day": "",
+			"spin_day": "",
+			"spin_free_used": false,
+			"spin_ad_count": 0,
+			"star_chests_opened": 0,
+			"harvest_last_day": "",
+			"album_cards": [],
+			"album_sets_claimed": [],
+		},
+		"season_pass": {
+			"season": "",
+			"points": 0,
+			"vip_season": "",
+			"claimed_free": [],
+			"claimed_vip": [],
+			"grants": [],
+		},
+		"notifications": {
+			"enabled": true,
+			"permission": "unset",
+			"asked": false,
+			"preferred_hour": 19,
+		},
 		"settings": DEFAULT_SETTINGS.duplicate(),
-		"privacy": {"analytics_consent": "unset", "ads_consent": "unset", "notice_seen": false},
+		"privacy": {"analytics_consent": "unset", "ads_consent": "unset", "notice_seen": false, "anon_id": ""},
+		"rating": {"prompted": 0, "rated": false, "last_level": 0},
 		"stats": {"boards_completed": 0, "matches": 0, "hints": 0, "shuffles": 0, "undos": 0},
 	}
 

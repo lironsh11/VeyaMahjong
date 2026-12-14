@@ -18,6 +18,7 @@ func _ready() -> void:
 	AdsService.availability_changed.connect(_on_relayout)
 	EconomyService.wallet_changed.connect(_refresh_boosters)
 	EconomyService.inventory_changed.connect(_on_inventory)
+	SeasonPassService.pass_changed.connect(_on_relayout)
 	AnalyticsService.track("shop_opened", {"from": str(Router.params.get("from", "nav"))})
 
 
@@ -29,6 +30,7 @@ func _exit_tree() -> void:
 		[AdsService.availability_changed, _on_relayout],
 		[EconomyService.wallet_changed, _refresh_boosters],
 		[EconomyService.inventory_changed, _on_inventory],
+		[SeasonPassService.pass_changed, _on_relayout],
 	]:
 		if pair[0].is_connected(pair[1]):
 			pair[0].disconnect(pair[1])
@@ -66,6 +68,8 @@ func build() -> void:
 		list.add_child(_free_coins_card())
 	else:
 		AdsService.load_rewarded("shop_coins")
+	list.add_child(_piggy_bank_card())
+	list.add_child(_bloom_pass_card())
 	list.add_child(_boosters_card())
 	_add_store_section(list)
 	root.add_child(UIKit.bottom_nav("shop"))
@@ -200,6 +204,8 @@ func _add_store_section(list: VBoxContainer) -> void:
 		var packs: Array = []
 		var others: Array = []
 		for prod in products:
+			if str(prod.id) in ["piggy_bank", "bloom_pass"]:
+				continue
 			if bool(prod.get("bundle", false)):
 				if not IAPService.has_entitlement("remove_ads") and GameState.highest_completed() >= EconomyService.starter_bundle_min_level():
 					bundle.append(prod)
@@ -282,3 +288,78 @@ func _on_purchase_result(_pid: String, status: String, _msg: String) -> void:
 			body = t("purchase_failed_body")
 	var m := ModalDialog.open(self, title, body)
 	m.add_action(t("ok"), "ok", "green")
+
+
+# --- Jade Piggy Bank & Bloom Pass -----------------------------------------------------
+
+func _piggy_bank_card() -> Control:
+	var p := UIKit.panel("OfferCard")
+	var v := UIKit.vbox(8)
+	p.add_child(v)
+	var hdr := UIKit.hbox(8)
+	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr.add_child(UIKit.texrect(ContentService.icon("coin"), Vector2(28, 28)))
+	hdr.add_child(UIKit.label(t("product_piggy_bank"), UITheme.FONT_H2, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
+	if EconomyService.piggy_is_full():
+		hdr.add_child(UIKit.chip(t("piggy_full_badge"), "BadgeGold"))
+	v.add_child(hdr)
+
+	var saved := EconomyService.piggy_coins()
+	v.add_child(UIKit.progress_bar(saved, EconomyService.PIGGY_MAX, 16))
+	v.add_child(UIKit.label(t("piggy_progress_n", {
+		"have": LocalizationService.format_number(saved),
+		"max": LocalizationService.format_number(EconomyService.PIGGY_MAX),
+	}), UITheme.FONT_BODY, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER))
+
+	var price := IAPService.price_text("piggy_bank") if IAPService.status == IAPService.Status.READY else ""
+	if EconomyService.piggy_is_ready() and price != "":
+		var b := UIKit.button(t("buy_for", {"price": price}), "gold", "small", func() -> void:
+			if _busy:
+				return
+			_busy = true
+			if not IAPService.purchase("piggy_bank"):
+				_busy = false
+				Router.toast(t("shop_error")))
+		v.add_child(b)
+	elif not EconomyService.piggy_is_ready():
+		v.add_child(UIKit.label(t("piggy_fill_hint", {"min": LocalizationService.format_number(EconomyService.PIGGY_MIN)}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		v.add_child(UIKit.label(t("piggy_ready_hint"), UITheme.FONT_SMALL, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
+	return p
+
+
+func _bloom_pass_card() -> Control:
+	var p := UIKit.panel("Card")
+	var v := UIKit.vbox(8)
+	p.add_child(v)
+	var hdr := UIKit.hbox(8)
+	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr.add_child(UIKit.texrect(ContentService.icon("flower"), Vector2(26, 26)))
+	hdr.add_child(UIKit.label(t("bloom_pass_title"), UITheme.FONT_H2, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
+	if SeasonPassService.is_vip():
+		hdr.add_child(UIKit.chip(t("bloom_pass_vip_badge"), "BadgeGold"))
+	v.add_child(hdr)
+
+	var cur_t := SeasonPassService.current_tier()
+	var max_t := SeasonPassService.max_tiers()
+	var tp := SeasonPassService.tier_progress()
+	v.add_child(UIKit.label(t("bloom_pass_tier_progress", {"tier": cur_t, "max": max_t}), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER))
+	v.add_child(UIKit.progress_bar(tp.x, tp.y, 12))
+
+	var open_lbl := t("bloom_pass_open_btn")
+	var unclaimed := SeasonPassService.unclaimed_count()
+	if unclaimed > 0:
+		open_lbl = "%s (%s)" % [open_lbl, LocalizationService.format_number(unclaimed)]
+	v.add_child(UIKit.button(open_lbl, "green" if unclaimed > 0 else "cream", "small", func() -> void:
+		BloomPassDialog.open(self)))
+
+	var vip_price := IAPService.price_text("bloom_pass") if IAPService.status == IAPService.Status.READY else ""
+	if not SeasonPassService.is_vip() and vip_price != "":
+		v.add_child(UIKit.button(t("bloom_pass_unlock_vip", {"price": vip_price}), "gold", "small", func() -> void:
+			if _busy:
+				return
+			_busy = true
+			if not IAPService.purchase("bloom_pass"):
+				_busy = false
+				Router.toast(t("shop_error"))))
+	return p

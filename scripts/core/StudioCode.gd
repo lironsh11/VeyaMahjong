@@ -140,6 +140,33 @@ static func is_code_like(text: String) -> bool:
 	return decode(text).err == Err.OK
 
 
+static func share_url() -> String:
+	## Live store link for viral invites so recipients never hit a dead URL.
+	if OS.has_feature("ios"):
+		return "https://apps.apple.com/app/id6824438042"
+	return "https://play.google.com/store/apps/details?id=com.lishimahjong.app"
+
+
+static func extract_code(text: String) -> String:
+	## Scans arbitrary pasted text or URLs ("https://lishimahjong.app/play?code=LS-5VSW-11BK",
+	## "lishi://board/ls5vsw11bk", WhatsApp messages) and returns the canonical LS-XXXX-XXXX
+	## code if valid, else "".
+	var direct := decode(text)
+	if direct.err == Err.OK:
+		return str(direct.code)
+	var url_re := RegEx.create_from_string("(?i)(?:[?&]code=|lishi://board/)([0-9A-Za-z\\-_]+)")
+	for m in url_re.search_all(text):
+		var d := decode(m.get_string(1))
+		if d.err == Err.OK:
+			return str(d.code)
+	var tok_re := RegEx.create_from_string("(?i)(?:LS[-_\\s\\.]*)?[0-9A-Za-z]{4}[-_\\s\\.]?[0-9A-Za-z]{4}")
+	for m in tok_re.search_all(text):
+		var d := decode(m.get_string(0))
+		if d.err == Err.OK:
+			return str(d.code)
+	return ""
+
+
 static func error_key(err: int) -> String:
 	return str(ERR_KEYS.get(err, "code_err_board"))
 
