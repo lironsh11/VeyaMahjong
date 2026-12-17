@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'STORE_LISTINGS');
-const VERSION = '1.1.5';
+const VERSION = '1.1.6';
 const LIMITS = {name: 30, short: 80, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 500};
 const chars = (s) => [...s].length;
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -435,30 +435,30 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
 
 // What's New for ${VERSION} (App Store "What's New", Google Play release notes: 500 characters).
 const WHATS_NEW = {
-  "en": "Major 1.1.5 update! Auto-Finish cascade when boards open up, Golden Pairs (+15 coins), Mystery Tiles, Harmony Flow bonuses, 7-day Daily Gifts & Lucky Spin, Star Chests every 20 stars, 36-card Blossom Album, Garden Harvest coins, Weekend Rush x1.5, Jade Piggy Bank & monthly Bloom Pass.",
-  "he": "עדכון גדול 1.1.5! השלמה אוטומטית מהירה, זוגות זהב (+15 מטבעות), אריחי ערפל, בונוס Harmony Flow, לוח מתנות 7 ימים וגלגל מזל יומי, תיבת כוכבים כל 20 כוכבים, אלבום גלויות פריחה (36 קלפים), יבול יומי מהגינה, סופ\"ש ×1.5, קופת ג'ייד ו-Bloom Pass חודשי.",
-  "ja": "大型アップデート1.1.5！盤面クリアが快適になるオートフィニッシュ、ゴールデンペア、ミステリー牌、ハーモニーフローボーナス、7日間の毎日ギフト＆ラッキースピン、スターチェスト、36枚のブロッサムアルバム、ガーデンの日次収穫、週末1.5倍、ジェイド貯金箱＆ブルームパスが登場。",
-  "ko": "대형 1.1.5 업데이트! 자동 완성 캐스케이드, 골든 페어, 미스터리 패, 하모니 플로우 보너스, 7일 출석 선물 & 럭키 스핀, 별 상자, 36종 블로섬 앨범, 정원 일일 수확, 주말 1.5배, 제이드 저금통 및 월간 블룸 패스가 추가되었어요.",
-  "de": "Großes Update 1.1.5! Auto-Abschluss-Kaskade, Goldene Paare (+15 Münzen), Geheimnis-Steine, Harmony-Flow-Boni, 7-Tage-Login-Kalender & Glücksrad, Sternentruhen, 36-Karten-Blütenalbum, Gartenernte, Wochenend-Rush x1,5, Jade-Sparschwein & monatlicher Bloom Pass.",
-  "fr": "Grande mise à jour 1.1.5 ! Finition auto en cascade, paires dorées (+15 pièces), tuiles mystère, bonus Harmony Flow, cadeaux 7 jours & roue porte-bonheur, coffres d'étoiles, album floral 36 cartes, récolte du jardin, week-end x1,5, tirelire de jade et Bloom Pass.",
-  "es": "¡Gran actualización 1.1.5! Finalización automática en cascada, parejas doradas (+15 monedas), fichas misteriosas, bonus Harmony Flow, calendario de 7 días y ruleta diaria, cofres de estrellas, álbum de 36 postales, cosecha del jardín, fin de semana x1,5, hucha de jade y Bloom Pass.",
-  "pt-BR": "Grande atualização 1.1.5! Conclusão automática em cascata, pares dourados (+15 moedas), peças misteriosas, bônus Harmony Flow, presentes de 7 dias e roleta diária, baús de estrelas, álbum floral de 36 cartas, colheita do jardim, fim de semana x1,5, cofrinho de jade e Bloom Pass.",
-  "zh-Hant-TW": "1.1.5 重大更新！新增自動完成連鎖、黃金配對、神秘牌面、和諧連擊獎勵、7日登入禮與幸運轉盤、每20星開啟星辰寶箱、36張花語相冊、花園每日收成、週末1.5倍獎勵、翡翠存錢罐與每月花語通行證。",
-  "ru": "Крупное обновление 1.1.5! Автозавершение каскадом, золотые пары, таинственные костяшки, бонусы Harmony Flow, 7-дневный календарь подарков и колесо удачи, звёздные сундуки, альбом из 36 открыток, ежедневный урожай сада, уикенд x1.5, нефритовая копилка и Bloom Pass."
+  "en": "Version 1.1.6: Improved ad reliability and rewarded video availability, smoother performance, and stability fixes across all 600 levels, Daily Puzzle, Play Together, and Board Studio.",
+  "he": "גרסה 1.1.6: שיפור ביציבות האפליקציה, זמינות משופרת של מודעות וידאו לתגמולים, ושיפורי ביצועים בכל 600 השלבים, הפאזל היומי, משחק בשניים וסטודיו הלוחות.",
+  "ja": "バージョン1.1.6：リワード広告の安定性と表示率を向上させ、600レベル・デイリーパズル・ふたりで遊ぶ・ボードスタジオ全体のパフォーマンスと安定性を改善しました。",
+  "ko": "1.1.6 버전: 보상형 광고 안정성과 재생 가용성을 개선하고, 600개 레벨, 데일리 퍼즐, 함께 플레이, 보드 스튜디오 전반의 성능과 안정성을 높였습니다.",
+  "de": "Version 1.1.6: Verbesserte Zuverlässigkeit und Verfügbarkeit von Belohnungsanzeigen sowie Leistungs- und Stabilitätsverbesserungen in allen 600 Leveln, beim täglichen Rätsel, Zu zweit und im Brett-Studio.",
+  "fr": "Version 1.1.6 : Fiabilité et disponibilité améliorées des publicités avec récompense, performances plus fluides et corrections de stabilité dans les 600 niveaux, le puzzle du jour, Jouer à deux et le Studio de grilles.",
+  "es": "Versión 1.1.6: Mayor estabilidad y disponibilidad en los anuncios con recompensa, rendimiento más fluido y mejoras generales en los 600 niveles, el puzzle diario, Jugar juntos y el Estudio de tableros.",
+  "pt-BR": "Versão 1.1.6: Melhoria na estabilidade e disponibilidade dos anúncios premiados, desempenho mais fluido e correções gerais nos 600 níveis, no quebra-cabeça diário, em Jogar juntos e no Estúdio de tabuleiros.",
+  "zh-Hant-TW": "1.1.6 版本更新：提升獎勵廣告的穩定性與可用性，並最佳化 600 個關卡、每日謎題、雙人同樂與牌陣工作室的流暢度與整體效能。",
+  "ru": "Версия 1.1.6: Повышена стабильность и доступность видеорекламы за вознаграждение, улучшена производительность и плавность работы во всех 600 уровнях, в «Головоломке дня», «Игре вдвоём» и «Студии раскладов»."
 };
 
 // Google Play release notes for ${VERSION} (≤500 characters).
 const PLAY_NOTES = {
-  "en": "Major 1.1.5 update! Auto-Finish cascade when boards open up, Golden Pairs (+15 coins), Mystery Tiles, Harmony Flow bonuses, 7-day Daily Gifts & Lucky Spin, Star Chests every 20 stars, 36-card Blossom Album, Garden Harvest coins, Weekend Rush x1.5, Jade Piggy Bank & monthly Bloom Pass.",
-  "he": "עדכון גדול 1.1.5! השלמה אוטומטית מהירה, זוגות זהב (+15 מטבעות), אריחי ערפל, בונוס Harmony Flow, לוח מתנות 7 ימים וגלגל מזל יומי, תיבת כוכבים כל 20 כוכבים, אלבום גלויות פריחה (36 קלפים), יבול יומי מהגינה, סופ\"ש ×1.5, קופת ג'ייד ו-Bloom Pass חודשי.",
-  "ja": "大型アップデート1.1.5！盤面クリアが快適になるオートフィニッシュ、ゴールデンペア、ミステリー牌、ハーモニーフローボーナス、7日間の毎日ギフト＆ラッキースピン、スターチェスト、36枚のブロッサムアルバム、ガーデンの日次収穫、週末1.5倍、ジェイド貯金箱＆ブルームパスが登場。",
-  "ko": "대형 1.1.5 업데이트! 자동 완성 캐스케이드, 골든 페어, 미스터리 패, 하모니 플로우 보너스, 7일 출석 선물 & 럭키 스핀, 별 상자, 36종 블로섬 앨범, 정원 일일 수확, 주말 1.5배, 제이드 저금통 및 월간 블룸 패스가 추가되었어요.",
-  "de": "Großes Update 1.1.5! Auto-Abschluss-Kaskade, Goldene Paare (+15 Münzen), Geheimnis-Steine, Harmony-Flow-Boni, 7-Tage-Login-Kalender & Glücksrad, Sternentruhen, 36-Karten-Blütenalbum, Gartenernte, Wochenend-Rush x1,5, Jade-Sparschwein & monatlicher Bloom Pass.",
-  "fr": "Grande mise à jour 1.1.5 ! Finition auto en cascade, paires dorées (+15 pièces), tuiles mystère, bonus Harmony Flow, cadeaux 7 jours & roue porte-bonheur, coffres d'étoiles, album floral 36 cartes, récolte du jardin, week-end x1,5, tirelire de jade et Bloom Pass.",
-  "es": "¡Gran actualización 1.1.5! Finalización automática en cascada, parejas doradas (+15 monedas), fichas misteriosas, bonus Harmony Flow, calendario de 7 días y ruleta diaria, cofres de estrellas, álbum de 36 postales, cosecha del jardín, fin de semana x1,5, hucha de jade y Bloom Pass.",
-  "pt-BR": "Grande atualização 1.1.5! Conclusão automática em cascata, pares dourados (+15 moedas), peças misteriosas, bônus Harmony Flow, presentes de 7 dias e roleta diária, baús de estrelas, álbum floral de 36 cartas, colheita do jardim, fim de semana x1,5, cofrinho de jade e Bloom Pass.",
-  "zh-Hant-TW": "1.1.5 重大更新！新增自動完成連鎖、黃金配對、神秘牌面、和諧連擊獎勵、7日登入禮與幸運轉盤、每20星開啟星辰寶箱、36張花語相冊、花園每日收成、週末1.5倍獎勵、翡翠存錢罐與每月花語通行證。",
-  "ru": "Крупное обновление 1.1.5! Автозавершение каскадом, золотые пары, таинственные костяшки, бонусы Harmony Flow, 7-дневный календарь подарков и колесо удачи, звёздные сундуки, альбом из 36 открыток, ежедневный урожай сада, уикенд x1.5, нефритовая копилка и Bloom Pass."
+  "en": "Version 1.1.6: Improved ad reliability and rewarded video availability, smoother performance, and stability fixes across all 600 levels, Daily Puzzle, Play Together, and Board Studio.",
+  "he": "גרסה 1.1.6: שיפור ביציבות האפליקציה, זמינות משופרת של מודעות וידאו לתגמולים, ושיפורי ביצועים בכל 600 השלבים, הפאזל היומי, משחק בשניים וסטודיו הלוחות.",
+  "ja": "バージョン1.1.6：リワード広告の安定性と表示率を向上させ、600レベル・デイリーパズル・ふたりで遊ぶ・ボードスタジオ全体のパフォーマンスと安定性を改善しました。",
+  "ko": "1.1.6 버전: 보상형 광고 안정성과 재생 가용성을 개선하고, 600개 레벨, 데일리 퍼즐, 함께 플레이, 보드 스튜디오 전반의 성능과 안정성을 높였습니다.",
+  "de": "Version 1.1.6: Verbesserte Zuverlässigkeit und Verfügbarkeit von Belohnungsanzeigen sowie Leistungs- und Stabilitätsverbesserungen in allen 600 Leveln, beim täglichen Rätsel, Zu zweit und im Brett-Studio.",
+  "fr": "Version 1.1.6 : Fiabilité et disponibilité améliorées des publicités avec récompense, performances plus fluides et corrections de stabilité dans les 600 niveaux, le puzzle du jour, Jouer à deux et le Studio de grilles.",
+  "es": "Versión 1.1.6: Mayor estabilidad y disponibilidad en los anuncios con recompensa, rendimiento más fluido y mejoras generales en los 600 niveles, el puzzle diario, Jugar juntos y el Estudio de tableros.",
+  "pt-BR": "Versão 1.1.6: Melhoria na estabilidade e disponibilidade dos anúncios premiados, desempenho mais fluido e correções gerais nos 600 níveis, no quebra-cabeça diário, em Jogar juntos e no Estúdio de tabuleiros.",
+  "zh-Hant-TW": "1.1.6 版本更新：提升獎勵廣告的穩定性與可用性，並最佳化 600 個關卡、每日謎題、雙人同樂與牌陣工作室的流暢度與整體效能。",
+  "ru": "Версия 1.1.6: Повышена стабильность и доступность видеорекламы за вознаграждение, улучшена производительность и плавность работы во всех 600 уровнях, в «Головоломке дня», «Игре вдвоём» и «Студии раскладов»."
 };
 
 const rows = [];

@@ -142,11 +142,16 @@ stub_ads = ENV['LISHI_APPETIZE_STUB_ADS'].to_s == '1'
 skip_meta = ENV['LISHI_APPETIZE_SKIP_META'].to_s == '1'
 levelplay_pod = File.join(repo_root, stub_ads ? 'native/levelplay/ios/pod-stub' : 'native/levelplay/ios/pod')
 meta_line = if stub_ads
-  '    # Meta / IronSource omitted (Appetize stub ads).'
+  '    # Meta / IronSource / Unity Ads omitted (Appetize stub ads).'
 elsif skip_meta
   '    # Meta omitted: FBAudienceNetwork has no iOS Simulator slice.'
 else
   "    pod 'IronSourceFacebookAdapter', '~> 5.5'"
+end
+unity_line = if stub_ads
+  '    # Unity Ads omitted (Appetize stub ads).'
+else
+  "    pod 'IronSourceUnityAdsAdapter', '5.9.0.0'"
 end
 
 podfile = <<~RUBY
@@ -160,6 +165,7 @@ podfile = <<~RUBY
     # LevelPlay (IronSourceSDK 9.x) + ATT bridge for the LevelPlayBanner plugin.
     pod 'LiShiLevelPlay', :path => '#{levelplay_pod}'
 #{meta_line}
+#{unity_line}
     # StoreKit 2 bridge. Pod name must stay LiShiStoreKitBridge: the Godot
     # plugin already ships LiShiStoreKit.xcframework.
     pod 'LiShiStoreKitBridge', :path => '#{File.join(repo_root, 'native/storekit/ios/pod')}'

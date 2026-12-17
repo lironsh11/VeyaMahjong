@@ -27,6 +27,8 @@ The Podfile in the exported project pulls:
 - `IronSourceSDK ~> 9.6` (LevelPlay, `LPM*` API) through `LiShiLevelPlay`
 - `IronSourceFacebookAdapter ~> 5.5`, which pulls `FBAudienceNetwork` 6.22 (iOS 15+). Meta is a
   LevelPlay bidder only; its placement ids live in the LevelPlay dashboard.
+- `IronSourceUnityAdsAdapter 5.9.0.0`, which pulls `UnityAds` (iOS 15+). Unity Ads is a LevelPlay
+  bidder only; its placement ids live in the LevelPlay dashboard.
 
 The `.xcframework` binaries are build outputs: `ios/plugins/.gitignore` keeps them out of git.
 
