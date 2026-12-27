@@ -92,13 +92,14 @@ try {
       old.shortDescription !== info.listing.shortDescription ||
       old.fullDescription !== info.listing.fullDescription;
     if (changed) {
-      await ap.edits.listings.patch({
+      const fn = old ? 'patch' : 'update';
+      await ap.edits.listings[fn]({
         packageName: PACKAGE,
         editId: edit.id,
         language,
         requestBody: { language, ...info.listing },
       });
-      console.log(`[Listing] updated ${language}`);
+      console.log(`[Listing] ${old ? 'updated' : 'created'} ${language}`);
     } else {
       console.log(`[Listing] ${language} up to date`);
     }
