@@ -96,14 +96,26 @@ func _order_cjk_fallback() -> void:
 	var jp := ["Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo"]
 	var tc := ["Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "Heiti TC", "Microsoft JhengHei UI", "Microsoft JhengHei"]
 	var kr := ["Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic"]
+	var ar := ["Noto Sans Arabic", "Noto Naskh Arabic", "Geeza Pro", "SF Arabic", "Segoe UI", "Tahoma", "Arial"]
+	var th := ["Noto Sans Thai", "Noto Sans Thai UI", "Thonburi", "Leelawadee UI", "Tahoma"]
+	var hi := ["Noto Sans Devanagari", "Noto Sans Devanagari UI", "Kohinoor Devanagari", "Nirmala UI", "Mangal"]
+	var vi := ["Noto Sans", "SF Pro Text", "Roboto", "Segoe UI"]
 	var names: Array = []
 	match LocalizationService.current:
 		"ja":
 			names = jp + tc + kr
 		"ko":
 			names = kr + jp + tc
+		"ar":
+			names = ar + tc + jp + kr
+		"th":
+			names = th + tc + jp + kr
+		"hi":
+			names = hi + tc + jp + kr
+		"vi":
+			names = vi + tc + jp + kr
 		_:
-			names = tc + jp + kr
+			names = tc + jp + kr + ar + th + hi
 	names.append_array(["Droid Sans Fallback", "Arial Unicode MS", "sans-serif"])
 	_system_fallback.font_names = PackedStringArray(names)
 

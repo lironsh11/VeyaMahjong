@@ -1,4 +1,4 @@
-// Writes docs/STORE_LISTINGS/<locale>.md for LiShi Mahjong 1.1.4 from the texts below, with
+// Writes docs/STORE_LISTINGS/<locale>.md for LiShi Mahjong from the texts below, with
 // counts computed here (Unicode code points; Apple keywords in UTF-8 bytes) and hard limits
 // checked: the script fails instead of writing a field that is too long.
 //   node tools/store_listings/build_listings.js
@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'STORE_LISTINGS');
-const VERSION = '1.1.6';
+const VERSION = '1.1.7';
 const LIMITS = {name: 30, short: 80, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 500};
 const chars = (s) => [...s].length;
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -52,7 +52,7 @@ COMFORTABLE TO PLAY
 
 Coins earned in play buy Hints, Undos and Shuffles. Optional in-app purchases include coin packs and Remove Ads; every level can be finished without paying.
 
-Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazilian Portuguese, Traditional Chinese and Russian.`,
+Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazilian Portuguese, Traditional Chinese, Russian, Italian, Dutch, Polish, Turkish, Arabic, Indonesian, Thai, Vietnamese, Hindi and Swedish.`,
     notes: [
       'English is the source text. Check every claim against the build before uploading.',
       'Feature names match the game: Play Together, Board Studio, Team-up, My boards, LiShi Bloom, LiShi Light.',
@@ -97,7 +97,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
 
 מטבעות שצוברים במשחק קונים רמזים, ביטולי מהלך וערבובים. רכישות אופציונליות כוללות חבילות מטבעות והסרת פרסומות; את כל השלבים אפשר לסיים בלי לשלם.
 
-זמין בעברית, אנגלית, יפנית, קוריאנית, גרמנית, צרפתית, ספרדית, פורטוגזית (ברזיל), סינית מסורתית ורוסית.`,
+זמין בעברית, אנגלית, יפנית, קוריאנית, גרמנית, צרפתית, ספרדית, פורטוגזית (ברזיל), סינית מסורתית, רוסית, איטלקית, הולנדית, פולנית, טורקית, ערבית, אינדונזית, תאילנדית, וייטנאמית, הינדי ושוודית.`,
     notes: [
       'Plural address (אתם) as in the game. World names must match he.json (check "חוף הפנינים", "לילה בדולחי", etc.).',
       'Accessibility option names should match the Settings screen wording exactly.',
@@ -141,7 +141,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
 
 プレイで貯めたコインでヒント、戻す、シャッフルが使えます。コインパックや広告の削除などのアプリ内課金は任意で、すべてのレベルは課金なしでクリアできます。
 
-日本語、英語、ヘブライ語、韓国語、ドイツ語、フランス語、スペイン語、ブラジルポルトガル語、繁体字中国語、ロシア語に対応。`,
+日本語、英語、ヘブライ語、韓国語、ドイツ語、フランス語、スペイン語、ブラジルポルトガル語、繁体字中国語、ロシア語、イタリア語、オランダ語、ポーランド語、トルコ語、アラビア語、インドネシア語、タイ語、ベトナム語、ヒンディー語、スウェーデン語に対応。`,
     notes: ['World names and option names must match ja.json; check "翡翠の竹の谷", "夕焼けの蓮の宮殿", "霜灯りの村".'],
   },
   ko: {
@@ -182,7 +182,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
 
 플레이로 모은 코인으로 힌트, 되돌리기, 섞기를 사용해요. 코인 팩과 광고 제거 같은 인앱 구매는 선택 사항이며, 모든 레벨은 결제 없이 클리어할 수 있어요.
 
-한국어, 영어, 히브리어, 일본어, 독일어, 프랑스어, 스페인어, 브라질 포르투갈어, 번체 중국어, 러시아어를 지원해요.`,
+한국어, 영어, 히브리어, 일본어, 독일어, 프랑스어, 스페인어, 브라질 포르투갈어, 번체 중국어, 러시아어, 이탈리아어, 네덜란드어, 폴란드어, 튀르키예어, 아랍어, 인도네시아어, 태국어, 베트남어, 힌디어, 스웨덴어를 지원해요.`,
     notes: ['World and option names must match ko.json.'],
   },
   de: {
@@ -223,7 +223,7 @@ ANGENEHM ZU SPIELEN
 
 Im Spiel verdiente Münzen kaufen Tipps, Zurück und Mischen. Optionale In-App-Käufe sind Münzpakete und Werbung entfernen; jedes Level ist ohne Bezahlen schaffbar.
 
-Auf Deutsch, Englisch, Hebräisch, Japanisch, Koreanisch, Französisch, Spanisch, brasilianischem Portugiesisch, traditionellem Chinesisch und Russisch.`,
+Auf Deutsch, Englisch, Hebräisch, Japanisch, Koreanisch, Französisch, Spanisch, brasilianischem Portugiesisch, traditionellem Chinesisch, Russisch, Italienisch, Niederländisch, Polnisch, Türkisch, Arabisch, Indonesisch, Thailändisch, Vietnamesisch, Hindi und Schwedisch.`,
     notes: ['World names and option names must match de.json (e.g. "Kristall-Nocturne" may need a different world name — check de.json).'],
   },
   fr: {
@@ -264,7 +264,7 @@ CONFORTABLE
 
 Les pièces gagnées en jouant achètent des Indices, des Annulations et des Mélanges. Les achats intégrés (packs de pièces, Supprimer les pubs) sont facultatifs ; chaque niveau peut être terminé sans payer.
 
-Disponible en français, anglais, hébreu, japonais, coréen, allemand, espagnol, portugais du Brésil, chinois traditionnel et russe.`,
+Disponible en français, anglais, hébreu, japonais, coréen, allemand, espagnol, portugais du Brésil, chinois traditionnel, russe, italien, néerlandais, polonais, turc, arabe, indonésien, thaï, vietnamien, hindi et suédois.`,
     notes: ['In-game French uses "plateau" for the tray and "grille" for the board in the new Play Together/Studio strings; world and option names must match fr.json.'],
   },
   es: {
@@ -305,7 +305,7 @@ CÓMODO DE JUGAR
 
 Las monedas que ganas jugando compran Pistas, Deshacer y Mezclar. Las compras dentro de la app (paquetes de monedas, Quitar anuncios) son opcionales; todos los niveles se pueden terminar sin pagar.
 
-Disponible en español, inglés, hebreo, japonés, coreano, alemán, francés, portugués de Brasil, chino tradicional y ruso.`,
+Disponible en español, inglés, hebreo, japonés, coreano, alemán, francés, portugués de Brasil, chino tradicional, ruso, italiano, neerlandés, polaco, turco, árabe, indonesio, tailandés, vietnamita, hindi y sueco.`,
     notes: ['World and option names must match es.json.'],
   },
   'pt-BR': {
@@ -346,7 +346,7 @@ CONFORTÁVEL DE JOGAR
 
 As moedas ganhas jogando compram Dicas, Desfazer e Embaralhar. Compras no app (pacotes de moedas, Remover anúncios) são opcionais; todo nível pode ser concluído sem pagar.
 
-Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alemão, francês, espanhol, chinês tradicional e russo.`,
+Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alemão, francês, espanhol, chinês tradicional, russo, italiano, holandês, polonês, turco, árabe, indonésio, tailandês, vietnamita, hindi e sueco.`,
     notes: ['World and option names must match pt-BR.json.'],
   },
   'zh-Hant-TW': {
@@ -387,7 +387,7 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
 
 遊戲中獲得的金幣可以購買提示、復原和洗牌。金幣包與移除廣告等 App 內購買皆為選購，所有關卡都能免付費完成。
 
-支援繁體中文、英文、希伯來文、日文、韓文、德文、法文、西班牙文、巴西葡萄牙文和俄文。`,
+支援繁體中文、英文、希伯來文、日文、韓文、德文、法文、西班牙文、巴西葡萄牙文、俄文、義大利文、荷蘭文、波蘭文、土耳其文、阿拉伯文、印尼文、泰文、越南文、印地文與瑞典文。`,
     notes: ['World and option names must match zh-Hant-TW.json.'],
   },
   ru: {
@@ -428,37 +428,467 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
 
 Монеты, заработанные в игре, покупают подсказки, отмены и перемешивания. Встроенные покупки (наборы монет, отключение рекламы) необязательны; каждый уровень можно пройти без оплаты.
 
-Доступно на русском, английском, иврите, японском, корейском, немецком, французском, испанском, бразильском португальском и традиционном китайском.`,
+Доступно на русском, английском, иврите, японском, корейском, немецком, французском, испанском, бразильском португальском, традиционном китайском, итальянском, нидерландском, польском, турецком, арабском, индонезийском, тайском, вьетнамском, хинди и шведском.`,
     notes: ['World and option names must match ru.json.'],
+  },
+  it: {
+    title: 'Italian (it)', locales: 'Google Play `it-IT` · Apple `Italian`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Mahjong Solitaire rilassante a tessere grandi. Solo, in 2 o crea tavole.',
+    subtitle: 'Tessere Zen · 1-2 Giocatori',
+    promo: 'Novità: Gioca insieme – due giocatori, un telefono, una tavola. Studio tavole – crea una tavola, il risolutore dimostra che è completabile, condividila con un codice.',
+    keywords: 'mahjong,solitario,tessere,puzzle,zen,mente,offline,grandi,2 giocatori,coop',
+    description: `LiShi Mahjong è un tranquillo puzzle di tessere Mahjong da giocare da solo, accanto a una persona cara o su tavole create da te.
+
+GIOCA INSIEME
+Due giocatori condividono un telefono, una tavola e un vassoio. Giocate a turno, una tessera ciascuno, e svuotate la tavola in squadra. Completa la coppia iniziata dal tuo compagno per un bonus Gioco di squadra. Funziona offline e senza account: pensato per coppie, amici, genitori e figli, nonni e nipoti.
+
+STUDIO TAVOLE
+Crea la tua tavola: scegli una delle 10 forme, quante tessere e quanti strati. Prima di giocare, il risolutore del gioco verifica che la tavola possa essere completata. Ogni tavola riceve un codice breve: prova LS-5VSW-11BK. Invia il tuo a un amico e giocherà esattamente la stessa tavola. Conserva fino a 30 tavole in Le mie tavole.
+
+EQUO E DIMOSTRATO
+Tutti i 600 livelli sono controllati dallo stesso risolutore. Un suggerimento mostra la mossa successiva di una soluzione trovata dal risolutore e ti avvisa quando non c'è stato tempo per verificare. Se il risolutore dimostra che le tessere rimaste non possono essere completate, il gioco te lo dice e tornare all'ultimo punto risolvibile non costa nulla.
+
+COME SI GIOCA
+Tocca una tessera libera (nulla sopra e lato sinistro o destro aperto) e si sposta nel vassoio. Due tessere identiche spariscono. Quattro tessere senza coppia riempiono il vassoio, quindi l'ordine in cui scegli conta.
+
+600 LIVELLI IN 6 MONDI
+Giardino dell'Aurora, Costa delle Perle, Notturno di Cristallo, Valle di Bambù di Giada, Palazzo del Loto al Tramonto e Villaggio Luce di Brina, con tavole a strati che crescono durante il viaggio.
+
+UN PUZZLE AL GIORNO
+Una nuova tavola ogni giorno, uguale per tutti e giocabile offline. Gli ultimi 30 giorni restano nell'archivio.
+
+GUARDA FIORIRE IL TUO MONDO
+Ogni nuovo livello fa guadagnare una Luce LiShi. Ogni 5 Luci rivelano una delle 60 scoperte in LiShi Bloom.
+
+COMODO DA GIOCARE
+• Nessun timer, vita o energia
+• Tessere grandi, Contrasto elevato, Riduci animazioni, Oscura tessere bloccate e Sfondo attenuato
+• Audio regolabile; la vibrazione può essere disattivata
+• 4 temi di tessere e 3 dorsi da collezionare
+
+Le monete guadagnate giocando acquistano Suggerimenti, Annullamenti e Mescola. Gli acquisti in-app facoltativi includono pacchetti di monete e Rimuovi pubblicità; ogni livello può essere completato senza pagare.
+
+Disponibile in italiano, inglese, ebraico, giapponese, coreano, tedesco, francese, spagnolo, portoghese brasiliano, cinese tradizionale, russo, olandese, polacco, turco, arabo, indonesiano, thailandese, vietnamita, hindi e svedese.`,
+    notes: ['World and option names match it.json.'],
+  },
+  nl: {
+    title: 'Dutch (nl)', locales: 'Google Play `nl-NL` · Apple `Dutch`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Rustig Mahjong Solitaire met grote stenen. Alleen, met z’n 2 of bouw borden.',
+    subtitle: 'Zen Stenen · 1-2 Spelers',
+    promo: 'Nieuw: Samen spelen – twee spelers, één telefoon, één bord. En Bordenstudio – bouw een bord, onze oplosser bewijst dat het uit te spelen is, deel het met een code.',
+    keywords: 'mahjong,solitaire,stenen,puzzel,zen,brein,offline,groot,2 spelers,samen',
+    description: `LiShi Mahjong is een rustige Mahjong-stenenpuzzel om alleen te spelen, samen met iemand van wie je houdt, of op borden die je zelf bouwt.
+
+SAMEN SPELEN
+Twee spelers delen één telefoon, één bord en één bakje. Speel om de beurt, één steen per keer, en speel het bord als team leeg. Maak het paar af dat je partner begon voor een Teambonus. Werkt offline en zonder account: gemaakt voor stellen, vrienden, ouders en kinderen, grootouders en kleinkinderen.
+
+BORDENSTUDIO
+Bouw je eigen bord: kies een van de 10 vormen, het aantal stenen en het aantal lagen. Voordat je speelt, controleert de oplosser van het spel of het bord kan worden leeggespeeld. Elk bord krijgt een korte code – probeer LS-5VSW-11BK. Stuur de jouwe naar een vriend en hij speelt precies hetzelfde bord. Bewaar tot 30 borden in Mijn borden.
+
+EERLIJK EN BEWEZEN
+Alle 600 levels zijn gecontroleerd door dezelfde oplosser. Een hint toont de volgende zet van een oplossing die de oplosser heeft gevonden, en meldt het als er geen tijd was om te controleren. Als de oplosser bewijst dat de overgebleven stenen niet meer leeggespeeld kunnen worden, zegt het spel dat, en teruggaan naar het laatste oplosbare punt kost niets.
+
+ZO SPEEL JE
+Tik op een vrije steen (niets erbovenop en de linker- of rechterkant vrij) en hij gaat naar het bakje. Twee identieke stenen verdwijnen. Vier stenen zonder paar vullen het bakje, dus de volgorde waarin je kiest telt.
+
+600 LEVELS IN 6 WERELDEN
+Auroratuin, Parelkust, Kristallen Nocturne, Jaden Bamboevallei, Lotuspaleis bij Zonsondergang en Vorstlichtdorp, met gelaagde borden die groeien tijdens je reis.
+
+EEN DAGELIJKSE PUZZEL
+Elke dag een nieuw bord, voor iedereen gelijk en offline speelbaar. De laatste 30 dagen blijven in het archief.
+
+ZIE JE WERELD BLOEIEN
+Elk nieuw level levert een LiShi-Licht op. Elke 5 Lichten onthullen een van de 60 ontdekkingen in LiShi Bloom.
+
+COMFORTABEL SPELEN
+• Geen timers, levens of energie
+• Grote stenen, Hoog contrast, Minder beweging, Geblokkeerde stenen dimmen en Achtergrond verzachten
+• Instelbaar geluid; trillen kan worden uitgeschakeld
+• 4 steenthema's en 3 achterkanten om te verzamelen
+
+Munten die je al spelend verdient kopen Hints, Ongedaan maken en Schudden. Optionele in-app aankopen zijn muntenpakketten en Reclame verwijderen; elk level is uit te spelen zonder te betalen.
+
+Beschikbaar in het Nederlands, Engels, Hebreeuws, Japans, Koreaans, Duits, Frans, Spaans, Braziliaans Portugees, Traditioneel Chinees, Russisch, Italiaans, Pools, Turks, Arabisch, Indonesisch, Thais, Vietnamees, Hindi en Zweeds.`,
+    notes: ['World and option names match nl.json.'],
+  },
+  pl: {
+    title: 'Polish (pl)', locales: 'Google Play `pl-PL` · Apple `Polish`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Spokojny Mahjong Solitaire z dużymi kamieniami. Solo, we dwoje lub własne.',
+    subtitle: 'Duże kamienie · 1-2 graczy',
+    promo: 'Nowość: Zagrajcie razem – dwoje graczy, jeden telefon, jedna plansza. I Studio Plansz – stwórz planszę, solver udowodni jej rozwiązywalność, udostępnij kod.',
+    keywords: 'mahjong,pasjans,kamienie,puzzle,łamigłówka,zen,offline,2 graczy,kooperacja',
+    description: `LiShi Mahjong to spokojna łamigłówka z kamieniami mahjonga, w którą możesz grać samodzielnie, ramię w ramię z kimś bliskim lub na planszach stworzonych przez siebie.
+
+ZAGRAJCIE RAZEM
+Dwoje graczy dzieli jeden telefon, jedną planszę i jedną tackę. Grajcie na zmianę, po jednym kamieniu, i oczyśćcie planszę jako zespół. Dokończ parę rozpoczętą przez partnera, aby zdobyć bonus współpracy. Działa offline i bez konta: dla par, przyjaciół, rodziców i dzieci, dziadków i wnuków.
+
+STUDIO PLANSZ
+Zbuduj własną planszę: wybierz jeden z 10 kształtów, liczbę kamieni i warstw. Przed grą solver sprawdza, czy planszę da się oczyścić. Każda plansza dostaje krótki kod – wypróbuj LS-5VSW-11BK. Wyślij swój znajomemu, a zagra dokładnie na tej samej planszy. Zachowaj do 30 plansz w Moich planszach.
+
+UCZCIWIE I Z DOWODEM
+Wszystkie 600 poziomów sprawdza ten sam solver. Podpowiedź pokazuje kolejny ruch rozwiązania znalezionego przez solver i informuje, gdy zabrakło czasu na sprawdzenie. Jeśli solver udowodni, że pozostałych kamieni nie da się już oczyścić, gra Ci o tym powie, a powrót do ostatniego rozwiązywalnego momentu nic nie kosztuje.
+
+JAK GRAĆ
+Dotknij wolnego kamienia (nic na nim nie leży, a lewa lub prawa strona jest wolna), aby trafił na tackę. Dwa identyczne kamienie znikają. Cztery kamienie bez pary zapełniają tackę, więc kolejność wyboru ma znaczenie.
+
+600 POZIOMÓW W 6 ŚWIATACH
+Ogród Zorzy, Perłowe Wybrzeże, Kryształowy Nokturn, Dolina Nefrytowego Bambusa, Pałac Lotosu o Zachodzie i Wioska Mroźnego Światła – z wielowarstwowymi planszami rosnącymi w trakcie podróży.
+
+CODZIENNA ŁAMIGŁÓWKA
+Codziennie nowa plansza, taka sama dla wszystkich i dostępna offline. Ostatnie 30 dni zostaje w archiwum.
+
+ZOBACZ, JAK ROZKWITA TWÓJ ŚWIAT
+Każdy nowy poziom daje Światło LiShi. Co 5 Świateł odkrywa jedno z 60 odkryć w LiShi Bloom.
+
+WYGODNA GRA
+• Bez zegarów, żyć i energii
+• Duże kamienie, Wysoki kontrast, Ogranicz ruch, Przyciemnij zablokowane i Złagodź tło
+• Regulacja dźwięku; wibracje można wyłączyć
+• 4 motywy kamieni i 3 rewersy do zebrania
+
+Monety zdobywane w grze kupują Podpowiedzi, Cofnięcia i Przetasowania. Opcjonalne zakupy w aplikacji obejmują pakiety monet i Usuń reklamy; każdy poziom można ukończyć bez płacenia.
+
+Dostępna po polsku, angielsku, hebrajsku, japońsku, koreańsku, niemiecku, francusku, hiszpańsku, portugalsku (Brazylia), chińsku tradycyjnym, rosyjsku, włosku, niderlandzku, turecku, arabsku, indonezyjsku, tajsku, wietnamsku, hindi i szwedzku.`,
+    notes: ['World and option names match pl.json.'],
+  },
+  tr: {
+    title: 'Turkish (tr)', locales: 'Google Play `tr-TR` · Apple `Turkish`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Büyük taşlı sakin Mahjong Solitaire. Tek, 2 kişi veya kendi tahtanı oluştur.',
+    subtitle: 'Büyük Taşlar · 1-2 Oyuncu',
+    promo: 'Yeni: Birlikte Oyna – iki oyuncu, bir telefon, bir tahta. Tahta Stüdyosu – tahta oluştur, çözücü temizlenebileceğini kanıtlasın, kodla paylaş.',
+    keywords: 'mahjong,solitaire,taş,bulmaca,zen,zeka,çevrimdışı,büyük,2 kişilik,günlük',
+    description: `LiShi Mahjong; tek başına, sevdiğin biriyle yan yana veya kendi oluşturduğun tahtalarda oynayabileceğin sakin bir Mahjong taş bulmacasıdır.
+
+BİRLİKTE OYNA
+İki oyuncu bir telefonu, bir tahtayı ve bir tepsiyi paylaşır. Sırayla birer taş seçin ve tahtayı takım olarak temizleyin. Takım İşi bonusu için ortağının başlattığı çifti tamamla. Çevrimdışı çalışır ve hesap gerektirmez: çiftler, arkadaşlar, ebeveynler ve çocuklar, büyükanne ve torunlar için.
+
+TAHTA STÜDYOSU
+Kendi tahtanı oluştur: 10 şekilden birini, taş sayısını ve katman sayısını seç. Oynamadan önce oyunun çözücüsü tahtanın temizlenebileceğini doğrular. Her tahta kısa bir kod alır – LS-5VSW-11BK kodunu dene. Kendi kodunu bir arkadaşına gönder, birebir aynı tahtayı oynasın. Tahtalarım bölümünde 30'a kadar tahta sakla.
+
+KANITLANMIŞ ADİL OYUN
+600 seviyenin tamamı aynı çözücü ile kontrol edilmiştir. İpucu, çözücünün bulduğu bir çözümün sonraki hamlesini gösterir ve kontrol için zaman yetmediğinde bunu belirtir. Çözücü kalan taşların temizlenemeyeceğini kanıtlarsa oyun seni uyarır ve çözülebilir son noktaya dönmek ücretsizdir.
+
+NASIL OYNANIR
+Serbest bir taşa dokun (üzerinde başka taş olmayan ve sol ya da sağ tarafı açık olan) ve taş tepsiye gitsin. İki aynı taş temizlenir. Eşleşmeyen dört taş tepsiyi doldurur, bu yüzden seçme sıran önemlidir.
+
+6 DÜNYADA 600 SEVİYE
+Aurora Bahçesi, İnci Kıyısı, Kristal Noktürn, Yeşim Bambu Vadisi, Gün Batımı Lotus Sarayı ve Kırağı Işığı Köyü; ilerledikçe büyüyen katmanlı tahtalarla.
+
+GÜNLÜK BULMACA
+Her gün yeni bir tahta, herkes için aynı ve çevrimdışı oynanabilir. Son 30 gün arşivde kalır.
+
+DÜNYANIN ÇİÇEK AÇMASINI İZLE
+Her yeni seviye bir LiShi Işığı kazandırır. Her 5 Işık, LiShi Bloom'daki 60 keşiften birini açar.
+
+RAHAT OYNANIŞ
+• Zamanlayıcı, can veya enerji yok
+• Büyük Taşlar, Yüksek Kontrast, Hareketi Azalt, Engelli Taşları Karart ve Arka Planı Yumuşat
+• Ayarlanabilir ses; titreşim kapatılabilir
+• Toplanacak 4 taş teması ve 3 taş arkası
+
+Oyunda kazanılan altınlarla İpucu, Geri Al ve Karıştır alınır. İsteğe bağlı uygulama içi satın alımlar altın paketleri ve Reklamları Kaldır içerir; her seviye ödeme yapmadan bitirilebilir.
+
+Türkçe, İngilizce, İbranice, Japonca, Korece, Almanca, Fransızca, İspanyolca, Brezilya Portekizcesi, Geleneksel Çince, Rusça, İtalyanca, Felemenkçe, Lehçe, Arapça, Endonezce, Tayca, Vietnamca, Hintçe ve İsveççe dillerinde mevcuttur.`,
+    notes: ['World and option names match tr.json.'],
+  },
+  ar: {
+    title: 'Arabic (ar)', locales: 'Google Play `ar` · Apple `Arabic`',
+    name: 'LiShi: ماهجونغ سوليتير',
+    short: 'لعبة ماهجونغ سوليتير هادئة ببلاطات كبيرة. العب وحدك أو مع صديق أو صمم لوحتك.',
+    subtitle: 'بلاطات كبيرة · 1-2 لاعب',
+    promo: 'جديد: العبوا معًا – لاعبان، هاتف واحد، لوحة واحدة. واستوديو اللوحات – أنشئ لوحة، يثبت الحلّال إمكانية حلها، وشاركها برمز.',
+    keywords: 'ماهجونغ,سوليتير,بلاط,ألغاز,هادئ,ذكي,أوفلاين,يومي',
+    description: `LiShi Mahjong هي لعبة ألغاز بلاطات ماهجونغ هادئة يمكنك لعبها بمفردك، أو جنبًا إلى جنب مع من تحب، أو على لوحات تصممها بنفسك.
+
+العبوا معًا
+يتشارك لاعبان هاتفًا واحدًا ولوحة واحدة وصينية واحدة. تبادلا الأدوار، بلاطة واحدة لكل لاعب، وامسحا اللوحة كفريق. أكمل الزوج الذي بدأه شريكك للحصول على مكافأة التعاون. تعمل دون اتصال ودون حسابات: مصممة للأزواج والأصدقاء والآباء والأبناء والأجداد والأحفاد.
+
+استوديو اللوحات
+صمّم لوحتك الخاصة: اختر شكلًا من بين 10 أشكال، وعدد البلاطات والطبقات. قبل اللعب، يتحقق حلّال اللعبة من إمكانية إكمال اللوحة. تحصل كل لوحة على رمز قصير – جرّب LS-5VSW-11BK. أرسل رمزك لصديق وسيلعب نفس اللوحة تمامًا. احتفظ بما يصل إلى 30 لوحة في لوحاتي.
+
+عدالة مُثبتة
+جميع المستويات الـ 600 مفحوصة بنفس الحلّال. يُظهر التلميح الخطوة التالية من حل وجده الحلّال، ويخبرك عندما لم يكن هناك وقت للتحقق. وإذا أثبت الحلّال أن البلاطات المتبقية لا يمكن إكمالها، ينبهك بذلك، والعودة إلى آخر نقطة قابلة للحل مجانية.
+
+طريقة اللعب
+اضغط على بلاطة حرة (لا يوجد فوقها شيء وجانبها الأيمن أو الأيسر مفتوح) لتنتقل إلى الصينية. البلاطتان المتطابقتان تختفيان. أربع بلاطات غير متطابقة تملأ الصينية، لذا فإن الترتيب مهم.
+
+600 مستوى في 6 عوالم
+حديقة الشفق، ساحل اللؤلؤ، ليلة الكريستال، وادي الخيزران اليشمي، قصر لوتس الغروب، وقرية أضواء الصقيع، مع لوحات متعددة الطبقات تكبر مع تقدمك.
+
+لغز يومي
+لوحة جديدة كل يوم، موحدة للجميع وقابلة للعب دون اتصال. تبقى آخر 30 يومًا في الأرشيف.
+
+شاهد عالمك يزهر
+كل مستوى جديد يمنحك ضوء LiShi. كل 5 أضواء تكشف عن واحد من 60 اكتشافًا في LiShi Bloom.
+
+لعب مريح
+• بلا مؤقت أو أرواح أو طاقة
+• بلاطات كبيرة، تباين عالٍ، تقليل الحركة، تعتيم البلاطات المحجوبة، وتليين الخلفية
+• صوت قابل للتعديل مع إمكانية إيقاف الاهتزاز
+• 4 تصاميم بلاط و3 خلفيات لجمعها
+
+العملات التي تكسبها أثناء اللعب تشتري التلميحات والتراجع والخلط. تشمل المشتريات الاختيارية حزم العملات وإزالة الإعلانات؛ ويمكن إنهاء كل مستوى دون دفع.
+
+متوفرة بالعربية، الإنجليزية، العبرية، اليابانية، الكورية، الألمانية، الفرنسية، الإسبانية، البرتغالية البرازيلية، الصينية التقليدية، الروسية، الإيطالية، الهولندية، البولندية، التركية، الإندونيسية، التايلاندية، الفيتنامية، الهندية، والسويدية.`,
+    notes: ['World and option names match ar.json.'],
+  },
+  id: {
+    title: 'Indonesian (id)', locales: 'Google Play `id` · Apple `Indonesian`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Mahjong Solitaire tenang berubin besar. Main sendiri, berdua, atau buat papan.',
+    subtitle: 'Ubin Zen · 1-2 Pemain',
+    promo: 'Baru: Main Bersama – dua pemain, satu ponsel, satu papan. Studio Papan – buat papan, pemecah membuktikan bisa dibersihkan, bagikan lewat kode.',
+    keywords: 'mahjong,solitaire,ubin,teka-teki,zen,otak,offline,besar,2 pemain,harian',
+    description: `LiShi Mahjong adalah teka-teki ubin Mahjong yang tenang untuk dimainkan sendiri, berdampingan dengan orang tersayang, atau di papan yang kamu buat sendiri.
+
+MAIN BERSAMA
+Dua pemain berbagi satu ponsel, satu papan, dan satu baki. Main bergantian, satu ubin per giliran, dan bersihkan papan sebagai tim. Selesaikan pasangan yang dimulai rekanmu untuk bonus Kerja Sama. Bisa dimainkan offline tanpa akun: cocok untuk pasangan, teman, orang tua dan anak, kakek-nenek dan cucu.
+
+STUDIO PAPAN
+Buat papanmu sendiri: pilih salah satu dari 10 bentuk, jumlah ubin, dan jumlah lapisan. Sebelum bermain, pemecah game memastikan papan bisa diselesaikan. Setiap papan mendapat kode pendek – coba LS-5VSW-11BK. Kirim kodemu ke teman dan mereka memainkan papan yang sama persis. Simpan hingga 30 papan di Papanku.
+
+ADIL DAN TERBUKTI
+Semua 600 level diperiksa oleh pemecah yang sama. Petunjuk menampilkan langkah berikutnya dari solusi yang ditemukan pemecah, dan memberi tahu jika tidak ada waktu untuk memeriksa. Jika pemecah membuktikan ubin tersisa tidak bisa dibersihkan, game akan memberi tahu, dan kembali ke titik terakhir yang bisa diselesaikan gratis.
+
+CARA BERMAIN
+Ketuk ubin bebas (tidak ada di atasnya dan sisi kiri atau kanan terbuka) lalu masuk ke baki. Dua ubin identik menghilang. Empat ubin tanpa pasangan memenuhi baki, jadi urutan memilih sangat penting.
+
+600 LEVEL DI 6 DUNIA
+Taman Aurora, Pantai Mutiara, Nokturne Kristal, Lembah Bambu Giok, Istana Teratai Senja, dan Desa Cahaya Embun, dengan papan berlapis yang tumbuh sepanjang perjalanan.
+
+TEKA-TEKI HARIAN
+Papan baru setiap hari, sama untuk semua orang dan bisa dimainkan offline. 30 hari terakhir tersimpan di arsip.
+
+LIHAT DUNIAMU MEKAR
+Setiap level baru memberi satu Cahaya LiShi. Setiap 5 Cahaya membuka salah satu dari 60 penemuan di LiShi Bloom.
+
+NYAMAN DIMAINKAN
+• Tanpa pengatur waktu, nyawa, atau energi
+• Ubin Besar, Kontras Tinggi, Kurangi Gerakan, Redupkan Ubin Terhalang, dan Lembutkan Latar Belakang
+• Suara dapat diatur; getaran bisa dimatikan
+• 4 tema ubin dan 3 belakang ubin untuk dikoleksi
+
+Koin yang didapat saat bermain membeli Petunjuk, Urungkan, dan Acak. Pembelian dalam aplikasi bersifat opsional seperti paket koin dan Hapus Iklan; setiap level bisa diselesaikan tanpa membayar.
+
+Tersedia dalam bahasa Indonesia, Inggris, Ibrani, Jepang, Korea, Jerman, Prancis, Spanyol, Portugis Brasil, Mandarin Tradisional, Rusia, Italia, Belanda, Polandia, Turki, Arab, Thailand, Vietnam, Hindi, dan Swedia.`,
+    notes: ['World and option names match id.json.'],
+  },
+  th: {
+    title: 'Thai (th)', locales: 'Google Play `th` · Apple `Thai`',
+    name: 'LiShi: ไพ่นกกระจอกโซลิแทร์',
+    short: 'ไพ่นกกระจอกโซลิแทร์ไพ่ใหญ่ เล่นสบาย เล่นคนเดียว 2 คน หรือสร้างกระดานเอง',
+    subtitle: 'จับคู่ไพ่ใหญ่ · 1-2 ผู้เล่น',
+    promo: 'ใหม่: เล่นด้วยกัน – 2 คน 1 เครื่อง 1 กระดาน และสตูดิโอกระดาน – สร้างกระดาน ระบบตรวจสอบว่าเคลียร์ได้ แล้วแชร์เป็นรหัส',
+    keywords: 'ไพ่นกกระจอก,โซลิแทร์,ปริศนา,จับคู่',
+    description: `LiShi Mahjong คือเกมปริศนาจับคู่ไพ่นกกระจอกอันเงียบสงบ ที่คุณเล่นคนเดียว เล่นเคียงข้างคนที่คุณรัก หรือเล่นบนกระดานที่คุณสร้างเองได้
+
+เล่นด้วยกัน
+ผู้เล่นสองคนใช้โทรศัพท์เครื่องเดียว กระดานเดียว และถาดเดียว ผลัดกันเลือกคนละหนึ่งใบและช่วยกันเคลียร์กระดานเป็นทีม จับคู่ไพ่ที่คู่หูเลือกไว้เพื่อรับโบนัสทีมเวิร์ก เล่นแบบออฟไลน์ได้และไม่ต้องใช้บัญชี เหมาะสำหรับคู่รัก เพื่อน พ่อแม่กับลูก และปู่ย่าตายายกับหลาน
+
+สตูดิโอกระดาน
+สร้างกระดานของคุณเอง: เลือก 1 จาก 10 รูปร่าง กำหนดจำนวนไพ่และจำนวนชั้น ก่อนเริ่มเล่น ระบบตรวจสอบของเกมจะเช็กว่ากระดานสามารถเคลียร์ได้ ทุกกระดานจะได้รหัสสั้นๆ – ลอง LS-5VSW-11BK ส่งรหัสของคุณให้เพื่อนเพื่อเล่นกระดานเดียวกันเป๊ะๆ เก็บได้สูงสุด 30 กระดานในกระดานของฉัน
+
+ยุติธรรมและพิสูจน์แล้ว
+ทั้ง 600 ด่านผ่านการตรวจสอบจากระบบเดียวกัน คำใบ้จะแสดงตาเดินถัดไปจากวิธีแก้ที่ระบบพบ และจะบอกเมื่อไม่มีเวลาตรวจสอบล่วงหน้า หากระบบพิสูจน์ว่าไพ่ที่เหลือไม่สามารถเคลียร์ได้ เกมจะแจ้งให้ทราบ และการกลับไปยังจุดที่ยังแก้ได้ล่าสุดไม่เสียค่าใช้จ่าย
+
+วิธีเล่น
+แตะไพ่ที่ว่าง (ไม่มีไพ่วางทับด้านบน และด้านซ้ายหรือขวาว่าง) ไพ่จะลงไปในถาด ไพ่ที่เหมือนกันสองใบจะหายไป หากมีไพ่ไม่เข้าคู่ 4 ใบ ถาดจะเต็ม ดังนั้นลำดับการเลือกจึงสำคัญ
+
+600 ด่านใน 6 โลก
+สวนแสงเหนือ ชายฝั่งไข่มุก รัตติกาลคริสตัล หุบเขาไผ่หยก วังบัวสนธยา และหมู่บ้านแสงเหมันต์ พร้อมกระดานหลายชั้นที่ขยายใหญ่ขึ้นตามการเดินทาง
+
+ปริศนารายวัน
+กระดานใหม่ทุกวัน เหมือนกันสำหรับทุกคน และเล่นออฟไลน์ได้ เก็บย้อนหลัง 30 วันล่าสุดในคลัง
+
+เฝ้าดูโลกของคุณเบ่งบาน
+ทุกด่านใหม่จะได้รับแสง LiShi 1 ดวง ทุกๆ 5 แสงจะเผย 1 ใน 60 การค้นพบใน LiShi Bloom
+
+เล่นสบายตา
+• ไม่มีจับเวลา ชีวิต หรือพลังงาน
+• ไพ่ขนาดใหญ่ คอนทราสต์สูง ลดการเคลื่อนไหว หรี่ไพ่ที่ถูกขวาง และทำให้พื้นหลังนุ่มนวลขึ้น
+• ปรับเสียงได้ และปิดการสั่นได้
+• ธีมไพ่ 4 แบบ และหลังไพ่ 3 แบบให้สะสม
+
+เหรียญที่ได้รับจากการเล่นใช้แลกคำใบ้ ย้อนกลับ และสลับไพ่ การซื้อในแอปเป็นทางเลือก เช่น แพ็กเหรียญและลบโฆษณา ทุกด่านสามารถเล่นจบได้โดยไม่ต้องจ่ายเงิน
+
+รองรับภาษาไทย อังกฤษ ฮีบรู ญี่ปุ่น เกาหลี เยอรมัน ฝรั่งเศส สเปน โปรตุเกส (บราซิล) จีนตัวเต็ม รัสเซีย อิตาลี ดัตช์ โปแลนด์ ตุรกี อาหรับ อินโดนีเซีย เวียดนาม ฮินดี และสวีเดน`,
+    notes: ['World and option names match th.json.'],
+  },
+  vi: {
+    title: 'Vietnamese (vi)', locales: 'Google Play `vi` · Apple `Vietnamese`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Mạt chược Solitaire thư giãn với quân lớn. Chơi đơn, 2 người hoặc tự tạo bàn.',
+    subtitle: 'Ghép Quân Zen · 1-2 Người',
+    promo: 'Mới: Chơi cùng nhau – 2 người, 1 máy, 1 bàn cờ. Xưởng Bàn Cờ – tự tạo bàn, trình giải chứng minh có thể dọn sạch, chia sẻ bằng mã.',
+    keywords: 'mạt chược,solitaire,ghép đôi,giải đố,zen,offline,2 người,hằng ngày',
+    description: `LiShi Mahjong là trò chơi giải đố mạt chược thư thái để chơi một mình, chơi cùng người thân yêu hoặc trên những bàn cờ do chính bạn tạo ra.
+
+CHƠI CÙNG NHAU
+Hai người chơi dùng chung một điện thoại, một bàn cờ và một khay. Thay phiên nhau, mỗi người một quân và cùng nhau dọn sạch bàn cờ như một đội. Hoàn thành cặp mà bạn đồng hành đã bắt đầu để nhận thưởng Phối hợp. Hoạt động ngoại tuyến, không cần tài khoản: dành cho các cặp đôi, bạn bè, cha mẹ và con cái, ông bà và cháu.
+
+XƯỞNG BÀN CỜ
+Tự tạo bàn cờ: chọn 1 trong 10 hình dạng, số lượng quân bài và số tầng. Trước khi chơi, trình giải của trò chơi kiểm tra để chắc chắn bàn cờ có thể dọn sạch. Mỗi bàn có một mã ngắn – hãy thử LS-5VSW-11BK. Gửi mã của bạn cho bạn bè để họ chơi chính xác bàn cờ đó. Lưu tối đa 30 bàn trong Bàn của tôi.
+
+CÔNG BẰNG VÀ ĐƯỢC KIỂM CHỨNG
+Toàn bộ 600 màn chơi đều được kiểm tra bởi cùng một trình giải. Gợi ý hiển thị nước đi tiếp theo của lời giải mà trình giải tìm thấy và thông báo khi không đủ thời gian kiểm tra. Nếu trình giải chứng minh các quân còn lại không thể dọn sạch, trò chơi sẽ báo cho bạn và việc quay lại điểm gần nhất còn giải được hoàn toàn miễn phí.
+
+CÁCH CHƠI
+Chạm vào quân bài trống (không có quân đè lên và cạnh trái hoặc phải mở) để đưa vào khay. Hai quân giống hệt nhau sẽ biến mất. Bốn quân lẻ cặp sẽ làm đầy khay, vì vậy thứ tự chọn rất quan trọng.
+
+600 MÀN CHƠI QUA 6 THẾ GIỚI
+Khu Vườn Cực Quang, Bờ Biển Ngọc Trai, Dạ Khúc Pha Lê, Thung Lũng Trúc Ngọc, Cung Điện Sen Hoàng Hôn và Làng Ánh Sương, với các bàn nhiều tầng lớn dần theo hành trình.
+
+CÂU ĐỐ HẰNG NGÀY
+Mỗi ngày một bàn cờ mới, giống nhau cho mọi người và chơi được ngoại tuyến. 30 ngày gần nhất được lưu trong kho lưu trữ.
+
+NGẮM THẾ GIỚI CỦA BẠN NỞ HOA
+Mỗi màn mới mang về một Ánh sáng LiShi. Cứ 5 Ánh sáng sẽ hé lộ một trong 60 khám phá tại LiShi Bloom.
+
+THOẢI MÁI KHI CHƠI
+• Không giới hạn thời gian, mạng hay năng lượng
+• Quân bài lớn, Tương phản cao, Giảm chuyển động, Làm mờ quân bị chặn và Làm dịu hình nền
+• Tùy chỉnh âm thanh; có thể tắt rung
+• 4 chủ đề quân bài và 3 mặt sau để sưu tầm
+
+Xu kiếm được khi chơi dùng để mua Gợi ý, Hoàn tác và Xáo bài. Các gói mua trong ứng dụng như gói xu và Gỡ quảng cáo là tùy chọn; mọi màn chơi đều có thể hoàn thành mà không cần trả phí.
+
+Hỗ trợ tiếng Việt, Anh, Do Thái, Nhật, Hàn, Đức, Pháp, Tây Ban Nha, Bồ Đào Nha (Brazil), Trung phồn thể, Nga, Ý, Hà Lan, Ba Lan, Thổ Nhĩ Kỳ, Ả Rập, Indonesia, Thái, Hindi và Thụy Điển.`,
+    notes: ['World and option names match vi.json.'],
+  },
+  hi: {
+    title: 'Hindi (hi)', locales: 'Google Play `hi-IN` · Apple `Hindi`',
+    name: 'LiShi: महजोंग सॉलिटेयर',
+    short: 'बड़ी टाइलों वाला शांत महजोंग सॉलिटेयर। अकेले, 2 खिलाड़ी या खुद बोर्ड बनाएं।',
+    subtitle: 'ज़ेन टाइल मिलान · 1-2 खिलाड़ी',
+    promo: 'नया: साथ खेलें – दो खिलाड़ी, एक फोन, एक बोर्ड। और बोर्ड स्टूडियो – बोर्ड बनाएं, सॉल्वर साबित करे कि हल हो सकता है, कोड से साझा करें।',
+    keywords: 'महजोंग,सॉलिटेयर,टाइल,पहेली,दिमाग',
+    description: `LiShi Mahjong एक शांत महजोंग टाइल पहेली है जिसे आप अकेले, किसी प्रियजन के साथ, या अपने बनाए हुए बोर्ड पर खेल सकते हैं।
+
+साथ खेलें
+दो खिलाड़ी एक फोन, एक बोर्ड और एक ट्रे साझा करते हैं। बारी-बारी से एक-एक टाइल चुनें और टीम के रूप में बोर्ड साफ करें। टीम-अप बोनस के लिए अपने साथी की शुरू की हुई जोड़ी पूरी करें। बिना इंटरनेट और बिना किसी खाते के काम करता है: जोड़ों, दोस्तों, माता-पिता और बच्चों, दादा-दादी और पोते-पोतियों के लिए।
+
+बोर्ड स्टूडियो
+अपना खुद का बोर्ड बनाएं: 10 आकारों में से एक, टाइलों की संख्या और परतों की संख्या चुनें। खेलने से पहले, गेम का सॉल्वर जांचता है कि बोर्ड साफ हो सकता है। हर बोर्ड को एक छोटा कोड मिलता है – LS-5VSW-11BK आज़माएं। अपना कोड किसी मित्र को भेजें और वे बिल्कुल वही बोर्ड खेलेंगे। मेरे बोर्ड में 30 तक बोर्ड सहेजें।
+
+प्रमाणित निष्पक्षता
+सभी 600 स्तर उसी सॉल्वर से जांचे गए हैं। संकेत सॉल्वर द्वारा खोजे गए समाधान की अगली चाल दिखाता है, और जांचने का समय न होने पर बता देता है। यदि सॉल्वर साबित करता है कि बची हुई टाइलें साफ नहीं हो सकतीं, तो गेम आपको बताता है, और आखिरी हल होने वाले बिंदु पर वापस जाने में कोई खर्च नहीं आता।
+
+कैसे खेलें
+किसी खुली टाइल (जिसके ऊपर कुछ न हो और बायाँ या दायाँ किनारा खुला हो) पर टैप करें और वह ट्रे में चली जाएगी। दो एक जैसी टाइलें साफ हो जाती हैं। बिना जोड़ी की चार टाइलें ट्रे भर देती हैं, इसलिए चुनने का क्रम मायने रखता है।
+
+6 दुनिया में 600 स्तर
+ऑरोरा गार्डन, पर्ल कोस्ट, क्रिस्टल नॉक्टर्न, जेड बैंबू वैली, सनसेट लोटस पैलेस और फ्रॉस्टलाइट विलेज, परतदार बोर्ड के साथ जो आपकी यात्रा के साथ बढ़ते हैं।
+
+एक दैनिक पहेली
+हर दिन एक नया बोर्ड, सभी के लिए एक जैसा और ऑफलाइन खेलने योग्य। पिछले 30 दिन संग्रह में रहते हैं।
+
+अपनी दुनिया को खिलते देखें
+हर नया स्तर एक LiShi लाइट दिलाता है। हर 5 लाइट्स LiShi Bloom में 60 खोजों में से एक को उजागर करती हैं।
+
+खेलने में आरामदायक
+• कोई टाइमर, जीवन या ऊर्जा नहीं
+• बड़ी टाइलें, उच्च कंट्रास्ट, मोशन कम करें, अवरुद्ध टाइलें धुंधली करें और बैकग्राउंड कोमल करें
+• समायोज्य ध्वनि; कंपन बंद किया जा सकता है
+• संग्रह करने के लिए 4 टाइल थीम और 3 पिछले भाग
+
+खेल में कमाए गए सिक्कों से संकेत, पूर्ववत और फेरबदल खरीदे जाते हैं। वैकल्पिक इन-ऐप खरीदारी में सिक्का पैक और विज्ञापन हटाएं शामिल हैं; हर स्तर बिना भुगतान के पूरा किया जा सकता है।
+
+हिंदी, अंग्रेज़ी, हिब्रू, जापानी, कोरियाई, जर्मन, फ्रेंच, स्पेनिश, ब्राज़ीलियाई पुर्तगाली, पारंपरिक चीनी, रूसी, इतालवी, डच, पोलिश, तुर्की, अरबी, इंडोनेशियाई, थाई, वियतनामी और स्वीडिश में उपलब्ध।`,
+    notes: ['World and option names match hi.json.'],
+  },
+  sv: {
+    title: 'Swedish (sv)', locales: 'Google Play `sv-SE` · Apple `Swedish`',
+    name: 'LiShi: Mahjong Solitaire',
+    short: 'Lugnt Mahjong Solitaire med stora brickor. Spela solo, 2 spelare eller bygg.',
+    subtitle: 'Zen Brickor · 1-2 Spelare',
+    promo: 'Nytt: Spela tillsammans – två spelare, en telefon, ett bräde. Och Brädstudio – bygg ett bräde, vår lösare bevisar att det går att rensa, dela via kod.',
+    keywords: 'mahjong,patiens,brickor,pussel,zen,hjärna,offline,stora,2 spelare,dagligt',
+    description: `LiShi Mahjong är ett lugnt Mahjong-brickpussel som du kan spela på egen hand, sida vid sida med någon du tycker om, eller på bräden som du bygger själv.
+
+SPELA TILLSAMMANS
+Två spelare delar en telefon, ett bräde och ett fack. Turas om, en bricka var, och rensa brädet som ett lag. Slutför paret din partner påbörjade för en lagbonus. Fungerar offline och kräver inget konto: gjort för par, vänner, föräldrar och barn, mor- och farföräldrar och barnbarn.
+
+BRÄDSTUDIO
+Bygg ditt eget bräde: välj en av 10 former, hur många brickor och hur många lager. Innan ni spelar kontrollerar spelets lösare att brädet kan rensas. Varje bräde får en kort kod – prova LS-5VSW-11BK. Skicka din till en vän så spelar ni exakt samma bräde. Spara upp till 30 bräden i Mina bräden.
+
+BEVISAT RÄTTVIST
+Alla 600 nivåer är kontrollerade av samma lösare. En ledtråd visar nästa drag i en lösning som lösaren hittat, och säger till om tiden inte räckte för att kontrollera. Om lösaren bevisar att de återstående brickorna inte kan rensas meddelar spelet dig, och att gå tillbaka till senaste lösbara läge kostar ingenting.
+
+SÅ SPELAR DU
+Tryck på en fri bricka (inget ovanpå, och vänster eller höger sida öppen) så flyttas den till facket. Två likadana brickor försvinner. Fyra omatchade brickor fyller facket, så ordningen du väljer i spelar roll.
+
+600 NIVÅER I 6 VÄRLDAR
+Auroraträdgården, Pärlkusten, Kristallnokturn, Jadebambudalen, Solnedgångens lotuspalats och Frostljusbyn, med bräden i lager som växer under resan.
+
+ETT DAGLIGT PUSSEL
+Ett nytt bräde varje dag, samma för alla och spelbart offline. De senaste 30 dagarna finns kvar i arkivet.
+
+SE DIN VÄRLD BLOMSTRA
+Varje ny nivå ger ett LiShi-ljus. Var 5:e ljus avslöjar ett av 60 fynd i LiShi Bloom.
+
+BEKVÄMT ATT SPELA
+• Inga timers, liv eller energi
+• Stora brickor, Hög kontrast, Minska rörelser, Tona ned blockerade brickor och Mjuka upp bakgrunden
+• Justerbart ljud; vibration kan stängas av
+• 4 brickteman och 3 brickbaksidor att samla
+
+Mynt som tjänas i spelet köper Ledtrådar, Ångra och Blanda. Valfria köp i appen inkluderar myntpaket och Ta bort annonser; varje nivå kan klaras utan att betala.
+
+Tillgängligt på svenska, engelska, hebreiska, japanska, koreanska, tyska, franska, spanska, brasiliansk portugisiska, traditionell kinesiska, ryska, italienska, nederländska, polska, turkiska, arabiska, indonesiska, thailändska, vietnamesiska och hindi.`,
+    notes: ['World and option names match sv.json.'],
   },
 };
 
 // What's New for ${VERSION} (App Store "What's New", Google Play release notes: 500 characters).
 const WHATS_NEW = {
-  "en": "Version 1.1.6: Improved ad reliability and rewarded video availability, smoother performance, and stability fixes across all 600 levels, Daily Puzzle, Play Together, and Board Studio.",
-  "he": "גרסה 1.1.6: שיפור ביציבות האפליקציה, זמינות משופרת של מודעות וידאו לתגמולים, ושיפורי ביצועים בכל 600 השלבים, הפאזל היומי, משחק בשניים וסטודיו הלוחות.",
-  "ja": "バージョン1.1.6：リワード広告の安定性と表示率を向上させ、600レベル・デイリーパズル・ふたりで遊ぶ・ボードスタジオ全体のパフォーマンスと安定性を改善しました。",
-  "ko": "1.1.6 버전: 보상형 광고 안정성과 재생 가용성을 개선하고, 600개 레벨, 데일리 퍼즐, 함께 플레이, 보드 스튜디오 전반의 성능과 안정성을 높였습니다.",
-  "de": "Version 1.1.6: Verbesserte Zuverlässigkeit und Verfügbarkeit von Belohnungsanzeigen sowie Leistungs- und Stabilitätsverbesserungen in allen 600 Leveln, beim täglichen Rätsel, Zu zweit und im Brett-Studio.",
-  "fr": "Version 1.1.6 : Fiabilité et disponibilité améliorées des publicités avec récompense, performances plus fluides et corrections de stabilité dans les 600 niveaux, le puzzle du jour, Jouer à deux et le Studio de grilles.",
-  "es": "Versión 1.1.6: Mayor estabilidad y disponibilidad en los anuncios con recompensa, rendimiento más fluido y mejoras generales en los 600 niveles, el puzzle diario, Jugar juntos y el Estudio de tableros.",
-  "pt-BR": "Versão 1.1.6: Melhoria na estabilidade e disponibilidade dos anúncios premiados, desempenho mais fluido e correções gerais nos 600 níveis, no quebra-cabeça diário, em Jogar juntos e no Estúdio de tabuleiros.",
-  "zh-Hant-TW": "1.1.6 版本更新：提升獎勵廣告的穩定性與可用性，並最佳化 600 個關卡、每日謎題、雙人同樂與牌陣工作室的流暢度與整體效能。",
-  "ru": "Версия 1.1.6: Повышена стабильность и доступность видеорекламы за вознаграждение, улучшена производительность и плавность работы во всех 600 уровнях, в «Головоломке дня», «Игре вдвоём» и «Студии раскладов»."
+  "en": "Version 1.1.7: Added support for 10 new languages—Italian, Dutch, Polish, Turkish, Arabic, Indonesian, Thai, Vietnamese, Hindi, and Swedish—plus smoother performance and stability improvements.",
+  "he": "גרסה 1.1.7: הוספנו תמיכה ב-10 שפות חדשות – איטלקית, הולנדית, פולנית, טורקית, ערבית, אינדונזית, תאילנדית, וייטנאמית, הינדי ושוודית – לצד שיפורי ביצועים ויציבות.",
+  "ja": "バージョン1.1.7：新たに10言語（イタリア語、オランダ語、ポーランド語、トルコ語、アラビア語、インドネシア語、タイ語、ベトナム語、ヒンディー語、スウェーデン語）に対応し、動作の滑らかさと安定性を向上しました。",
+  "ko": "1.1.7 버전: 이탈리아어, 네덜란드어, 폴란드어, 튀르키예어, 아랍어, 인도네시아어, 태국어, 베트남어, 힌디어, 스웨덴어 등 10개 언어를 새로 지원하며, 성능과 안정성을 개선했습니다.",
+  "de": "Version 1.1.7: Unterstützung für 10 neue Sprachen – Italienisch, Niederländisch, Polnisch, Türkisch, Arabisch, Indonesisch, Thailändisch, Vietnamesisch, Hindi und Schwedisch – sowie Leistungs- und Stabilitätsverbesserungen.",
+  "fr": "Version 1.1.7 : Ajout de 10 nouvelles langues (italien, néerlandais, polonais, turc, arabe, indonésien, thaï, vietnamien, hindi et suédois), avec des améliorations de fluidité et de stabilité.",
+  "es": "Versión 1.1.7: Añadimos compatibilidad con 10 nuevos idiomas (italiano, neerlandés, polaco, turco, árabe, indonesio, tailandés, vietnamita, hindi y sueco), junto con mejoras de fluidez y estabilidad.",
+  "pt-BR": "Versão 1.1.7: Adicionamos suporte a 10 novos idiomas (italiano, holandês, polonês, turco, árabe, indonésio, tailandês, vietnamita, hindi e sueco), além de melhorias de desempenho e estabilidade.",
+  "zh-Hant-TW": "1.1.7 版本更新：新增支援 10 種語言——義大利文、荷蘭文、波蘭文、土耳其文、阿拉伯文、印尼文、泰文、越南文、印地文與瑞典文，並最佳化流暢度與整體穩定性。",
+  "ru": "Версия 1.1.7: Добавлена поддержка 10 новых языков — итальянского, нидерландского, польского, турецкого, арабского, индонезийского, тайского, вьетнамского, хинди и шведского — а также повышены плавность и стабильность.",
+  "it": "Versione 1.1.7: Aggiunto il supporto per 10 nuove lingue (italiano, olandese, polacco, turco, arabo, indonesiano, thailandese, vietnamita, hindi e svedese) insieme a miglioramenti di fluidità e stabilità.",
+  "nl": "Versie 1.1.7: Ondersteuning toegevoegd voor 10 nieuwe talen – Italiaans, Nederlands, Pools, Turks, Arabisch, Indonesisch, Thais, Vietnamees, Hindi en Zweeds – plus soepelere prestaties en stabiliteitsverbeteringen.",
+  "pl": "Wersja 1.1.7: Dodano obsługę 10 nowych języków (włoskiego, niderlandzkiego, polskiego, tureckiego, arabskiego, indonezyjskiego, tajskiego, wietnamskiego, hindi i szwedzkiego) oraz poprawiono płynność i stabilność.",
+  "tr": "Sürüm 1.1.7: 10 yeni dil desteği eklendi (İtalyanca, Felemenkçe, Lehçe, Türkçe, Arapça, Endonezce, Tayca, Vietnamca, Hintçe ve İsveççe) ve daha akıcı performans ile kararlılık iyileştirmeleri yapıldı.",
+  "ar": "الإصدار 1.1.7: أضفنا دعم 10 لغات جديدة (الإيطالية، الهولندية، البولندية، التركية، العربية، الإندونيسية، التايلاندية، الفيتنامية، الهندية، والسويدية) مع تحسينات في الأداء والاستقرار.",
+  "id": "Versi 1.1.7: Menambahkan dukungan untuk 10 bahasa baru—Italia, Belanda, Polandia, Turki, Arab, Indonesia, Thailand, Vietnam, Hindi, dan Swedia—serta peningkatan kelancaran performa dan stabilitas.",
+  "th": "เวอร์ชัน 1.1.7: เพิ่มการรองรับ 10 ภาษาใหม่ ได้แก่ อิตาลี ดัตช์ โปแลนด์ ตุรกี อาหรับ อินโดนีเซีย ไทย เวียดนาม ฮินดี และสวีเดน พร้อมปรับปรุงความลื่นไหลและความเสถียรให้ดียิ่งขึ้น",
+  "vi": "Phiên bản 1.1.7: Bổ sung hỗ trợ 10 ngôn ngữ mới (Ý, Hà Lan, Ba Lan, Thổ Nhĩ Kỳ, Ả Rập, Indonesia, Thái, Việt, Hindi và Thụy Điển) cùng các cải tiến giúp hiệu năng mượt mà và ổn định hơn.",
+  "hi": "संस्करण 1.1.7: 10 नई भाषाओं (इतालवी, डच, पोलिश, तुर्की, अरबी, इंडोनेशियाई, थाई, वियतनामी, हिंदी और स्वीडिश) का समर्थन जोड़ा गया, साथ ही बेहतर प्रदर्शन और स्थिरता में सुधार किए गए।",
+  "sv": "Version 1.1.7: Lade till stöd för 10 nya språk – italienska, nederländska, polska, turkiska, arabiska, indonesiska, thailändska, vietnamesiska, hindi och svenska – samt smidigare prestanda och stabilitetsförbättringar."
 };
 
 // Google Play release notes for ${VERSION} (≤500 characters).
 const PLAY_NOTES = {
-  "en": "Version 1.1.6: Improved ad reliability and rewarded video availability, smoother performance, and stability fixes across all 600 levels, Daily Puzzle, Play Together, and Board Studio.",
-  "he": "גרסה 1.1.6: שיפור ביציבות האפליקציה, זמינות משופרת של מודעות וידאו לתגמולים, ושיפורי ביצועים בכל 600 השלבים, הפאזל היומי, משחק בשניים וסטודיו הלוחות.",
-  "ja": "バージョン1.1.6：リワード広告の安定性と表示率を向上させ、600レベル・デイリーパズル・ふたりで遊ぶ・ボードスタジオ全体のパフォーマンスと安定性を改善しました。",
-  "ko": "1.1.6 버전: 보상형 광고 안정성과 재생 가용성을 개선하고, 600개 레벨, 데일리 퍼즐, 함께 플레이, 보드 스튜디오 전반의 성능과 안정성을 높였습니다.",
-  "de": "Version 1.1.6: Verbesserte Zuverlässigkeit und Verfügbarkeit von Belohnungsanzeigen sowie Leistungs- und Stabilitätsverbesserungen in allen 600 Leveln, beim täglichen Rätsel, Zu zweit und im Brett-Studio.",
-  "fr": "Version 1.1.6 : Fiabilité et disponibilité améliorées des publicités avec récompense, performances plus fluides et corrections de stabilité dans les 600 niveaux, le puzzle du jour, Jouer à deux et le Studio de grilles.",
-  "es": "Versión 1.1.6: Mayor estabilidad y disponibilidad en los anuncios con recompensa, rendimiento más fluido y mejoras generales en los 600 niveles, el puzzle diario, Jugar juntos y el Estudio de tableros.",
-  "pt-BR": "Versão 1.1.6: Melhoria na estabilidade e disponibilidade dos anúncios premiados, desempenho mais fluido e correções gerais nos 600 níveis, no quebra-cabeça diário, em Jogar juntos e no Estúdio de tabuleiros.",
-  "zh-Hant-TW": "1.1.6 版本更新：提升獎勵廣告的穩定性與可用性，並最佳化 600 個關卡、每日謎題、雙人同樂與牌陣工作室的流暢度與整體效能。",
-  "ru": "Версия 1.1.6: Повышена стабильность и доступность видеорекламы за вознаграждение, улучшена производительность и плавность работы во всех 600 уровнях, в «Головоломке дня», «Игре вдвоём» и «Студии раскладов»."
+  "en": "Version 1.1.7: Added support for 10 new languages—Italian, Dutch, Polish, Turkish, Arabic, Indonesian, Thai, Vietnamese, Hindi, and Swedish—plus smoother performance and stability improvements.",
+  "he": "גרסה 1.1.7: הוספנו תמיכה ב-10 שפות חדשות – איטלקית, הולנדית, פולנית, טורקית, ערבית, אינדונזית, תאילנדית, וייטנאמית, הינדי ושוודית – לצד שיפורי ביצועים ויציבות.",
+  "ja": "バージョン1.1.7：新たに10言語（イタリア語、オランダ語、ポーランド語、トルコ語、アラビア語、インドネシア語、タイ語、ベトナム語、ヒンディー語、スウェーデン語）に対応し、動作の滑らかさと安定性を向上しました。",
+  "ko": "1.1.7 버전: 이탈리아어, 네덜란드어, 폴란드어, 튀르키예어, 아랍어, 인도네시아어, 태국어, 베트남어, 힌디어, 스웨덴어 등 10개 언어를 새로 지원하며, 성능과 안정성을 개선했습니다.",
+  "de": "Version 1.1.7: Unterstützung für 10 neue Sprachen – Italienisch, Niederländisch, Polnisch, Türkisch, Arabisch, Indonesisch, Thailändisch, Vietnamesisch, Hindi und Schwedisch – sowie Leistungs- und Stabilitätsverbesserungen.",
+  "fr": "Version 1.1.7 : Ajout de 10 nouvelles langues (italien, néerlandais, polonais, turc, arabe, indonésien, thaï, vietnamien, hindi et suédois), avec des améliorations de fluidité et de stabilité.",
+  "es": "Versión 1.1.7: Añadimos compatibilidad con 10 nuevos idiomas (italiano, neerlandés, polaco, turco, árabe, indonesio, tailandés, vietnamita, hindi y sueco), junto con mejoras de fluidez y estabilidad.",
+  "pt-BR": "Versão 1.1.7: Adicionamos suporte a 10 novos idiomas (italiano, holandês, polonês, turco, árabe, indonésio, tailandês, vietnamita, hindi e sueco), além de melhorias de desempenho e estabilidade.",
+  "zh-Hant-TW": "1.1.7 版本更新：新增支援 10 種語言——義大利文、荷蘭文、波蘭文、土耳其文、阿拉伯文、印尼文、泰文、越南文、印地文與瑞典文，並最佳化流暢度與整體穩定性。",
+  "ru": "Версия 1.1.7: Добавлена поддержка 10 новых языков — итальянского, нидерландского, польского, турецкого, арабского, индонезийского, тайского, вьетнамского, хинди и шведского — а также повышены плавность и стабильность.",
+  "it": "Versione 1.1.7: Aggiunto il supporto per 10 nuove lingue (italiano, olandese, polacco, turco, arabo, indonesiano, thailandese, vietnamita, hindi e svedese) insieme a miglioramenti di fluidità e stabilità.",
+  "nl": "Versie 1.1.7: Ondersteuning toegevoegd voor 10 nieuwe talen – Italiaans, Nederlands, Pools, Turks, Arabisch, Indonesisch, Thais, Vietnamees, Hindi en Zweeds – plus soepelere prestaties en stabiliteitsverbeteringen.",
+  "pl": "Wersja 1.1.7: Dodano obsługę 10 nowych języków (włoskiego, niderlandzkiego, polskiego, tureckiego, arabskiego, indonezyjskiego, tajskiego, wietnamskiego, hindi i szwedzkiego) oraz poprawiono płynność i stabilność.",
+  "tr": "Sürüm 1.1.7: 10 yeni dil desteği eklendi (İtalyanca, Felemenkçe, Lehçe, Türkçe, Arapça, Endonezce, Tayca, Vietnamca, Hintçe ve İsveççe) ve daha akıcı performans ile kararlılık iyileştirmeleri yapıldı.",
+  "ar": "الإصدار 1.1.7: أضفنا دعم 10 لغات جديدة (الإيطالية، الهولندية، البولندية، التركية، العربية، الإندونيسية، التايلاندية، الفيتنامية، الهندية، والسويدية) مع تحسينات في الأداء والاستقرار.",
+  "id": "Versi 1.1.7: Menambahkan dukungan untuk 10 bahasa baru—Italia, Belanda, Polandia, Turki, Arab, Indonesia, Thailand, Vietnam, Hindi, dan Swedia—serta peningkatan kelancaran performa dan stabilitas.",
+  "th": "เวอร์ชัน 1.1.7: เพิ่มการรองรับ 10 ภาษาใหม่ ได้แก่ อิตาลี ดัตช์ โปแลนด์ ตุรกี อาหรับ อินโดนีเซีย ไทย เวียดนาม ฮินดี และสวีเดน พร้อมปรับปรุงความลื่นไหลและความเสถียรให้ดียิ่งขึ้น",
+  "vi": "Phiên bản 1.1.7: Bổ sung hỗ trợ 10 ngôn ngữ mới (Ý, Hà Lan, Ba Lan, Thổ Nhĩ Kỳ, Ả Rập, Indonesia, Thái, Việt, Hindi và Thụy Điển) cùng các cải tiến giúp hiệu năng mượt mà và ổn định hơn.",
+  "hi": "संस्करण 1.1.7: 10 नई भाषाओं (इतालवी, डच, पोलिश, तुर्की, अरबी, इंडोनेशियाई, थाई, वियतनामी, हिंदी और स्वीडिश) का समर्थन जोड़ा गया, साथ ही बेहतर प्रदर्शन और स्थिरता में सुधार किए गए।",
+  "sv": "Version 1.1.7: Lade till stöd för 10 nya språk – italienska, nederländska, polska, turkiska, arabiska, indonesiska, thailändska, vietnamesiska, hindi och svenska – samt smidigare prestanda och stabilitetsförbättringar."
 };
 
 const rows = [];

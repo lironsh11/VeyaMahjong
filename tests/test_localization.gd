@@ -3,11 +3,18 @@ extends TestCase
 ## placeholders, the plural categories their language needs, and no leftover English.
 
 const DIR := "res://data/localization/"
-const CODES := ["en", "ja", "ko", "de", "fr", "es", "pt-BR", "zh-Hant-TW", "he", "ru"]
+const CODES := [
+	"en", "ja", "ko", "de", "fr", "es", "pt-BR", "zh-Hant-TW", "he", "ru",
+	"it", "nl", "pl", "tr", "ar", "id", "th", "vi", "hi", "sv",
+]
 const PLURALS := {
 	"en": ["one", "other"], "de": ["one", "other"], "es": ["one", "other"],
 	"fr": ["one", "other"], "pt-BR": ["one", "other"], "he": ["one", "two", "other"],
 	"ru": ["one", "few", "many"], "ja": ["other"], "ko": ["other"], "zh-Hant-TW": ["other"],
+	"it": ["one", "other"], "nl": ["one", "other"], "pl": ["one", "few", "many"],
+	"tr": ["one", "other"], "ar": ["zero", "one", "two", "few", "many", "other"],
+	"id": ["other"], "th": ["other"], "vi": ["other"],
+	"hi": ["one", "other"], "sv": ["one", "other"],
 }
 ## Keys whose English value may legitimately stay identical (brand names, symbols).
 const SAME_OK := ["app_name", "veya_bloom", "ok", "lights_progress", "week_start", "date_long", "month_year", "buy_for", "share_text", "time_taken"]
@@ -45,7 +52,7 @@ func test_all_locale_files_present_and_parse() -> void:
 		if d.is_empty():
 			continue
 		check(typeof(d.get("strings")) == TYPE_DICTIONARY, "%s has strings" % code)
-		check_eq(bool(d.get("rtl", false)), code == "he", "%s rtl flag" % code)
+		check_eq(bool(d.get("rtl", false)), code in ["he", "ar"], "%s rtl flag" % code)
 		check(str(d.get("native_name", "")) != "", "%s native_name" % code)
 
 
@@ -115,6 +122,23 @@ func test_plural_rules() -> void:
 	check_eq(L.plural_category("ru", 21), "one")
 	check_eq(L.plural_category("ru", 22), "few")
 	check_eq(L.plural_category("ja", 1), "other")
+	check_eq(L.plural_category("id", 5), "other")
+	check_eq(L.plural_category("th", 2), "other")
+	check_eq(L.plural_category("vi", 1), "other")
+	check_eq(L.plural_category("pl", 1), "one")
+	check_eq(L.plural_category("pl", 3), "few")
+	check_eq(L.plural_category("pl", 5), "many")
+	check_eq(L.plural_category("pl", 21), "many")
+	check_eq(L.plural_category("pl", 22), "few")
+	check_eq(L.plural_category("ar", 0), "zero")
+	check_eq(L.plural_category("ar", 1), "one")
+	check_eq(L.plural_category("ar", 2), "two")
+	check_eq(L.plural_category("ar", 5), "few")
+	check_eq(L.plural_category("ar", 15), "many")
+	check_eq(L.plural_category("ar", 100), "other")
+	check_eq(L.plural_category("hi", 0), "one")
+	check_eq(L.plural_category("hi", 1), "one")
+	check_eq(L.plural_category("hi", 2), "other")
 
 
 func test_os_locale_mapping() -> void:
@@ -127,7 +151,18 @@ func test_os_locale_mapping() -> void:
 	check_eq(L.map_os_locale("zh_CN"), "", "Simplified Chinese is never substituted")
 	check_eq(L.map_os_locale("iw_IL"), "he", "legacy Android Hebrew code")
 	check_eq(L.map_os_locale("he-IL"), "he")
-	check_eq(L.map_os_locale("ar_EG"), "", "unsupported -> fallback")
+	check_eq(L.map_os_locale("ar_EG"), "ar")
+	check_eq(L.map_os_locale("it_IT"), "it")
+	check_eq(L.map_os_locale("nl_NL"), "nl")
+	check_eq(L.map_os_locale("pl_PL"), "pl")
+	check_eq(L.map_os_locale("tr_TR"), "tr")
+	check_eq(L.map_os_locale("id_ID"), "id")
+	check_eq(L.map_os_locale("in_ID"), "id", "legacy Android Indonesian code")
+	check_eq(L.map_os_locale("th_TH"), "th")
+	check_eq(L.map_os_locale("vi_VN"), "vi")
+	check_eq(L.map_os_locale("hi_IN"), "hi")
+	check_eq(L.map_os_locale("sv_SE"), "sv")
+	check_eq(L.map_os_locale("uk_UA"), "", "unsupported -> fallback")
 
 
 func test_group_separators() -> void:
@@ -135,6 +170,9 @@ func test_group_separators() -> void:
 	check_eq(L.group_separator("de"), ".")
 	check_eq(L.group_separator("en"), ",")
 	check_eq(L.group_separator("ru"), " ")
+	check_eq(L.group_separator("it"), ".")
+	check_eq(L.group_separator("pl"), " ")
+	check_eq(L.group_separator("ar"), ",")
 
 
 func test_date_patterns_present() -> void:

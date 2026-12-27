@@ -1,5 +1,5 @@
 extends Node
-## Ten launch locales with named placeholders, CLDR-style plurals, RTL and locale formatting.
+## Twenty supported locales with named placeholders, CLDR-style plurals, RTL and locale formatting.
 ##
 ## Files: res://data/localization/<code>.json  {"locale", "rtl", "native_name", "strings": {...}}
 ## A string value may be a plural object {"one": "...", "few": "...", "other": "..."}; t() picks
@@ -14,8 +14,13 @@ signal locale_changed(code: String)
 const LOCALES := {
 	"en": "en", "ja": "ja", "ko": "ko", "de": "de", "fr": "fr", "es": "es",
 	"pt-BR": "pt_BR", "zh-Hant-TW": "zh_TW", "he": "he", "ru": "ru",
+	"it": "it", "nl": "nl", "pl": "pl", "tr": "tr", "ar": "ar",
+	"id": "id", "th": "th", "vi": "vi", "hi": "hi", "sv": "sv",
 }
-const ORDER := ["en", "ja", "ko", "de", "fr", "es", "pt-BR", "zh-Hant-TW", "he", "ru"]
+const ORDER := [
+	"en", "ja", "ko", "de", "fr", "es", "pt-BR", "zh-Hant-TW", "he", "ru",
+	"it", "nl", "pl", "tr", "ar", "id", "th", "vi", "hi", "sv",
+]
 const FALLBACK := "en"
 const DIR := "res://data/localization/"
 
@@ -57,8 +62,10 @@ static func map_os_locale(os_locale: String) -> String:
 	var l := os_locale.replace("-", "_")
 	var lang := l.get_slice("_", 0).to_lower()
 	match lang:
-		"en", "ja", "ko", "de", "fr", "es", "ru":
+		"en", "ja", "ko", "de", "fr", "es", "ru", "it", "nl", "pl", "tr", "ar", "id", "th", "vi", "hi", "sv":
 			return lang
+		"in":  # older Android reports Indonesian as "in"
+			return "id"
 		"he", "iw":  # older Android reports Hebrew as "iw"
 			return "he"
 		"pt":
@@ -133,11 +140,11 @@ func format(text: String, vars: Dictionary) -> String:
 
 
 static func plural_category(code: String, n: int) -> String:
-	## CLDR cardinal rules for integer counts in the launch locales.
+	## CLDR cardinal rules for integer counts in the supported locales.
 	match code:
-		"ja", "ko", "zh-Hant-TW":
+		"ja", "ko", "zh-Hant-TW", "id", "th", "vi":
 			return "other"
-		"fr", "pt-BR":
+		"fr", "pt-BR", "hi":
 			return "one" if n == 0 or n == 1 else "other"
 		"he":
 			if n == 1:
@@ -145,10 +152,26 @@ static func plural_category(code: String, n: int) -> String:
 			if n == 2:
 				return "two"
 			return "other"
-		"ru":
+		"ar":
+			if n == 0:
+				return "zero"
+			if n == 1:
+				return "one"
+			if n == 2:
+				return "two"
+			var m100 := n % 100
+			if m100 >= 3 and m100 <= 10:
+				return "few"
+			if m100 >= 11 and m100 <= 99:
+				return "many"
+			return "other"
+		"ru", "pl":
 			var m10 := n % 10
 			var m100 := n % 100
-			if m10 == 1 and m100 != 11:
+			if code == "pl":
+				if n == 1:
+					return "one"
+			elif m10 == 1 and m100 != 11:
 				return "one"
 			if m10 >= 2 and m10 <= 4 and (m100 < 12 or m100 > 14):
 				return "few"
@@ -159,11 +182,11 @@ static func plural_category(code: String, n: int) -> String:
 
 static func group_separator(code: String) -> String:
 	match code:
-		"de", "es", "pt-BR":
+		"de", "es", "pt-BR", "it", "nl", "tr", "id", "vi":
 			return "."
 		"fr":
 			return " "  # narrow no-break space
-		"ru":
+		"ru", "pl", "sv":
 			return " "
 		_:
 			return ","

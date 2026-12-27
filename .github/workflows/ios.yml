@@ -132,7 +132,7 @@ jobs:
           APP="$(find "$EXPORT_DIR/DerivedData/Build/Products" -maxdepth 2 -name '*.app' | head -n 1)"
           echo "App: $APP"
           plutil -p "$APP/Info.plist" | grep -E "NSUserTrackingUsageDescription|SKAdNetworkIdentifier|MinimumOSVersion"
-          for lang in en he ja ko de fr es pt-BR zh-Hant ru; do
+          for lang in en he ja ko de fr es pt-BR zh-Hant ru it nl pl tr ar id th vi hi sv; do
             test -f "$APP/$lang.lproj/InfoPlist.strings" || { echo "missing $lang.lproj/InfoPlist.strings"; exit 1; }
           done
           # Both Godot singletons and both bridges must be linked into the binary.
