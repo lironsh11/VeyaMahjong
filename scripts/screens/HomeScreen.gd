@@ -20,6 +20,8 @@ func _ready() -> void:
 		IAPService.products_updated.connect(_on_iap_changed)
 	if not SeasonPassService.pass_changed.is_connected(_on_iap_changed):
 		SeasonPassService.pass_changed.connect(_on_iap_changed)
+	if not StandingService.standing_changed.is_connected(_on_iap_changed):
+		StandingService.standing_changed.connect(_on_iap_changed)
 	if EconomyService.welcome_notice_pending():
 		_show_welcome.call_deferred()
 	elif bool(GameState.data.progress.get("new_levels_notice", false)):
@@ -36,6 +38,7 @@ func _exit_tree() -> void:
 		[IAPService.entitlements_changed, _on_iap_changed],
 		[IAPService.products_updated, _on_iap_changed],
 		[SeasonPassService.pass_changed, _on_iap_changed],
+		[StandingService.standing_changed, _on_iap_changed],
 	]:
 		if pair[0].is_connected(pair[1]):
 			pair[0].disconnect(pair[1])
@@ -146,6 +149,7 @@ func build() -> void:
 		var key := "streak_home_bonus" if ProgressionService.streak_bonus_active() else "streak_home"
 		sr.add_child(UIKit.label(t(key, {"count": ProgressionService.streak_count()}), UITheme.FONT_SMALL, true, Color("D9731C"), HORIZONTAL_ALIGNMENT_CENTER, false))
 		cv.add_child(sr)
+	cv.add_child(_standing_home_banner(next, resuming))
 	root.add_child(card)
 	var play := UIKit.button(t("continue") if resuming else t("play"), "green", "large", func() -> void:
 		if resuming:
@@ -409,4 +413,56 @@ func _no_ads_pill_button() -> Button:
 	b.pressed.connect(func() -> void:
 		AudioService.play("button")
 		NoAdsDialog.open(self, "home_top"))
+	return b
+
+
+func _standing_home_banner(next_lvl: int, resuming: bool) -> Control:
+	var pts := StandingService.harmony_points()
+	var div_def := StandingService.division_def(StandingService.division_index_for_points(pts))
+	var rank := StandingService.player_rank_in_division(pts)
+	var top_pct := StandingService.top_percent(pts)
+
+	var b := Button.new()
+	b.name = "standing_banner_btn"
+	b.theme_type_variation = "FlatTool"
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 44)
+	b.focus_mode = Control.FOCUS_ALL
+
+	var bg := PanelContainer.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.TEAL, 0.14), 12, Color(UITheme.GOLD, 0.85), 2, 6))
+	b.add_child(bg)
+
+	var h := UIKit.hbox(8)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_child(h)
+
+	h.add_child(UIKit.texrect(ContentService.tile_texture(ProgressionService.equipped_theme(), str(div_def.tile), false), Vector2(22, 28)))
+	var league_txt := t("standing_league_rank", {"league": t(str(div_def.name_key)), "rank": LocalizationService.format_number(rank)})
+	var lbl := UIKit.label(league_txt, UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIKit.fit_label(lbl, 210.0, UITheme.FONT_SMALL, 11)
+	h.add_child(lbl)
+
+	h.add_child(UIKit.chip(t("standing_top_pct_badge", {"pct": LocalizationService.format_number(top_pct)}), "BadgeGold"))
+	var tbl_lbl := UIKit.label(t("standing_open_table_btn"), UITheme.FONT_SMALL - 2, true, UITheme.TEAL.darkened(0.35), HORIZONTAL_ALIGNMENT_CENTER, false)
+	h.add_child(tbl_lbl)
+
+	AccessibilityService.set_access_name(b, league_txt + ", " + t("standing_open_table_btn"))
+	b.pressed.connect(func() -> void:
+		AudioService.play("button")
+		var dlg := StandingDialog.open(self, true)
+		dlg.closed.connect(func(res: String) -> void:
+			if not is_inside_tree():
+				return
+			if res == "play":
+				if resuming:
+					Router.go("gameplay", {"resume": true})
+				else:
+					Router.go("gameplay", {"mode": "level", "level": next_lvl})
+			else:
+				_rebuild()))
 	return b

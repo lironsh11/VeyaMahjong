@@ -17,7 +17,7 @@ const PLURALS := {
 	"hi": ["one", "other"], "sv": ["one", "other"],
 }
 ## Keys whose English value may legitimately stay identical (brand names, symbols).
-const SAME_OK := ["app_name", "veya_bloom", "ok", "lights_progress", "week_start", "date_long", "month_year", "buy_for", "share_text", "time_taken"]
+const SAME_OK := ["app_name", "veya_bloom", "ok", "lights_progress", "week_start", "date_long", "month_year", "buy_for", "share_text", "time_taken", "standing_league_rank"]
 
 var _re := RegEx.create_from_string("\\{([a-z_]+)\\}")
 

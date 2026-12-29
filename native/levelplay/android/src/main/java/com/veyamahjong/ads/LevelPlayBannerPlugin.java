@@ -21,6 +21,8 @@ import com.unity3d.mediation.LevelPlayInitListener;
 import com.unity3d.mediation.LevelPlayInitRequest;
 import com.unity3d.mediation.banner.LevelPlayBannerAdView;
 import com.unity3d.mediation.banner.LevelPlayBannerAdViewListener;
+import com.unity3d.mediation.impression.LevelPlayImpressionData;
+import com.unity3d.mediation.impression.LevelPlayImpressionDataListener;
 import com.unity3d.mediation.interstitial.LevelPlayInterstitialAd;
 import com.unity3d.mediation.interstitial.LevelPlayInterstitialAdListener;
 import com.unity3d.mediation.rewarded.LevelPlayReward;
@@ -76,6 +78,10 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
     private final SignalInfo interstitialClosedSignal = new SignalInfo("interstitial_closed", Integer.class);
     private final SignalInfo interstitialShowFailedSignal = new SignalInfo("interstitial_show_failed", Integer.class, String.class);
     private final SignalInfo trackingResultSignal = new SignalInfo("tracking_result", String.class);
+    private final SignalInfo adImpressionSignal = new SignalInfo("ad_impression", String.class, String.class, String.class, String.class, String.class, String.class, String.class);
+    private final SignalInfo adDisplayedSignal = new SignalInfo("ad_displayed", String.class, String.class, String.class, String.class, String.class, String.class);
+    private final SignalInfo adClickedSignal = new SignalInfo("ad_clicked", String.class, String.class, String.class, String.class, String.class);
+    private final SignalInfo bannerLoadFailedSignal = new SignalInfo("banner_load_failed", String.class, Integer.class);
 
     private String appKey = "";
     private String adUnitId = "";
@@ -84,6 +90,7 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
     private boolean bannerWanted = false;
     private boolean paused = false;
     private boolean initStarted = false;
+    private boolean impressionListenerRegistered = false;
     private volatile boolean sdkReady = false;
     private boolean loaded = false;
     private final List<Runnable> afterInit = new ArrayList<>();
@@ -133,7 +140,8 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
         return new HashSet<>(Arrays.asList(bannerVisibilitySignal, initFailedSignal, sdkReadySignal,
                 rewardedLoadedSignal, rewardedLoadFailedSignal, rewardedClosedSignal, rewardedShowFailedSignal,
                 interstitialLoadedSignal, interstitialLoadFailedSignal, interstitialClosedSignal,
-                interstitialShowFailedSignal, trackingResultSignal));
+                interstitialShowFailedSignal, trackingResultSignal,
+                adImpressionSignal, adDisplayedSignal, adClickedSignal, bannerLoadFailedSignal));
     }
 
     // --- banner (existing API) -------------------------------------------------------
@@ -237,6 +245,7 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
             return;
         }
         initStarted = true;
+        registerImpressionListenerOnce();
         LevelPlay.setConsent(personalized);
         LevelPlayInitRequest request = new LevelPlayInitRequest.Builder(appKey).build();
         LevelPlay.init(activity, request, new LevelPlayInitListener() {
@@ -322,6 +331,12 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
 
             @Override
             public void onAdDisplayed(LevelPlayAdInfo adInfo) {
+                emitAdDisplayed("rewarded", unitId, adInfo);
+            }
+
+            @Override
+            public void onAdClicked(LevelPlayAdInfo adInfo) {
+                emitAdClicked("rewarded", unitId, adInfo);
             }
 
             @Override
@@ -429,6 +444,12 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
 
             @Override
             public void onAdDisplayed(LevelPlayAdInfo adInfo) {
+                emitAdDisplayed("interstitial", unitId, adInfo);
+            }
+
+            @Override
+            public void onAdClicked(LevelPlayAdInfo adInfo) {
+                emitAdClicked("interstitial", unitId, adInfo);
             }
 
             @Override
@@ -576,11 +597,13 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
                 strip.setVisibility(View.GONE);
             }
             report(false, 0);
+            emitSignal(godot, getPluginName(), bannerLoadFailedSignal, adUnitId, error == null ? -1 : error.getErrorCode());
             scheduleRetry();
         }
 
         @Override
         public void onAdDisplayed(LevelPlayAdInfo adInfo) {
+            emitAdDisplayed("banner", adUnitId, adInfo);
         }
 
         @Override
@@ -595,6 +618,7 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
 
         @Override
         public void onAdClicked(LevelPlayAdInfo adInfo) {
+            emitAdClicked("banner", adUnitId, adInfo);
         }
 
         @Override
@@ -636,6 +660,53 @@ public class LevelPlayBannerPlugin extends GodotPlugin {
 
     private void report(boolean visible, int heightPx) {
         emitSignal(godot, getPluginName(), bannerVisibilitySignal, visible, heightPx);
+    }
+
+    private static String safeStr(String s) {
+        return s == null ? "" : s;
+    }
+
+    private void registerImpressionListenerOnce() {
+        if (impressionListenerRegistered) {
+            return;
+        }
+        impressionListenerRegistered = true;
+        LevelPlay.addImpressionDataListener(new LevelPlayImpressionDataListener() {
+            @Override
+            public void onImpressionSuccess(LevelPlayImpressionData data) {
+                if (data == null) {
+                    return;
+                }
+                String fmt = safeStr(data.getAdFormat());
+                String unit = safeStr(data.getMediationAdUnitId());
+                String net = safeStr(data.getAdNetwork());
+                String plc = safeStr(data.getPlacement());
+                String auc = safeStr(data.getAuctionId());
+                Double rev = data.getRevenue();
+                String revStr = rev == null ? "" : String.valueOf(rev);
+                String cty = safeStr(data.getCountry());
+                emitSignal(godot, getPluginName(), adImpressionSignal, fmt, unit, net, plc, auc, revStr, cty);
+            }
+        });
+    }
+
+    private void emitAdDisplayed(String fallbackFormat, String fallbackUnit, LevelPlayAdInfo adInfo) {
+        String fmt = adInfo != null && adInfo.getAdFormat() != null && !adInfo.getAdFormat().isEmpty() ? adInfo.getAdFormat() : fallbackFormat;
+        String unit = adInfo != null && adInfo.getAdUnitId() != null && !adInfo.getAdUnitId().isEmpty() ? adInfo.getAdUnitId() : safeStr(fallbackUnit);
+        String net = adInfo == null ? "" : safeStr(adInfo.getAdNetwork());
+        String plc = adInfo == null ? "" : safeStr(adInfo.getPlacementName());
+        String auc = adInfo == null ? "" : safeStr(adInfo.getAuctionId());
+        String cty = adInfo == null ? "" : safeStr(adInfo.getCountry());
+        emitSignal(godot, getPluginName(), adDisplayedSignal, fmt, unit, net, plc, auc, cty);
+    }
+
+    private void emitAdClicked(String fallbackFormat, String fallbackUnit, LevelPlayAdInfo adInfo) {
+        String fmt = adInfo != null && adInfo.getAdFormat() != null && !adInfo.getAdFormat().isEmpty() ? adInfo.getAdFormat() : fallbackFormat;
+        String unit = adInfo != null && adInfo.getAdUnitId() != null && !adInfo.getAdUnitId().isEmpty() ? adInfo.getAdUnitId() : safeStr(fallbackUnit);
+        String net = adInfo == null ? "" : safeStr(adInfo.getAdNetwork());
+        String plc = adInfo == null ? "" : safeStr(adInfo.getPlacementName());
+        String auc = adInfo == null ? "" : safeStr(adInfo.getAuctionId());
+        emitSignal(godot, getPluginName(), adClickedSignal, fmt, unit, net, plc, auc);
     }
 
     private static int navigationBarBottom(Activity activity) {

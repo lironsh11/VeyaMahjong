@@ -32,6 +32,51 @@ static void LSRunOnMain(dispatch_block_t block) {
     }
 }
 
+static NSString *LSSafeStringForKeys(id obj, NSArray<NSString *> *keys) {
+    if (obj == nil) {
+        return @"";
+    }
+    for (NSString *key in keys) {
+        @try {
+            SEL sel = NSSelectorFromString(key);
+            if ([obj respondsToSelector:sel]) {
+                id val = [obj valueForKey:key];
+                if ([val isKindOfClass:[NSString class]]) {
+                    NSString *s = (NSString *)val;
+                    if (s.length > 0) {
+                        return s;
+                    }
+                } else if ([val isKindOfClass:[NSNumber class]]) {
+                    return [(NSNumber *)val stringValue];
+                }
+            }
+        } @catch (NSException *ignored) {
+        }
+    }
+    return @"";
+}
+
+static NSString *LSSafeRevenueString(id obj) {
+    if (obj == nil) {
+        return @"";
+    }
+    for (NSString *key in @[ @"revenue", @"impressionRevenue" ]) {
+        @try {
+            SEL sel = NSSelectorFromString(key);
+            if ([obj respondsToSelector:sel]) {
+                id val = [obj valueForKey:key];
+                if ([val isKindOfClass:[NSNumber class]]) {
+                    return [(NSNumber *)val stringValue];
+                } else if ([val isKindOfClass:[NSString class]]) {
+                    return (NSString *)val;
+                }
+            }
+        } @catch (NSException *ignored) {
+        }
+    }
+    return @"";
+}
+
 @class LSLevelPlayBridge;
 
 @interface LSLevelPlayBridge ()
@@ -45,10 +90,23 @@ static void LSRunOnMain(dispatch_block_t block) {
 - (void)interstitialDisplayFailed:(NSString *)unit;
 - (void)interstitialClosed:(NSString *)unit;
 - (void)bannerLoaded;
-- (void)bannerFailed;
+- (void)bannerFailed:(NSError *)error;
+- (void)emitAdDisplayedWithFormat:(NSString *)fallbackFormat unit:(NSString *)fallbackUnit adInfo:(id)adInfo;
+- (void)emitAdClickedWithFormat:(NSString *)fallbackFormat unit:(NSString *)fallbackUnit adInfo:(id)adInfo;
+- (void)emitImpressionData:(id)impressionData;
 @end
 
 // --- per-ad delegates (LevelPlay holds delegates weakly; the bridge keeps these alive) -------
+
+@interface LSImpressionListener : NSObject
+@property(nonatomic, weak) LSLevelPlayBridge *bridge;
+@end
+
+@implementation LSImpressionListener
+- (void)impressionDataDidSucceed:(id)impressionData {
+    [self.bridge emitImpressionData:impressionData];
+}
+@end
 
 @interface LSRewardedListener : NSObject <LPMRewardedAdDelegate>
 @property(nonatomic, copy) NSString *unit;
@@ -63,6 +121,10 @@ static void LSRunOnMain(dispatch_block_t block) {
     [self.bridge rewardedLoadFailed:self.unit error:error];
 }
 - (void)didDisplayAdWithAdInfo:(LPMAdInfo *)adInfo {
+    [self.bridge emitAdDisplayedWithFormat:@"rewarded" unit:self.unit adInfo:adInfo];
+}
+- (void)didClickAdWithAdInfo:(LPMAdInfo *)adInfo {
+    [self.bridge emitAdClickedWithFormat:@"rewarded" unit:self.unit adInfo:adInfo];
 }
 - (void)didRewardAdWithAdInfo:(LPMAdInfo *)adInfo reward:(LPMReward *)reward {
     [self.bridge rewardedEarned:self.unit];
@@ -88,6 +150,10 @@ static void LSRunOnMain(dispatch_block_t block) {
     [self.bridge interstitialLoadFailed:self.unit error:error];
 }
 - (void)didDisplayAdWithAdInfo:(LPMAdInfo *)adInfo {
+    [self.bridge emitAdDisplayedWithFormat:@"interstitial" unit:self.unit adInfo:adInfo];
+}
+- (void)didClickAdWithAdInfo:(LPMAdInfo *)adInfo {
+    [self.bridge emitAdClickedWithFormat:@"interstitial" unit:self.unit adInfo:adInfo];
 }
 - (void)didFailToDisplayAdWithAdInfo:(LPMAdInfo *)adInfo error:(NSError *)error {
     [self.bridge interstitialDisplayFailed:self.unit];
@@ -98,6 +164,7 @@ static void LSRunOnMain(dispatch_block_t block) {
 @end
 
 @interface LSBannerListener : NSObject <LPMBannerAdViewDelegate>
+@property(nonatomic, copy) NSString *unit;
 @property(nonatomic, weak) LSLevelPlayBridge *bridge;
 @end
 
@@ -106,10 +173,16 @@ static void LSRunOnMain(dispatch_block_t block) {
     [self.bridge bannerLoaded];
 }
 - (void)didFailToLoadAdWithAdUnitId:(NSString *)adUnitId error:(NSError *)error {
-    [self.bridge bannerFailed];
+    [self.bridge bannerFailed:error];
+}
+- (void)didDisplayAdWithAdInfo:(LPMAdInfo *)adInfo {
+    [self.bridge emitAdDisplayedWithFormat:@"banner" unit:self.unit adInfo:adInfo];
+}
+- (void)didClickAdWithAdInfo:(LPMAdInfo *)adInfo {
+    [self.bridge emitAdClickedWithFormat:@"banner" unit:self.unit adInfo:adInfo];
 }
 - (void)didFailToDisplayAdWithAdInfo:(LPMAdInfo *)adInfo error:(NSError *)error {
-    [self.bridge bannerFailed];
+    [self.bridge bannerFailed:error];
 }
 @end
 
@@ -147,6 +220,8 @@ static void LSRunOnMain(dispatch_block_t block) {
     BOOL _fullscreenShowing;
 
     BOOL _trackingWaitingForActive;
+    BOOL _impressionListenerRegistered;
+    LSImpressionListener *_impressionListener;
 }
 
 + (instancetype)shared {
@@ -323,6 +398,7 @@ static void LSRunOnMain(dispatch_block_t block) {
         return;
     }
     _initStarted = YES;
+    [self registerImpressionListenerOnce];
     [LPMPrivacySettings setGDPRConsent:_personalized];
     // Meta reads the ATT state itself on recent iOS; keep the legacy flag in sync before init.
     [self applyMetaTrackingFlag];
@@ -699,6 +775,7 @@ static void LSRunOnMain(dispatch_block_t block) {
     [builder setWithAdSize:size];
     _banner = [[LPMBannerAdView alloc] initWithAdUnitId:_bannerUnit config:[builder build]];
     _bannerListener = [[LSBannerListener alloc] init];
+    _bannerListener.unit = _bannerUnit;
     _bannerListener.bridge = self;
     [_banner setDelegate:_bannerListener];
     _banner.translatesAutoresizingMaskIntoConstraints = NO;
@@ -730,13 +807,79 @@ static void LSRunOnMain(dispatch_block_t block) {
     });
 }
 
-- (void)bannerFailed {
+- (void)bannerFailed:(NSError *)error {
     LSRunOnMain(^{
         self->_bannerLoaded = NO;
         self->_strip.hidden = YES;
         [self reportBanner:NO height:0];
+        [self emit:@"banner_load_failed" args:@[ self->_bannerUnit ?: @"", @(error != nil ? (int64_t)error.code : -1) ]];
         [self scheduleBannerRetry];
     });
+}
+
+#pragma mark - telemetry signals
+
+- (void)registerImpressionListenerOnce {
+    if (_impressionListenerRegistered) {
+        return;
+    }
+    _impressionListenerRegistered = YES;
+    _impressionListener = [[LSImpressionListener alloc] init];
+    _impressionListener.bridge = self;
+    SEL addImpSel = NSSelectorFromString(@"addImpressionDataDelegate:");
+    if ([LevelPlay respondsToSelector:addImpSel]) {
+        ((void (*)(id, SEL, id))objc_msgSend)(LevelPlay.class, addImpSel, _impressionListener);
+    } else {
+        Class legacyCls = NSClassFromString(@"IronSource");
+        if (legacyCls != nil && [legacyCls respondsToSelector:addImpSel]) {
+            ((void (*)(id, SEL, id))objc_msgSend)(legacyCls, addImpSel, _impressionListener);
+        }
+    }
+}
+
+- (void)emitImpressionData:(id)impressionData {
+    if (impressionData == nil) {
+        return;
+    }
+    NSString *fmt = LSSafeStringForKeys(impressionData, @[ @"adFormat", @"ad_format" ]);
+    NSString *unit = LSSafeStringForKeys(impressionData, @[ @"mediationAdUnitId", @"adUnitId", @"ad_unit_id" ]);
+    NSString *net = LSSafeStringForKeys(impressionData, @[ @"adNetwork", @"ad_network" ]);
+    NSString *plc = LSSafeStringForKeys(impressionData, @[ @"placement", @"placementName" ]);
+    NSString *auc = LSSafeStringForKeys(impressionData, @[ @"auctionId", @"auction_id" ]);
+    NSString *rev = LSSafeRevenueString(impressionData);
+    NSString *cty = LSSafeStringForKeys(impressionData, @[ @"country" ]);
+    [self emit:@"ad_impression" args:@[ fmt, unit, net, plc, auc, rev, cty ]];
+}
+
+- (void)emitAdDisplayedWithFormat:(NSString *)fallbackFormat unit:(NSString *)fallbackUnit adInfo:(id)adInfo {
+    NSString *fmt = LSSafeStringForKeys(adInfo, @[ @"adFormat", @"ad_format" ]);
+    if (fmt.length == 0) {
+        fmt = fallbackFormat ?: @"";
+    }
+    NSString *unit = LSSafeStringForKeys(adInfo, @[ @"adUnitId", @"mediationAdUnitId" ]);
+    if (unit.length == 0) {
+        unit = fallbackUnit ?: @"";
+    }
+    NSString *net = LSSafeStringForKeys(adInfo, @[ @"adNetwork", @"ad_network" ]);
+    NSString *plc = LSSafeStringForKeys(adInfo, @[ @"placementName", @"placement" ]);
+    NSString *auc = LSSafeStringForKeys(adInfo, @[ @"auctionId", @"auction_id" ]);
+    NSString *cty = LSSafeStringForKeys(adInfo, @[ @"country" ]);
+    [self emit:@"ad_displayed" args:@[ fmt, unit, net, plc, auc, cty ]];
+}
+
+- (void)emitAdClickedWithFormat:(NSString *)fallbackFormat unit:(NSString *)fallbackUnit adInfo:(id)adInfo {
+    NSString *fmt = LSSafeStringForKeys(adInfo, @[ @"adFormat", @"ad_format" ]);
+    if (fmt.length == 0) {
+        fmt = fallbackFormat ?: @"";
+    }
+    NSString *unit = LSSafeStringForKeys(adInfo, @[ @"adUnitId", @"mediationAdUnitId" ]);
+    if (unit.length == 0) {
+        unit = fallbackUnit ?: @"";
+    }
+    NSString *net = LSSafeStringForKeys(adInfo, @[ @"adNetwork", @"ad_network" ]);
+    NSString *plc = LSSafeStringForKeys(adInfo, @[ @"placementName", @"placement" ]);
+    NSString *auc = LSSafeStringForKeys(adInfo, @[ @"auctionId", @"auction_id" ]);
+    [self emit:@"ad_clicked" args:@[ fmt, unit, net, plc, auc ]];
 }
 
 - (void)scheduleBannerRetry {

@@ -10,6 +10,12 @@ extends RefCounted
 ## Emitted when a unit finishes loading (loaded=true) or a load fails (failed=true).
 signal load_state_changed(unit: String, loaded: bool, failed: bool)
 
+var _last_error_codes: Dictionary = {}
+
+
+func last_error_code(unit: String) -> int:
+	return int(_last_error_codes.get(unit, -1))
+
 
 func initialize(_personalized: bool) -> void:
 	pass

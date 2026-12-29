@@ -201,8 +201,15 @@ func complete_daily(date: String, stats: Dictionary) -> Dictionary:
 	var before_themes := unlocked_theme_ids()
 	var done: Dictionary = GameState.data.daily.completed
 	var first := not done.has(date)
+	var stars_now := clampi(int(stats.get("stars", 1)), 1, 3)
+	var score_now := int(stats.get("score", 0))
 	if first:
-		done[date] = {"t": int(Time.get_unix_time_from_system()), "moves": int(stats.get("moves", 0)), "hints": int(stats.get("hints", 0))}
+		done[date] = {"t": int(Time.get_unix_time_from_system()), "moves": int(stats.get("moves", 0)), "hints": int(stats.get("hints", 0)),
+			"stars": stars_now, "best_score": score_now}
+	elif typeof(done[date]) == TYPE_DICTIONARY:
+		var drec: Dictionary = done[date]
+		drec["stars"] = maxi(int(drec.get("stars", 1)), stars_now)
+		drec["best_score"] = maxi(int(drec.get("best_score", 0)), score_now)
 	var light := award_light("daily:" + date) if first else false
 	var result := _result(first, light, before_disc, before_themes)
 	var coins := EconomyService.reward("daily_first_clear")

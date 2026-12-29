@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.9 (Android version code 22), 2026-12-29
+
+- **Player Standing, Percentile & 50-Player Division Leaderboards (`StandingService`, `StandingDialog`):**
+  - Upward-only Harmony points earned from completed levels (world, stars, no-hint mastery) and Daily Puzzles — timer-free, never lost on breaks or retries.
+  - 6 themed leagues (Blossom, Bamboo, Lotus, Pearl, Jade, Grandmaster), each with a 50-player bracket, customizable local nickname & Mahjong tile emblem, auto-scroll to the player's row, and exact points-to-pass-next-rival motivation.
+  - Global `Top X%` / `Ahead of Y%` curve (supporting remote overrides via `MonetizationConfig`) and adaptive per-board quality percentile on the win modal and Daily Puzzle screen/share card.
+- **Monetization Control Center & Native LevelPlay Updates:** signed remote config (`MonetizationConfigService`), batched telemetry (`MonetizationTelemetryService`), remote cross-promo campaigns, and updated `LevelPlayBanner` Android/iOS bridges.
+
 ## Unreleased
 
 - **Appetize:** the standalone iOS zip is an arm64 simulator build with LevelPlay

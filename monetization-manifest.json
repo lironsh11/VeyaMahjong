@@ -1,0 +1,48 @@
+{
+  "appId": "lishi-mahjong",
+  "platform": "android",
+  "appVersion": "1.1.9",
+  "buildNumber": 22,
+  "mediationSdkName": "unity_levelplay",
+  "mediationSdkVersion": "9.6.0",
+  "installedAdapters": [
+    {
+      "networkId": "ironsource",
+      "sdkVersion": "9.6.0",
+      "adapterVersion": "9.6.0",
+      "biddingSupported": true,
+      "supportedFormats": [
+        "banner",
+        "interstitial",
+        "rewarded"
+      ]
+    },
+    {
+      "networkId": "meta",
+      "sdkVersion": "6.22.0",
+      "adapterVersion": "5.4.0",
+      "biddingSupported": true,
+      "supportedFormats": [
+        "banner",
+        "interstitial",
+        "rewarded"
+      ]
+    },
+    {
+      "networkId": "unity_ads",
+      "sdkVersion": "4.20.0",
+      "adapterVersion": "5.12.0",
+      "biddingSupported": true,
+      "supportedFormats": [
+        "banner",
+        "interstitial",
+        "rewarded"
+      ]
+    }
+  ],
+  "supportedFormats": [
+    "banner",
+    "interstitial",
+    "rewarded"
+  ]
+}

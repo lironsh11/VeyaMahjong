@@ -113,6 +113,7 @@ static func defaults() -> Dictionary:
 		"privacy": {"analytics_consent": "unset", "ads_consent": "unset", "notice_seen": false, "anon_id": ""},
 		"rating": {"prompted": 0, "rated": false, "last_level": 0},
 		"cross_promo": {"visited": [], "house_impressions": 0},
+		"standing": {"seed": 0, "nickname": "", "avatar": "flower_plum", "daily_pct": {}},
 		"stats": {"boards_completed": 0, "matches": 0, "hints": 0, "shuffles": 0, "undos": 0},
 	}
 

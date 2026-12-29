@@ -999,13 +999,16 @@ func _on_won() -> void:
 	stats.stars = int(fin.stars)
 	stats.retry = int(session.assists.retry)
 	var result: Dictionary
+	var standing_before := StandingService.snapshot()
 	# Progress is committed BEFORE any celebration so nothing can be lost.
 	if mode == "daily":
 		result = ProgressionService.complete_daily(date, stats)
+		result["standing"] = StandingService.evaluate_after_win(standing_before, mode, 0, date, stats, level.tiles.size())
 		AdsService.on_level_finished()
 		_track("daily_completed", {"date": date, "first_time": bool(result.first_time)})
 	else:
 		result = ProgressionService.complete_level(level.id, stats)
+		result["standing"] = StandingService.evaluate_after_win(standing_before, mode, level.id, "", stats, level.tiles.size())
 		AdsService.on_level_finished()
 		_track("level_completed", {"level": level.id, "moves": int(stats.moves), "hints": int(stats.hints), "undos": int(stats.undos), "shuffles": int(stats.shuffles), "first_time": bool(result.first_time)})
 	GameState.data.economy["consecutive_fails"] = 0
@@ -1033,6 +1036,7 @@ func _open_win(result: Dictionary, stats: Dictionary) -> void:
 	if bool(result.get("new_best", false)):
 		box.add_child(UIKit.label(t("new_best_score"), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER, false))
 	_add_streak_rows(box, result)
+	_add_standing_card(box, result, stats)
 	if result.light_awarded:
 		var row := UIKit.hbox(10)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1235,6 +1239,106 @@ func _add_streak_rows(box: VBoxContainer, result: Dictionary) -> void:
 		box.add_child(UIKit.label(t("streak_gift", {"item": t(str(item)), "count": int(gift[item])}), UITheme.FONT_SMALL, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER, false))
 	if n == ProgressionService.STREAK_SLOT_AT:
 		box.add_child(UIKit.label(t("streak_slot_unlocked"), UITheme.FONT_SMALL, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
+
+
+func _add_standing_card(box: VBoxContainer, result: Dictionary, stats: Dictionary) -> void:
+	var st_v: Variant = result.get("standing", {})
+	var st: Dictionary = st_v if typeof(st_v) == TYPE_DICTIONARY else {}
+	if st.is_empty():
+		var snap := StandingService.snapshot()
+		var tcount := level.tiles.size() if level != null else 30
+		var lid := level.id if level != null else 1
+		var bkey := ("daily:" + date) if mode == "daily" else ("level:%d" % lid)
+		var bpct := StandingService.board_ahead_percent(bkey, stats, tcount)
+		st = {
+			"mode": mode,
+			"div_after": int(snap.div_idx),
+			"promoted": false,
+			"rank_after": int(snap.rank),
+			"ranks_climbed": 0,
+			"top_pct_after": int(snap.top_pct),
+			"board_ahead_pct": bpct,
+			"show_board_pct": bpct >= StandingService.MIN_POSITIVE_BOARD_PCT,
+			"next_goal": StandingService.next_goal(int(snap.points)),
+		}
+
+	var div_def := StandingService.division_def(int(st.get("div_after", 0)))
+	var rank_now := int(st.get("rank_after", 50))
+	var climbed := int(st.get("ranks_climbed", 0))
+	var promoted := bool(st.get("promoted", false))
+	var top_pct := int(st.get("top_pct_after", 99))
+	var board_pct := int(st.get("board_ahead_pct", 0))
+	var show_board := bool(st.get("show_board_pct", false))
+	var goal_v: Variant = st.get("next_goal", {})
+	var goal: Dictionary = goal_v if typeof(goal_v) == TYPE_DICTIONARY else {}
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.TEAL, 0.12), 16, UITheme.GOLD.darkened(0.08), 2, 10))
+	var cv := UIKit.vbox(6)
+	card.add_child(cv)
+
+	# Row 1: League tile + League & Rank + Climb badge + Global Top %
+	var top_row := UIKit.hbox(6)
+	top_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	top_row.add_child(UIKit.texrect(ContentService.tile_texture(ProgressionService.equipped_theme(), str(div_def.tile), false), Vector2(24, 31)))
+	var l_rank := UIKit.label(
+		t("standing_league_rank", {"league": t(str(div_def.name_key)), "rank": LocalizationService.format_number(rank_now)}),
+		UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false)
+	l_rank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIKit.fit_label(l_rank, 195.0, UITheme.FONT_SMALL, 11)
+	top_row.add_child(l_rank)
+
+	if promoted:
+		top_row.add_child(UIKit.chip(t("standing_promoted_badge"), "BadgeGold"))
+	elif climbed > 0:
+		var climb_chip := UIKit.chip("▲ +" + LocalizationService.format_number(climbed), "BadgeGreen")
+		if climb_chip.get_child_count() > 0 and climb_chip.get_child(0) is Label:
+			(climb_chip.get_child(0) as Label).text_direction = Control.TEXT_DIRECTION_LTR
+		top_row.add_child(climb_chip)
+
+	top_row.add_child(UIKit.chip(t("standing_top_pct_badge", {"pct": LocalizationService.format_number(top_pct)}), "BadgeGold"))
+	cv.add_child(top_row)
+
+	# Row 2: Per-board positive comparison (clean/combo mastery, never timer-based)
+	if show_board and board_pct > 0:
+		var bkey_str := "standing_daily_beat_pct" if mode == "daily" else "standing_board_beat_pct"
+		var bl := UIKit.label(t(bkey_str, {"pct": LocalizationService.format_number(board_pct)}), UITheme.FONT_SMALL - 1, true, UITheme.GREEN.darkened(0.22), HORIZONTAL_ALIGNMENT_CENTER)
+		cv.add_child(bl)
+
+	# Row 3: Next rival / promotion goal + "Leaderboard" button
+	var bot_row := UIKit.hbox(6)
+	bot_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var gkind := str(goal.get("kind", "rival"))
+	var gtxt := ""
+	var gneed := LocalizationService.format_number(int(goal.get("points_needed", 0)))
+	if gkind == "rival":
+		gtxt = t("standing_next_rival", {"pts": gneed, "rank": LocalizationService.format_number(int(goal.get("rank", 1))), "name": str(goal.get("name", ""))})
+	elif gkind == "promote":
+		var ndiv := StandingService.division_def(int(goal.get("next_div_idx", 0)))
+		gtxt = t("standing_next_league", {"pts": gneed, "league": t(str(ndiv.name_key))})
+	else:
+		gtxt = t("standing_champion")
+	var gl := UIKit.label(gtxt, UITheme.FONT_SMALL - 2, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_LEFT, false)
+	gl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIKit.fit_label(gl, 235.0, UITheme.FONT_SMALL - 2, 11)
+	bot_row.add_child(gl)
+
+	var tbl_btn := UIKit.button(t("standing_open_table_btn"), "cream", "small", func() -> void:
+		if is_inside_tree():
+			StandingDialog.open(self, false))
+	tbl_btn.custom_minimum_size = Vector2(0, 38)
+	tbl_btn.add_theme_font_size_override("font_size", UITheme.FONT_SMALL - 2)
+	bot_row.add_child(tbl_btn)
+	cv.add_child(bot_row)
+
+	box.add_child(card)
+	if not AccessibilityService.reduced_motion() and (promoted or climbed > 0):
+		card.pivot_offset = Vector2(180, 44)
+		card.scale = Vector2(0.95, 0.95)
+		var tw := card.create_tween()
+		tw.tween_interval(0.25)
+		tw.tween_property(card, "scale", Vector2(1.02, 1.02), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "scale", Vector2.ONE, 0.08)
 
 
 func _add_score_row(box: VBoxContainer, score: int, best_combo: int) -> void:

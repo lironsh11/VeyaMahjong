@@ -93,7 +93,24 @@ func _today_card() -> Control:
 		_play_btn = UIKit.button(label, "green", "large", _play)
 		v.add_child(_play_btn)
 	if done:
-		v.add_child(UIKit.button(t("share"), "cream", "small", _share))
+		var dpct := StandingService.daily_ahead_percent(_selected)
+		if dpct > 0:
+			var dr := UIKit.hbox(6)
+			dr.alignment = BoxContainer.ALIGNMENT_CENTER
+			dr.add_child(UIKit.chip(t("standing_top_pct_badge", {"pct": LocalizationService.format_number(clampi(100 - dpct, 1, 99))}), "BadgeGold"))
+			var dl := UIKit.label(t("standing_daily_beat_pct", {"pct": LocalizationService.format_number(dpct)}), UITheme.FONT_SMALL - 1, true, UITheme.GREEN.darkened(0.22), HORIZONTAL_ALIGNMENT_CENTER, false)
+			UIKit.fit_label(dl, 260.0, UITheme.FONT_SMALL - 1, 11)
+			dr.add_child(dl)
+			v.add_child(dr)
+		var share_row := UIKit.hbox(8)
+		var sh_btn := UIKit.button(t("share"), "cream", "small", _share)
+		sh_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		share_row.add_child(sh_btn)
+		var st_btn := UIKit.button(t("standing_open_table_btn"), "gold", "small", func() -> void:
+			StandingDialog.open(self, false))
+		st_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		share_row.add_child(st_btn)
+		v.add_child(share_row)
 	return p
 
 
@@ -221,6 +238,9 @@ func _play() -> void:
 func _share() -> void:
 	# Native share sheets need a platform plugin; copying a text card works everywhere.
 	var text := t("share_text", {"date": LocalizationService.format_date(_selected), "app": t("app_name")})
+	var dpct := StandingService.daily_ahead_percent(_selected)
+	if dpct > 0:
+		text += " · " + t("standing_top_pct_badge", {"pct": LocalizationService.format_number(clampi(100 - dpct, 1, 99))})
 	DisplayServer.clipboard_set(text)
 	Router.toast(t("share_copied"))
 

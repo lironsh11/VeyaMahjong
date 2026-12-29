@@ -66,5 +66,9 @@ func set_override(flag: String, value: Variant) -> void:
 	_overrides[flag] = value
 
 
+func has_override(flag: String) -> bool:
+	return _overrides.has(flag)
+
+
 func clear_overrides() -> void:
 	_overrides.clear()

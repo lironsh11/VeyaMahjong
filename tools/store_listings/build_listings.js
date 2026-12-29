@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'STORE_LISTINGS');
-const VERSION = '1.1.8';
+const VERSION = '1.1.9';
 const LIMITS = {name: 30, short: 80, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 500};
 const chars = (s) => [...s].length;
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -845,50 +845,50 @@ Tillgängligt på svenska, engelska, hebreiska, japanska, koreanska, tyska, fran
 
 // What's New for ${VERSION} (App Store "What's New", Google Play release notes: 500 characters).
 const WHATS_NEW = {
-  "en": "Version 1.1.8: Added Daily Login Rewards with streak milestones, Monthly Crowns and Archive Unlock in Daily Puzzles, a Win Coin Multiplier, and smoother gameplay and stability improvements.",
-  "he": "גרסה 1.1.8: הוספנו פרסי התחברות יומיים ואבני דרך לרצף, כתרים חודשיים ופתיחת ארכיון באתגר היומי, מכפיל מטבעות בניצחון, ושיפורי ביצועים ויציבות.",
-  "ja": "バージョン1.1.8：デイリーログイン報酬と連続記録マイルストーン、デイリーパズルの月間クラウンとアーカイブ解放、勝利コイン倍率機能を追加し、快適さと安定性を向上しました。",
-  "ko": "1.1.8 버전: 일일 출석 보상 및 연속 달성 마일스톤, 일일 퍼즐 월간 크라운 및 아카이브 잠금 해제, 승리 코인 배율 기능을 추가하고 안정성을 개선했습니다.",
-  "de": "Version 1.1.8: Tägliche Login-Belohnungen mit Serien-Meilensteinen, Monatskronen und Archiv-Freischaltung im Tagesrätsel, ein Gewinn-Münzmultiplikator sowie Stabilitätsverbesserungen.",
-  "fr": "Version 1.1.8 : Ajout des récompenses de connexion quotidiennes avec paliers de série, des couronnes mensuelles et de l’archive du défi quotidien, d’un multiplicateur de pièces, et d’améliorations de stabilité.",
-  "es": "Versión 1.1.8: Añadimos recompensas diarias por inicio de sesión con hitos de racha, coronas mensuales y archivo en el reto diario, multiplicador de monedas al ganar y mejoras de estabilidad.",
-  "pt-BR": "Versão 1.1.8: Adicionamos recompensas diárias de login com marcos de sequência, coroas mensais e desbloqueio de arquivo no desafio diário, multiplicador de moedas na vitória e melhorias de estabilidade.",
-  "zh-Hant-TW": "1.1.8 版本更新：新增每日登入獎勵與連勝里程碑、每日謎題每月皇冠與歷屆關卡解鎖、過關金幣加倍條，並最佳化遊戲流暢度與穩定性。",
-  "ru": "Версия 1.1.8: Добавлены ежедневные награды за вход с этапами серии, ежемесячные короны и архив в ежедневных головоломках, множитель монет за победу и улучшения стабильности.",
-  "it": "Versione 1.1.8: Aggiunti premi giornalieri di accesso con traguardi di serie, corone mensili e sblocco archivio nelle sfide quotidiane, moltiplicatore monete alla vittoria e miglioramenti di stabilità.",
-  "nl": "Versie 1.1.8: Dagelijkse inlogbeloningen met reeksmijlpalen, maandkronen en archiefontgrendeling bij dagelijkse puzzels, een muntvermenigvuldiger bij winst en stabiliteitsverbeteringen.",
-  "pl": "Wersja 1.1.8: Dodano codzienne nagrody za logowanie z kamieniami milowymi serii, miesięczne korony i odblokowanie archiwum w codziennych wyzwaniach, mnożnik monet za wygraną oraz poprawki stabilności.",
-  "tr": "Sürüm 1.1.8: Seri dönüm noktalarıyla Günlük Giriş Ödülleri, Günlük Bulmacalarda Aylık Taçlar ve Arşiv Kilidi Açma, Kazanma Altın Çarpanı ve kararlılık iyileştirmeleri eklendi.",
-  "ar": "الإصدار 1.1.8: أضفنا مكافآت تسجيل الدخول اليومي مع محطات السلسلة، والتيجان الشهرية وفتح الأرشيف في الألغاز اليومية، ومضاعف عملات الفوز، مع تحسينات في الأداء والاستقرار.",
-  "id": "Versi 1.1.8: Menambahkan Hadiah Login Harian dengan pencapaian beruntun, Mahkota Bulanan dan buka arsip di Teka-teki Harian, Pengganda Koin Kemenangan, serta peningkatan stabilitas.",
-  "th": "เวอร์ชัน 1.1.8: เพิ่มรางวัลล็อกอินรายวันพร้อมเป้าหมายต่อเนื่อง มงกุฎประจำเดือนและการปลดล็อกคลังในปริศนารายวัน ตัวคูณเหรียญเมื่อชนะ และปรับปรุงความเสถียรให้ดียิ่งขึ้น",
-  "vi": "Phiên bản 1.1.8: Bổ sung Phần thưởng Đăng nhập Hằng ngày với mốc chuỗi thắng, Vương miện Tháng và mở khóa kho lưu trữ ở Câu đố Hằng ngày, Hệ số Nhân Xu khi thắng và cải thiện độ ổn định.",
-  "hi": "संस्करण 1.1.8: स्ट्रीक माइलस्टोन के साथ दैनिक लॉगिन पुरस्कार, दैनिक पहेलियों में मासिक क्राउन और आर्काइव अनलॉक, जीत कॉइन गुणक और बेहतर स्थिरता सुधार जोड़े गए।",
-  "sv": "Version 1.1.8: Lade till dagliga inloggningsbelöningar med svitmilstolpar, månadskronor och arkivupplåsning i dagliga pussel, en vinstmyntmultiplikator samt stabilitetsförbättringar."
+  "en": "Version 1.1.9: New Leagues & 50-Player Leaderboards! Earn Harmony points as you clear boards, track your global Top % standing after every win and Daily Puzzle, customize your tile emblem, and climb 6 calm leagues at your own pace.",
+  "he": "גרסה 1.1.9: חדש – ליגות וטבלת מובילים! צברו נקודות הרמוניה בכל שלב, ראו את האחוזון העולמי והמיקום שלכם אחרי כל ניצחון ובאתגר היומי, בחרו סמל אריח אישי וטפסו ב-6 ליגות רגועות בקצב שלכם.",
+  "ja": "バージョン1.1.9：新機能「リーグ＆50人ランキング」が登場！ステージやデイリーパズルをクリアして調和ポイントを獲得し、毎回の勝利後に世界の上位％順位を確認できます。自分だけの牌アイコンを選んで、自分のペースで6つのリーグを駆け上がろう。",
+  "ko": "1.1.9 버전: 새로운 리그 및 50인 순위표 추가! 스테이지와 일일 퍼즐을 클리어하며 조화 점수를 쌓고, 승리할 때마다 글로벌 상위 % 순위를 확인하세요. 나만의 타일 엠블럼을 선택하고 6개 리그를 내 속도에 맞춰 올라가세요.",
+  "de": "Version 1.1.9: Neue Ligen & 50-Spieler-Ranglisten! Sammle Harmonie-Punkte beim Lösen von Brettern, verfolge deine globale Top-%-Platzierung nach jedem Sieg und Tagesrätsel, wähle dein Stein-Wappen und steige in 6 ruhigen Ligen auf.",
+  "fr": "Version 1.1.9 : Nouvelles Ligues et Classements de 50 joueurs ! Gagnez des points Harmonie, suivez votre classement mondial Top % après chaque victoire et défi quotidien, personnalisez votre emblème de tuile et grimpez à votre rythme.",
+  "es": "Versión 1.1.9: ¡Nuevas Ligas y Clasificación de 50 jugadores! Gana puntos de Armonía al superar tableros, consulta tu posición global Top % tras cada victoria y reto diario, personaliza tu emblema y sube por 6 ligas tranquilas.",
+  "pt-BR": "Versão 1.1.9: Novas Ligas e Ranking de 50 jogadores! Ganhe pontos de Harmonia ao vencer tabuleiros, acompanhe seu Top % global após cada vitória e desafio diário, personalize seu emblema e suba por 6 ligas no seu ritmo.",
+  "zh-Hant-TW": "1.1.9 版本更新：全新聯賽與 50 人排行榜登場！完成關卡與每日謎題即可累積和諧積分，每次過關後即時查看全球前 % 排名，自訂專屬牌面徽章，照自己的步調晉升 6 大聯賽。",
+  "ru": "Версия 1.1.9: Новые лиги и рейтинг из 50 игроков! Зарабатывайте очки гармонии за пройденные уровни, отслеживайте мировой процент Топ % после каждой победы и ежедневной головоломки и поднимайтесь по 6 лигам без спешки.",
+  "it": "Versione 1.1.9: Nuove Leghe e Classifiche da 50 giocatori! Guadagna punti Armonia completando i livelli, scopri il tuo piazzamento globale Top % dopo ogni vittoria e sfida quotidiana, scegli il tuo emblema e scala 6 leghe al tuo ritmo.",
+  "nl": "Versie 1.1.9: Nieuwe divisies en ranglijsten met 50 spelers! Verdien Harmonie-punten bij het oplossen van borden, bekijk je wereldwijde Top %-positie na elke overwinning en dagelijkse puzzel en klim op eigen tempo door 6 divisies.",
+  "pl": "Wersja 1.1.9: Nowe Ligi i Rankingi 50 graczy! Zdobywaj punkty Harmonii za ukończone plansze, sprawdzaj swój globalny wynik Top % po każdej wygranej i codziennym wyzwaniu oraz pnij się przez 6 spokojnych lig we własnym tempie.",
+  "tr": "Sürüm 1.1.9: Yeni Ligler ve 50 Kişilik Sıralama Tabloları! Tahtaları çözdükçe Uyum puanı kazan, her zafer ve günlük bulmaca sonrası küresel İlk % dereceni gör, taş simgeni seç ve kendi hızında 6 sakin ligde yüksel.",
+  "ar": "الإصدار 1.1.9: دوريات جديدة وجداول ترتيب من 50 لاعباً! اكسب نقاط التناغم مع كل لوحة، وتابع نسبتك العالمية أفضل % بعد كل فوز وفي اللغز اليومي، واختر رمز بلاطتك وتقدّم عبر 6 دوريات هادئة بوتيرتك الخاصة.",
+  "id": "Versi 1.1.9: Liga Baru & Papan Peringkat 50 Pemain! Kumpulkan poin Harmoni setiap menyelesaikan papan, pantau peringkat Top % global setelah setiap kemenangan dan teka-teki harian, pilih lambang ubinmu, dan naiklah di 6 liga santai.",
+  "th": "เวอร์ชัน 1.1.9: ใหม่! ระบบลีกและตารางอันดับ 50 ผู้เล่น สะสมแต้มฮาร์โมนีเมื่อเคลียร์กระดาน ดูอันดับท็อป % ระดับโลกหลังชนะทุกด่านและปริศนารายวัน เลือกตราไพ่ประจำตัว แล้วไต่ระดับ 6 ลีกอย่างผ่อนคลายตามจังหวะของคุณ",
+  "vi": "Phiên bản 1.1.9: Mới – Giải đấu & Bảng xếp hạng 50 người chơi! Tích điểm Hài Hòa khi vượt màn, theo dõi thứ hạng Top % toàn cầu sau mỗi chiến thắng và câu đố hằng ngày, tùy chỉnh quân bài đại diện và thăng hạng theo nhịp độ của bạn.",
+  "hi": "संस्करण 1.1.9: नई लीग और 50-खिलाड़ी लीडरबोर्ड! बोर्ड पूरा करके सद्भाव अंक कमाएँ, हर जीत और दैनिक पहेली के बाद अपनी वैश्विक शीर्ष % रैंक देखें, अपना टाइल प्रतीक चुनें और अपनी गति से 6 शांत लीग में आगे बढ़ें।",
+  "sv": "Version 1.1.9: Nya ligor och topplistor med 50 spelare! Tjäna harmonipoäng när du klarar bräden, följ din globala Topp %-placering efter varje vinst och dagligt pussel, välj ditt brickemblem och klättra i egen takt."
 };
 
 // Google Play release notes for ${VERSION} (≤500 characters).
 const PLAY_NOTES = {
-  "en": "Version 1.1.8: Added Daily Login Rewards with streak milestones, Monthly Crowns and Archive Unlock in Daily Puzzles, a Win Coin Multiplier, and smoother gameplay and stability improvements.",
-  "he": "גרסה 1.1.8: הוספנו פרסי התחברות יומיים ואבני דרך לרצף, כתרים חודשיים ופתיחת ארכיון באתגר היומי, מכפיל מטבעות בניצחון, ושיפורי ביצועים ויציבות.",
-  "ja": "バージョン1.1.8：デイリーログイン報酬と連続記録マイルストーン、デイリーパズルの月間クラウンとアーカイブ解放、勝利コイン倍率機能を追加し、快適さと安定性を向上しました。",
-  "ko": "1.1.8 버전: 일일 출석 보상 및 연속 달성 마일스톤, 일일 퍼즐 월간 크라운 및 아카이브 잠금 해제, 승리 코인 배율 기능을 추가하고 안정성을 개선했습니다.",
-  "de": "Version 1.1.8: Tägliche Login-Belohnungen mit Serien-Meilensteinen, Monatskronen und Archiv-Freischaltung im Tagesrätsel, ein Gewinn-Münzmultiplikator sowie Stabilitätsverbesserungen.",
-  "fr": "Version 1.1.8 : Ajout des récompenses de connexion quotidiennes avec paliers de série, des couronnes mensuelles et de l’archive du défi quotidien, d’un multiplicateur de pièces, et d’améliorations de stabilité.",
-  "es": "Versión 1.1.8: Añadimos recompensas diarias por inicio de sesión con hitos de racha, coronas mensuales y archivo en el reto diario, multiplicador de monedas al ganar y mejoras de estabilidad.",
-  "pt-BR": "Versão 1.1.8: Adicionamos recompensas diárias de login com marcos de sequência, coroas mensais e desbloqueio de arquivo no desafio diário, multiplicador de moedas na vitória e melhorias de estabilidade.",
-  "zh-Hant-TW": "1.1.8 版本更新：新增每日登入獎勵與連勝里程碑、每日謎題每月皇冠與歷屆關卡解鎖、過關金幣加倍條，並最佳化遊戲流暢度與穩定性。",
-  "ru": "Версия 1.1.8: Добавлены ежедневные награды за вход с этапами серии, ежемесячные короны и архив в ежедневных головоломках, множитель монет за победу и улучшения стабильности.",
-  "it": "Versione 1.1.8: Aggiunti premi giornalieri di accesso con traguardi di serie, corone mensili e sblocco archivio nelle sfide quotidiane, moltiplicatore monete alla vittoria e miglioramenti di stabilità.",
-  "nl": "Versie 1.1.8: Dagelijkse inlogbeloningen met reeksmijlpalen, maandkronen en archiefontgrendeling bij dagelijkse puzzels, een muntvermenigvuldiger bij winst en stabiliteitsverbeteringen.",
-  "pl": "Wersja 1.1.8: Dodano codzienne nagrody za logowanie z kamieniami milowymi serii, miesięczne korony i odblokowanie archiwum w codziennych wyzwaniach, mnożnik monet za wygraną oraz poprawki stabilności.",
-  "tr": "Sürüm 1.1.8: Seri dönüm noktalarıyla Günlük Giriş Ödülleri, Günlük Bulmacalarda Aylık Taçlar ve Arşiv Kilidi Açma, Kazanma Altın Çarpanı ve kararlılık iyileştirmeleri eklendi.",
-  "ar": "الإصدار 1.1.8: أضفنا مكافآت تسجيل الدخول اليومي مع محطات السلسلة، والتيجان الشهرية وفتح الأرشيف في الألغاز اليومية، ومضاعف عملات الفوز، مع تحسينات في الأداء والاستقرار.",
-  "id": "Versi 1.1.8: Menambahkan Hadiah Login Harian dengan pencapaian beruntun, Mahkota Bulanan dan buka arsip di Teka-teki Harian, Pengganda Koin Kemenangan, serta peningkatan stabilitas.",
-  "th": "เวอร์ชัน 1.1.8: เพิ่มรางวัลล็อกอินรายวันพร้อมเป้าหมายต่อเนื่อง มงกุฎประจำเดือนและการปลดล็อกคลังในปริศนารายวัน ตัวคูณเหรียญเมื่อชนะ และปรับปรุงความเสถียรให้ดียิ่งขึ้น",
-  "vi": "Phiên bản 1.1.8: Bổ sung Phần thưởng Đăng nhập Hằng ngày với mốc chuỗi thắng, Vương miện Tháng và mở khóa kho lưu trữ ở Câu đố Hằng ngày, Hệ số Nhân Xu khi thắng và cải thiện độ ổn định.",
-  "hi": "संस्करण 1.1.8: स्ट्रीक माइलस्टोन के साथ दैनिक लॉगिन पुरस्कार, दैनिक पहेलियों में मासिक क्राउन और आर्काइव अनलॉक, जीत कॉइन गुणक और बेहतर स्थिरता सुधार जोड़े गए।",
-  "sv": "Version 1.1.8: Lade till dagliga inloggningsbelöningar med svitmilstolpar, månadskronor och arkivupplåsning i dagliga pussel, en vinstmyntmultiplikator samt stabilitetsförbättringar."
+  "en": "Version 1.1.9: New Leagues & 50-Player Leaderboards! Earn Harmony points as you clear boards, track your global Top % standing after every win and Daily Puzzle, customize your tile emblem, and climb 6 calm leagues at your own pace.",
+  "he": "גרסה 1.1.9: חדש – ליגות וטבלת מובילים! צברו נקודות הרמוניה בכל שלב, ראו את האחוזון העולמי והמיקום שלכם אחרי כל ניצחון ובאתגר היומי, בחרו סמל אריח אישי וטפסו ב-6 ליגות רגועות בקצב שלכם.",
+  "ja": "バージョン1.1.9：新機能「リーグ＆50人ランキング」が登場！ステージやデイリーパズルをクリアして調和ポイントを獲得し、毎回の勝利後に世界の上位％順位を確認できます。自分だけの牌アイコンを選んで、自分のペースで6つのリーグを駆け上がろう。",
+  "ko": "1.1.9 버전: 새로운 리그 및 50인 순위표 추가! 스테이지와 일일 퍼즐을 클리어하며 조화 점수를 쌓고, 승리할 때마다 글로벌 상위 % 순위를 확인하세요. 나만의 타일 엠블럼을 선택하고 6개 리그를 내 속도에 맞춰 올라가세요.",
+  "de": "Version 1.1.9: Neue Ligen & 50-Spieler-Ranglisten! Sammle Harmonie-Punkte beim Lösen von Brettern, verfolge deine globale Top-%-Platzierung nach jedem Sieg und Tagesrätsel, wähle dein Stein-Wappen und steige in 6 ruhigen Ligen auf.",
+  "fr": "Version 1.1.9 : Nouvelles Ligues et Classements de 50 joueurs ! Gagnez des points Harmonie, suivez votre classement mondial Top % après chaque victoire et défi quotidien, personnalisez votre emblème de tuile et grimpez à votre rythme.",
+  "es": "Versión 1.1.9: ¡Nuevas Ligas y Clasificación de 50 jugadores! Gana puntos de Armonía al superar tableros, consulta tu posición global Top % tras cada victoria y reto diario, personaliza tu emblema y sube por 6 ligas tranquilas.",
+  "pt-BR": "Versão 1.1.9: Novas Ligas e Ranking de 50 jogadores! Ganhe pontos de Harmonia ao vencer tabuleiros, acompanhe seu Top % global após cada vitória e desafio diário, personalize seu emblema e suba por 6 ligas no seu ritmo.",
+  "zh-Hant-TW": "1.1.9 版本更新：全新聯賽與 50 人排行榜登場！完成關卡與每日謎題即可累積和諧積分，每次過關後即時查看全球前 % 排名，自訂專屬牌面徽章，照自己的步調晉升 6 大聯賽。",
+  "ru": "Версия 1.1.9: Новые лиги и рейтинг из 50 игроков! Зарабатывайте очки гармонии за пройденные уровни, отслеживайте мировой процент Топ % после каждой победы и ежедневной головоломки и поднимайтесь по 6 лигам без спешки.",
+  "it": "Versione 1.1.9: Nuove Leghe e Classifiche da 50 giocatori! Guadagna punti Armonia completando i livelli, scopri il tuo piazzamento globale Top % dopo ogni vittoria e sfida quotidiana, scegli il tuo emblema e scala 6 leghe al tuo ritmo.",
+  "nl": "Versie 1.1.9: Nieuwe divisies en ranglijsten met 50 spelers! Verdien Harmonie-punten bij het oplossen van borden, bekijk je wereldwijde Top %-positie na elke overwinning en dagelijkse puzzel en klim op eigen tempo door 6 divisies.",
+  "pl": "Wersja 1.1.9: Nowe Ligi i Rankingi 50 graczy! Zdobywaj punkty Harmonii za ukończone plansze, sprawdzaj swój globalny wynik Top % po każdej wygranej i codziennym wyzwaniu oraz pnij się przez 6 spokojnych lig we własnym tempie.",
+  "tr": "Sürüm 1.1.9: Yeni Ligler ve 50 Kişilik Sıralama Tabloları! Tahtaları çözdükçe Uyum puanı kazan, her zafer ve günlük bulmaca sonrası küresel İlk % dereceni gör, taş simgeni seç ve kendi hızında 6 sakin ligde yüksel.",
+  "ar": "الإصدار 1.1.9: دوريات جديدة وجداول ترتيب من 50 لاعباً! اكسب نقاط التناغم مع كل لوحة، وتابع نسبتك العالمية أفضل % بعد كل فوز وفي اللغز اليومي، واختر رمز بلاطتك وتقدّم عبر 6 دوريات هادئة بوتيرتك الخاصة.",
+  "id": "Versi 1.1.9: Liga Baru & Papan Peringkat 50 Pemain! Kumpulkan poin Harmoni setiap menyelesaikan papan, pantau peringkat Top % global setelah setiap kemenangan dan teka-teki harian, pilih lambang ubinmu, dan naiklah di 6 liga santai.",
+  "th": "เวอร์ชัน 1.1.9: ใหม่! ระบบลีกและตารางอันดับ 50 ผู้เล่น สะสมแต้มฮาร์โมนีเมื่อเคลียร์กระดาน ดูอันดับท็อป % ระดับโลกหลังชนะทุกด่านและปริศนารายวัน เลือกตราไพ่ประจำตัว แล้วไต่ระดับ 6 ลีกอย่างผ่อนคลายตามจังหวะของคุณ",
+  "vi": "Phiên bản 1.1.9: Mới – Giải đấu & Bảng xếp hạng 50 người chơi! Tích điểm Hài Hòa khi vượt màn, theo dõi thứ hạng Top % toàn cầu sau mỗi chiến thắng và câu đố hằng ngày, tùy chỉnh quân bài đại diện và thăng hạng theo nhịp độ của bạn.",
+  "hi": "संस्करण 1.1.9: नई लीग और 50-खिलाड़ी लीडरबोर्ड! बोर्ड पूरा करके सद्भाव अंक कमाएँ, हर जीत और दैनिक पहेली के बाद अपनी वैश्विक शीर्ष % रैंक देखें, अपना टाइल प्रतीक चुनें और अपनी गति से 6 शांत लीग में आगे बढ़ें।",
+  "sv": "Version 1.1.9: Nya ligor och topplistor med 50 spelare! Tjäna harmonipoäng när du klarar bräden, följ din globala Topp %-placering efter varje vinst och dagligt pussel, välj ditt brickemblem och klättra i egen takt."
 };
 
 const rows = [];

@@ -60,6 +60,10 @@ void LevelPlayBanner::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("interstitial_closed", PropertyInfo(Variant::INT, "token")));
 	ADD_SIGNAL(MethodInfo("interstitial_show_failed", PropertyInfo(Variant::INT, "token"), PropertyInfo(Variant::STRING, "ad_unit_id")));
 	ADD_SIGNAL(MethodInfo("tracking_result", PropertyInfo(Variant::STRING, "status")));
+	ADD_SIGNAL(MethodInfo("ad_impression", PropertyInfo(Variant::STRING, "ad_format"), PropertyInfo(Variant::STRING, "ad_unit_id"), PropertyInfo(Variant::STRING, "ad_network"), PropertyInfo(Variant::STRING, "placement"), PropertyInfo(Variant::STRING, "auction_id"), PropertyInfo(Variant::STRING, "revenue"), PropertyInfo(Variant::STRING, "country")));
+	ADD_SIGNAL(MethodInfo("ad_displayed", PropertyInfo(Variant::STRING, "ad_format"), PropertyInfo(Variant::STRING, "ad_unit_id"), PropertyInfo(Variant::STRING, "ad_network"), PropertyInfo(Variant::STRING, "placement"), PropertyInfo(Variant::STRING, "auction_id"), PropertyInfo(Variant::STRING, "country")));
+	ADD_SIGNAL(MethodInfo("ad_clicked", PropertyInfo(Variant::STRING, "ad_format"), PropertyInfo(Variant::STRING, "ad_unit_id"), PropertyInfo(Variant::STRING, "ad_network"), PropertyInfo(Variant::STRING, "placement"), PropertyInfo(Variant::STRING, "auction_id")));
+	ADD_SIGNAL(MethodInfo("banner_load_failed", PropertyInfo(Variant::STRING, "ad_unit_id"), PropertyInfo(Variant::INT, "code")));
 }
 
 void LevelPlayBanner::emit_from_native(const StringName &p_signal, const Vector<Variant> &p_args) {

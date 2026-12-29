@@ -120,12 +120,16 @@ func show_rewarded(unit: String, placement: String, on_done: Callable) -> void:
 
 func _on_rewarded_loaded(ad_unit_id: String) -> void:
 	_loading.erase(ad_unit_id)
-	load_state_changed.emit(str(_names.get(ad_unit_id, ad_unit_id)), true, false)
+	var unit_name := str(_names.get(ad_unit_id, ad_unit_id))
+	_last_error_codes.erase(unit_name)
+	load_state_changed.emit(unit_name, true, false)
 
 
-func _on_rewarded_load_failed(ad_unit_id: String, _code: int) -> void:
+func _on_rewarded_load_failed(ad_unit_id: String, code: int) -> void:
 	_loading.erase(ad_unit_id)
-	load_state_changed.emit(str(_names.get(ad_unit_id, ad_unit_id)), false, true)
+	var unit_name := str(_names.get(ad_unit_id, ad_unit_id))
+	_last_error_codes[unit_name] = code
+	load_state_changed.emit(unit_name, false, true)
 
 
 func _on_rewarded_closed(token: int, earned: bool, _ad_unit_id: String) -> void:
@@ -167,12 +171,16 @@ func show_interstitial(unit: String, placement: String, on_closed: Callable) -> 
 
 func _on_interstitial_loaded(ad_unit_id: String) -> void:
 	_loading.erase(ad_unit_id)
-	load_state_changed.emit(str(_names.get(ad_unit_id, ad_unit_id)), true, false)
+	var unit_name := str(_names.get(ad_unit_id, ad_unit_id))
+	_last_error_codes.erase(unit_name)
+	load_state_changed.emit(unit_name, true, false)
 
 
-func _on_interstitial_load_failed(ad_unit_id: String, _code: int) -> void:
+func _on_interstitial_load_failed(ad_unit_id: String, code: int) -> void:
 	_loading.erase(ad_unit_id)
-	load_state_changed.emit(str(_names.get(ad_unit_id, ad_unit_id)), false, true)
+	var unit_name := str(_names.get(ad_unit_id, ad_unit_id))
+	_last_error_codes[unit_name] = code
+	load_state_changed.emit(unit_name, false, true)
 
 
 func _on_interstitial_closed(token: int) -> void:

@@ -176,6 +176,10 @@ func _run() -> void:
 			await _together_tour()
 			get_tree().quit()
 			return
+		if a == "--standing":
+			await _standing_tour()
+			get_tree().quit()
+			return
 		if a == "--consent":
 			# Ads consent dialog as a Europe/UK device sees it at first launch, then from Settings.
 			await _wait(1.0)
@@ -452,6 +456,47 @@ func _together_tour() -> void:
 	sc._play_code()
 	await _wait_for_modal(3.0)
 	await _shot("31_studio_code_ok")
+
+
+func _standing_tour() -> void:
+	await _wait(1.0)
+	for m in get_tree().root.find_children("*", "ModalDialog", true, false):
+		m.close("denied")
+	GameState.data.tutorial_done = true
+	StandingService.set_seed_for_tests(202612)
+	for id in range(1, 16):
+		ProgressionService.start_attempt(id)
+		ProgressionService.complete_level(id, {"moves": 14, "hints": 0, "score": 320, "stars": 3 if id % 2 == 0 else 2})
+	GameState.data.retention["login_popup_day"] = RetentionService.today()
+	var d_today := DailyService.today()
+	var d_snap := StandingService.snapshot()
+	var d_stats := {"moves": 20, "hints": 0, "undos": 0, "shuffles": 0, "fails": 0, "score": 480, "stars": 3}
+	ProgressionService.complete_daily(d_today, d_stats)
+	StandingService.evaluate_after_win(d_snap, "daily", 0, d_today, d_stats, 32)
+	await _ensure_home()
+	await _wait(0.4)
+	await _shot("standing_01_home")
+	var dlg := StandingDialog.open(Router.current_screen(), true)
+	await _wait(0.5)
+	await _shot("standing_02_table")
+	dlg.try_dismiss()
+	await _wait(0.3)
+	await _go("worlds")
+	await _wait(0.4)
+	await _shot("standing_03_worlds")
+	await _go("daily")
+	await _wait(0.4)
+	await _shot("standing_05_daily")
+	await _go("gameplay", {"mode": "level", "level": 16, "restart": true})
+	var gscr: Node = Router.current_screen()
+	await _close_modals(gscr, "play")
+	var before := StandingService.snapshot()
+	var stats := {"moves": 18, "hints": 0, "undos": 0, "shuffles": 0, "fails": 0, "score": 520, "clean_bonus": 80, "stars": 3, "best_combo": 5, "elapsed_ms": 42000}
+	var res := ProgressionService.complete_level(16, stats)
+	res["standing"] = StandingService.evaluate_after_win(before, "level", 16, "", stats, gscr.level.tiles.size())
+	gscr._open_win(res, stats)
+	await _wait(1.2)
+	await _shot("standing_04_win_modal")
 
 
 # --- store screenshots ------------------------------------------------------------------

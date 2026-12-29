@@ -61,6 +61,7 @@ func build() -> void:
 		chest_row.add_child(UIKit.button(t("star_chest_open_btn"), "gold", "small", func() -> void:
 			StarChestDialog.open(self, _rebuild)))
 	sv.add_child(chest_row)
+	sv.add_child(_standing_summary_row())
 	root.add_child(summary)
 	# Level grid
 	var grid := GridContainer.new()
@@ -170,3 +171,35 @@ func _level_node(id: int, next: int) -> Control:
 			AudioService.play("invalid")
 			Router.toast(t("level_locked_hint", {"level": id - 1})))
 	return b
+
+
+func _standing_summary_row() -> Control:
+	var pts := StandingService.harmony_points()
+	var div_def := StandingService.division_def(StandingService.division_index_for_points(pts))
+	var rank := StandingService.player_rank_in_division(pts)
+	var top_pct := StandingService.top_percent(pts)
+	var next := GameState.next_level(ContentService.level_count())
+
+	var row := UIKit.hbox(6)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(UIKit.texrect(ContentService.tile_texture(ProgressionService.equipped_theme(), str(div_def.tile), false), Vector2(20, 26)))
+	var l := UIKit.label(
+		t("standing_league_rank", {"league": t(str(div_def.name_key)), "rank": LocalizationService.format_number(rank)}),
+		UITheme.FONT_SMALL - 1, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIKit.fit_label(l, 175.0, UITheme.FONT_SMALL - 1, 11)
+	row.add_child(l)
+	row.add_child(UIKit.chip(t("standing_top_pct_badge", {"pct": LocalizationService.format_number(top_pct)}), "BadgeGold"))
+	var open_btn := UIKit.button(t("standing_open_table_btn"), "cream", "small", func() -> void:
+		var dlg := StandingDialog.open(self, true)
+		dlg.closed.connect(func(res: String) -> void:
+			if not is_inside_tree():
+				return
+			if res == "play":
+				Router.go("gameplay", {"mode": "level", "level": next})
+			else:
+				_rebuild()))
+	open_btn.custom_minimum_size = Vector2(0, 36)
+	open_btn.add_theme_font_size_override("font_size", UITheme.FONT_SMALL - 2)
+	row.add_child(open_btn)
+	return row

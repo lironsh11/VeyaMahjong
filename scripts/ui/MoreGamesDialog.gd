@@ -1,6 +1,9 @@
 class_name MoreGamesDialog
 extends Control
-## Cross-promotion modal displaying sister games with one-time visit coin bonuses (Stage 3).
+## Cross-promotion modal displaying sister games with one-time visit coin bonuses (Stage 3)
+## and Control Center remote cross-promotion campaigns.
+
+const CrossPromoCardRes := preload("res://scripts/ui/CrossPromoCard.gd")
 
 signal closed(result: String)
 
@@ -92,6 +95,12 @@ func _rebuild() -> void:
 	var list := UIKit.vbox(10)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
+
+	for camp in CrossPromoService.eligible_campaigns(_placement):
+		if typeof(camp) == TYPE_DICTIONARY:
+			var cid := str(camp.get("campaignId", ""))
+			list.add_child(CrossPromoCardRes.create(camp, _placement))
+			CrossPromoService.record_campaign_impression(cid, _placement)
 
 	for app in CrossPromoService.apps():
 		if typeof(app) == TYPE_DICTIONARY:

@@ -47,6 +47,10 @@ thread themselves. Signals are emitted on Godot's main thread (Android: GodotPlu
 | `interstitial_closed` | `(token: int)` — exactly once per token |
 | `interstitial_show_failed` | `(token: int, ad_unit_id: String)` — no `interstitial_closed` follows |
 | `tracking_result` | `(status: String)` — `authorized`, `denied`, `restricted`, `not_determined`, `unavailable` |
+| `ad_impression` | `(ad_format: String, ad_unit_id: String, ad_network: String, placement: String, auction_id: String, revenue: String, country: String)` — emitted from LevelPlay impression data callback |
+| `ad_displayed` | `(ad_format: String, ad_unit_id: String, ad_network: String, placement: String, auction_id: String, country: String)` — emitted on banner/rewarded/interstitial display |
+| `ad_clicked` | `(ad_format: String, ad_unit_id: String, ad_network: String, placement: String, auction_id: String)` — emitted on banner/rewarded/interstitial click |
+| `banner_load_failed` | `(ad_unit_id: String, code: int)` — emitted when a banner load fails |
 
 ## Behaviour rules
 
