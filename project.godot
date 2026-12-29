@@ -7,7 +7,7 @@ config_version=5
 
 config/name="LiShi Mahjong"
 config/description="Match. Bloom. Relax."
-config/version="1.1.7"
+config/version="1.1.8"
 run/main_scene="res://scenes/boot/Boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/low_processor_mode=true
@@ -39,6 +39,7 @@ DailyService="*res://scripts/services/DailyService.gd"
 RetentionService="*res://scripts/services/RetentionService.gd"
 SeasonPassService="*res://scripts/services/SeasonPassService.gd"
 NotificationService="*res://scripts/services/NotificationService.gd"
+CrossPromoService="*res://scripts/services/CrossPromoService.gd"
 Router="*res://scripts/services/Router.gd"
 
 [display]

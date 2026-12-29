@@ -14,12 +14,45 @@ func _ready() -> void:
 	super._ready()
 	AudioService.play_world_music(str(_world.get("id", "aurora_garden")))
 	ContentService.active_world = str(_world.get("id", "aurora_garden"))
+	if not IAPService.entitlements_changed.is_connected(_on_iap_changed):
+		IAPService.entitlements_changed.connect(_on_iap_changed)
+	if not IAPService.products_updated.is_connected(_on_iap_changed):
+		IAPService.products_updated.connect(_on_iap_changed)
+	if not SeasonPassService.pass_changed.is_connected(_on_iap_changed):
+		SeasonPassService.pass_changed.connect(_on_iap_changed)
 	if EconomyService.welcome_notice_pending():
 		_show_welcome.call_deferred()
 	elif bool(GameState.data.progress.get("new_levels_notice", false)):
 		_show_new_levels.call_deferred()
+	elif RetentionService.should_auto_open_daily_rewards():
+		RetentionService.mark_daily_rewards_auto_opened()
+		_open_auto_daily_rewards.call_deferred()
 	elif bool(GameState.data.ads.get("first_interstitial_offer_pending", false)):
 		_maybe_open_no_ads_offer.call_deferred()
+
+
+func _exit_tree() -> void:
+	for pair in [
+		[IAPService.entitlements_changed, _on_iap_changed],
+		[IAPService.products_updated, _on_iap_changed],
+		[SeasonPassService.pass_changed, _on_iap_changed],
+	]:
+		if pair[0].is_connected(pair[1]):
+			pair[0].disconnect(pair[1])
+
+
+func _on_iap_changed() -> void:
+	if is_inside_tree():
+		_rebuild.call_deferred()
+
+
+func _open_auto_daily_rewards() -> void:
+	if not is_inside_tree() or Router.has_modal():
+		return
+	var dlg := DailyRewardsDialog.open(self)
+	dlg.closed.connect(func(_r: String) -> void:
+		if is_inside_tree():
+			_rebuild())
 
 
 func _maybe_open_no_ads_offer() -> void:
@@ -28,20 +61,14 @@ func _maybe_open_no_ads_offer() -> void:
 		return
 	if IAPService.status != IAPService.Status.READY:
 		return
-	var price := IAPService.price_text("remove_ads")
-	if price == "":
+	if IAPService.price_text("remove_ads") == "" and IAPService.price_text("starter_bundle") == "":
 		return
 	GameState.data.ads["first_interstitial_offer_pending"] = false
 	GameState.data.ads["no_ads_offer_shown"] = true
+	GameState.data.ads["no_ads_offer_last_day"] = EconomyService.cap_day(Time.get_date_string_from_system(false))
+	GameState.data.ads["no_ads_offer_count"] = int(GameState.data.ads.get("no_ads_offer_count", 0)) + 1
 	GameState.save_now()
-	AnalyticsService.track("no_ads_offer_shown")
-	var m := ModalDialog.open(self, t("no_ads_offer_title"), t("no_ads_offer_body"))
-	m.add_action(t("buy_for", {"price": price}), "buy", "gold")
-	m.add_action(t("not_now"), "later", "cream", "small")
-	m.closed.connect(func(r: String) -> void:
-		if r == "buy":
-			AnalyticsService.track("no_ads_offer_accepted")
-			IAPService.purchase("remove_ads"))
+	NoAdsDialog.open(self, "interstitial")
 
 
 func _show_new_levels() -> void:
@@ -87,6 +114,9 @@ func build() -> void:
 		pb.z_index = 1
 	if ProgressionService.streak_count() > 0:
 		top.add_child(UIKit.streak_pill(ProgressionService.streak_count()))
+	if not IAPService.has_entitlement("remove_ads") and not SeasonPassService.is_vip() \
+			and IAPService.status == IAPService.Status.READY and IAPService.price_text("remove_ads") != "":
+		top.add_child(_no_ads_pill_button())
 	top.add_child(UIKit.spacer(0, true))
 	top.add_child(UIKit.icon_button("settings", t("settings"), func() -> void: Router.go("settings"), 60))
 	root.add_child(top)
@@ -200,6 +230,13 @@ func _daily_card() -> Control:
 	h.add_child(UIKit.label(t("daily_done_today") if done else t("daily_ready_today"), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER, false))
 	v.add_child(h)
 	b.add_child(p)
+	var dstreak := RetentionService.daily_play_streak()
+	if dstreak > 0:
+		var ds_chip := UIKit.chip(t("daily_streak_short", {"count": dstreak}), "BadgeGold")
+		b.add_child(ds_chip)
+		ds_chip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
+		ds_chip.position.y = -16
+		ds_chip.z_index = 1
 	AccessibilityService.set_access_name(b, t("daily_puzzle"))
 	b.pressed.connect(func() -> void:
 		AudioService.play("button")
@@ -288,7 +325,8 @@ func _retention_row() -> Control:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	# Daily Gift & Spin pill
-	var gift_ready := RetentionService.can_claim_login() or RetentionService.can_free_spin()
+	var gift_ready := RetentionService.can_claim_login() or RetentionService.can_free_spin() \
+		or RetentionService.has_claimable_daily_streak_milestone() or RetentionService.can_repair_daily_streak()
 	var gift_btn := _retention_pill("gift", t("daily_gift_btn"), gift_ready, func() -> void:
 		var dlg := DailyRewardsDialog.open(self)
 		dlg.closed.connect(func(_r: String) -> void: _rebuild()))
@@ -349,4 +387,26 @@ func _retention_pill(icon_name: String, text: String, highlight: bool, on_press:
 	b.pressed.connect(func() -> void:
 		AudioService.play("button")
 		on_press.call())
+	return b
+
+
+func _no_ads_pill_button() -> Button:
+	var b := Button.new()
+	b.name = "no_ads_btn"
+	b.theme_type_variation = "FlatTool"
+	b.focus_mode = Control.FOCUS_ALL
+	b.custom_minimum_size = Vector2(88, 52)
+	var p := UIKit.panel("BadgeGold")
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var l := UIKit.label(t("no_ads"), UITheme.FONT_SMALL - 1, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	UIKit.fit_label(l, 108.0, UITheme.FONT_SMALL - 1, 11)
+	p.add_child(l)
+	b.add_child(p)
+	b.custom_minimum_size.x = maxf(88.0, l.get_minimum_size().x + 28.0)
+	AccessibilityService.set_access_name(b, t("no_ads"))
+	b.pressed.connect(func() -> void:
+		AudioService.play("button")
+		NoAdsDialog.open(self, "home_top"))
 	return b

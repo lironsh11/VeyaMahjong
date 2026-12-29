@@ -234,6 +234,13 @@ func free_rescue_shuffles_per_board() -> int:
 	return int(cfg.get("free_rescue_shuffles_per_board", 0))
 
 
+func free_rescue_shuffles_for_level(level_id: int) -> int:
+	if helpers_free():
+		return 0
+	var max_lvl := int(cfg.get("free_rescue_shuffle_max_level", 999999))
+	return free_rescue_shuffles_per_board() if (level_id > 0 and level_id <= max_lvl) else 0
+
+
 func free_play_limits() -> Dictionary:
 	var d: Variant = cfg.get("free_play_limits", {})
 	return d if typeof(d) == TYPE_DICTIONARY else {}
@@ -250,6 +257,15 @@ func rewarded_cfg(placement: String) -> Dictionary:
 
 func rewarded_placements() -> Array:
 	return cfg.get("rewarded", {}).keys()
+
+
+func booster_placement(item: String) -> String:
+	var p := "rv_" + item
+	return p if cfg.get("rewarded", {}).has(p) else "booster"
+
+
+func booster_ad_qty(item: String) -> int:
+	return maxi(1, int(rewarded_cfg(booster_placement(item)).get("item_qty", 1)))
 
 
 func ad_unit_for(placement: String) -> String:

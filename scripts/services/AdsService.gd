@@ -288,8 +288,8 @@ func _seconds_since_fullscreen() -> float:
 
 
 func can_show_interstitial_now(context: String, level_id: int = 0) -> bool:
-	## context must be the natural break "level_complete_continue"; never mid-board/tutorial.
-	if context != "level_complete_continue":
+	## context must be a natural post-board break; never mid-board/tutorial.
+	if context not in ["level_complete_continue", "level_complete_exit", "daily_complete_exit"]:
 		return false
 	if state != State.READY or not FeatureFlags.enabled("interstitials_enabled") or _showing:
 		return false
@@ -297,7 +297,8 @@ func can_show_interstitial_now(context: String, level_id: int = 0) -> bool:
 		return false
 	if not bool(GameState.data.get("tutorial_done", false)):
 		return false
-	if level_id < FeatureFlags.get_int("interstitial_first_level"):
+	var effective_level := maxi(level_id, GameState.highest_completed()) if context == "daily_complete_exit" else level_id
+	if effective_level < FeatureFlags.get_int("interstitial_first_level"):
 		return false
 	if _rewarded_since_level_start:
 		return false
@@ -350,9 +351,12 @@ func _finish_interstitial(serial: int) -> void:
 	_pending_close = Callable()
 	_showing = false
 	_stamp_fullscreen()
-	if not _ad_free() and not bool(GameState.data.ads.get("no_ads_offer_shown", false)):
+	GameState.data.ads["interstitials_lifetime"] = int(GameState.data.ads.get("interstitials_lifetime", 0)) + 1
+	var life := int(GameState.data.ads.get("interstitials_lifetime", 1))
+	if not _ad_free() and str(GameState.data.ads.get("no_ads_offer_last_day", "")) != _today() \
+			and (not bool(GameState.data.ads.get("no_ads_offer_shown", false)) or life in [3, 6] or (life > 6 and life % 6 == 0)):
 		GameState.data.ads["first_interstitial_offer_pending"] = true
-		GameState.save_now()
+	GameState.save_now()
 	cb.call()
 	load_interstitial()
 

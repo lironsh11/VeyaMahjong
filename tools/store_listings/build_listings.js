@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'STORE_LISTINGS');
-const VERSION = '1.1.7';
+const VERSION = '1.1.8';
 const LIMITS = {name: 30, short: 80, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 500};
 const chars = (s) => [...s].length;
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -16,7 +16,7 @@ const bytes = (s) => Buffer.byteLength(s, 'utf8');
 const L = {
   en: {
     title: 'English (en)', locales: 'Google Play `en-US` (copy to `en-GB` / `en-AU` / `en-CA` if desired) · Apple `English (U.S.)` (copy to `English (U.K.)` etc.)',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Calm Mahjong Solitaire with large tiles. Play solo, 2-player, or build boards.',
     subtitle: 'Zen Tile Match · 1-2 Players',
     promo: 'New: Play Together – two players, one phone, one board. And Board Studio – build a board, our solver proves it can be cleared, share it as a code.',
@@ -61,7 +61,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   he: {
     title: 'Hebrew (he)', locales: 'Google Play `iw-IL` · Apple `Hebrew`',
-    name: "LiShi: מהג'ונג סוליטר",
+    name: "LiShi מהג'ונג סוליטר",
     short: "מהג'ונג סוליטר רגוע עם אריחים גדולים. שחקו לבד, בשניים או בנו לוחות משלכם.",
     subtitle: 'התאמת אריחים · 1-2 שחקנים',
     promo: 'חדש: משחק בשניים – שני שחקנים, טלפון אחד ולוח אחד. וגם סטודיו לוחות – בונים לוח, הפותר מוכיח שאפשר לפנות אותו, ומשתפים אותו בקוד.',
@@ -105,7 +105,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   ja: {
     title: 'Japanese (ja)', locales: 'Google Play `ja-JP` · Apple `Japanese`',
-    name: 'LiShi: 麻雀ソリティア',
+    name: 'LiShi 麻雀ソリティア',
     short: '大きな牌で見やすい麻雀ソリティア。1人でも2人でも遊べて、盤面作成と共有も。',
     subtitle: '大きな牌・1〜2人・盤面作成',
     promo: '新登場：ふたりで遊ぶ ― 1台のスマホ、1つの盤面をふたりで。ボードスタジオ ― 盤面を作ると、ソルバーがクリアできることを証明。コードで共有できます。',
@@ -146,7 +146,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   ko: {
     title: 'Korean (ko)', locales: 'Google Play `ko-KR` · Apple `Korean`',
-    name: 'LiShi: 마작 솔리테어',
+    name: 'LiShi 마작 솔리테어',
     short: '큰 타일로 편안한 마작 솔리테어. 혼자, 2인 협동, 나만의 보드 제작까지.',
     subtitle: '큰 타일 짝맞추기 · 1-2인용',
     promo: '새 기능: 함께 플레이 – 휴대폰 하나, 보드 하나로 두 사람이 함께. 보드 스튜디오 – 보드를 만들면 솔버가 클리어 가능함을 증명하고, 코드로 공유할 수 있어요.',
@@ -187,7 +187,7 @@ Available in English, Hebrew, Japanese, Korean, German, French, Spanish, Brazili
   },
   de: {
     title: 'German (de)', locales: 'Google Play `de-DE` · Apple `German`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Entspanntes Mahjong Solitaire mit großen Steinen. Solo, zu zweit & Brett-Studio.',
     subtitle: 'Zen Steine · 1-2 Spieler',
     promo: 'Neu: Zu zweit spielen – zwei Spieler, ein Handy, ein Feld. Und das Brett-Studio – bau ein Brett, unser Löser beweist, dass es lösbar ist, und teil es per Code.',
@@ -228,7 +228,7 @@ Auf Deutsch, Englisch, Hebräisch, Japanisch, Koreanisch, Französisch, Spanisch
   },
   fr: {
     title: 'French (fr)', locales: 'Google Play `fr-FR` · Apple `French`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Mahjong Solitaire calme à grandes tuiles. Jouez seul, à deux ou créez.',
     subtitle: 'Tuiles Zen · 1 à 2 joueurs',
     promo: 'Nouveau : Jouer à deux – deux joueurs, un téléphone, une grille. Studio de grilles – créez une grille, le solveur prouve qu’elle est faisable, partagez son code.',
@@ -269,7 +269,7 @@ Disponible en français, anglais, hébreu, japonais, coréen, allemand, espagnol
   },
   es: {
     title: 'Spanish (es)', locales: 'Google Play `es-ES` / `es-419` (review each) · Apple `Spanish (Spain)` / `Spanish (Mexico)`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Mahjong Solitaire tranquilo con fichas grandes. Solo, 2 jugadores o crea.',
     subtitle: 'Fichas Zen · 1-2 Jugadores',
     promo: 'Nuevo: Jugar juntos – dos jugadores, un teléfono, un tablero. Estudio de tableros – crea un tablero, el solucionador demuestra que tiene solución, compártelo por código.',
@@ -310,7 +310,7 @@ Disponible en español, inglés, hebreo, japonés, coreano, alemán, francés, p
   },
   'pt-BR': {
     title: 'Brazilian Portuguese (pt-BR)', locales: 'Google Play `pt-BR` · Apple `Portuguese (Brazil)`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Mahjong Solitaire calmo com peças grandes. Jogue só, em 2 ou crie tabuleiros.',
     subtitle: 'Peças Zen · 1-2 Jogadores',
     promo: 'Novo: Jogar juntos – dois jogadores, um celular, um tabuleiro. Estúdio de tabuleiros – crie um tabuleiro, o solucionador prova que tem solução, compartilhe o código.',
@@ -351,7 +351,7 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
   },
   'zh-Hant-TW': {
     title: 'Traditional Chinese (zh-Hant-TW)', locales: 'Google Play `zh-TW` · Apple `Chinese (Traditional)`',
-    name: 'LiShi: 麻將接龍',
+    name: 'LiShi 麻將接龍',
     short: '大字清晰的經典麻將接龍。可單人放鬆、雙人同樂，還能自製牌陣並用代碼分享。',
     subtitle: '大字舒壓配對・1至2人同樂',
     promo: '全新：雙人同樂 ― 兩個人、一支手機、一局牌。還有牌陣工作室 ― 自己做牌陣，求解器證明可以清完，再用代碼分享。',
@@ -392,7 +392,7 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
   },
   ru: {
     title: 'Russian (ru)', locales: 'Google Play `ru-RU` · Apple `Russian`',
-    name: 'LiShi: Маджонг Пасьянс',
+    name: 'LiShi Маджонг Пасьянс',
     short: 'Спокойный маджонг пасьянс с крупными фишками. Один, вдвоём или свой расклад.',
     subtitle: 'Крупные фишки · 1-2 игрока',
     promo: 'Новое: Играть вдвоём – два игрока, один телефон, одно поле. И Студия раскладов – создайте расклад, решатель докажет, что его можно пройти, и поделитесь кодом.',
@@ -433,7 +433,7 @@ Disponível em português do Brasil, inglês, hebraico, japonês, coreano, alem�
   },
   it: {
     title: 'Italian (it)', locales: 'Google Play `it-IT` · Apple `Italian`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Mahjong Solitaire rilassante a tessere grandi. Solo, in 2 o crea tavole.',
     subtitle: 'Tessere Zen · 1-2 Giocatori',
     promo: 'Novità: Gioca insieme – due giocatori, un telefono, una tavola. Studio tavole – crea una tavola, il risolutore dimostra che è completabile, condividila con un codice.',
@@ -474,7 +474,7 @@ Disponibile in italiano, inglese, ebraico, giapponese, coreano, tedesco, frances
   },
   nl: {
     title: 'Dutch (nl)', locales: 'Google Play `nl-NL` · Apple `Dutch`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Rustig Mahjong Solitaire met grote stenen. Alleen, met z’n 2 of bouw borden.',
     subtitle: 'Zen Stenen · 1-2 Spelers',
     promo: 'Nieuw: Samen spelen – twee spelers, één telefoon, één bord. En Bordenstudio – bouw een bord, onze oplosser bewijst dat het uit te spelen is, deel het met een code.',
@@ -515,7 +515,7 @@ Beschikbaar in het Nederlands, Engels, Hebreeuws, Japans, Koreaans, Duits, Frans
   },
   pl: {
     title: 'Polish (pl)', locales: 'Google Play `pl-PL` · Apple `Polish`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Spokojny Mahjong Solitaire z dużymi kamieniami. Solo, we dwoje lub własne.',
     subtitle: 'Duże kamienie · 1-2 graczy',
     promo: 'Nowość: Zagrajcie razem – dwoje graczy, jeden telefon, jedna plansza. I Studio Plansz – stwórz planszę, solver udowodni jej rozwiązywalność, udostępnij kod.',
@@ -556,7 +556,7 @@ Dostępna po polsku, angielsku, hebrajsku, japońsku, koreańsku, niemiecku, fra
   },
   tr: {
     title: 'Turkish (tr)', locales: 'Google Play `tr-TR` · Apple `Turkish`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Büyük taşlı sakin Mahjong Solitaire. Tek, 2 kişi veya kendi tahtanı oluştur.',
     subtitle: 'Büyük Taşlar · 1-2 Oyuncu',
     promo: 'Yeni: Birlikte Oyna – iki oyuncu, bir telefon, bir tahta. Tahta Stüdyosu – tahta oluştur, çözücü temizlenebileceğini kanıtlasın, kodla paylaş.',
@@ -597,7 +597,7 @@ Türkçe, İngilizce, İbranice, Japonca, Korece, Almanca, Fransızca, İspanyol
   },
   ar: {
     title: 'Arabic (ar)', locales: 'Google Play `ar` · Apple `Arabic`',
-    name: 'LiShi: ماهجونغ سوليتير',
+    name: 'LiShi ماهجونغ سوليتير',
     short: 'لعبة ماهجونغ سوليتير هادئة ببلاطات كبيرة. العب وحدك أو مع صديق أو صمم لوحتك.',
     subtitle: 'بلاطات كبيرة · 1-2 لاعب',
     promo: 'جديد: العبوا معًا – لاعبان، هاتف واحد، لوحة واحدة. واستوديو اللوحات – أنشئ لوحة، يثبت الحلّال إمكانية حلها، وشاركها برمز.',
@@ -638,7 +638,7 @@ Türkçe, İngilizce, İbranice, Japonca, Korece, Almanca, Fransızca, İspanyol
   },
   id: {
     title: 'Indonesian (id)', locales: 'Google Play `id` · Apple `Indonesian`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Mahjong Solitaire tenang berubin besar. Main sendiri, berdua, atau buat papan.',
     subtitle: 'Ubin Zen · 1-2 Pemain',
     promo: 'Baru: Main Bersama – dua pemain, satu ponsel, satu papan. Studio Papan – buat papan, pemecah membuktikan bisa dibersihkan, bagikan lewat kode.',
@@ -679,7 +679,7 @@ Tersedia dalam bahasa Indonesia, Inggris, Ibrani, Jepang, Korea, Jerman, Prancis
   },
   th: {
     title: 'Thai (th)', locales: 'Google Play `th` · Apple `Thai`',
-    name: 'LiShi: ไพ่นกกระจอกโซลิแทร์',
+    name: 'LiShi ไพ่นกกระจอกโซลิแทร์',
     short: 'ไพ่นกกระจอกโซลิแทร์ไพ่ใหญ่ เล่นสบาย เล่นคนเดียว 2 คน หรือสร้างกระดานเอง',
     subtitle: 'จับคู่ไพ่ใหญ่ · 1-2 ผู้เล่น',
     promo: 'ใหม่: เล่นด้วยกัน – 2 คน 1 เครื่อง 1 กระดาน และสตูดิโอกระดาน – สร้างกระดาน ระบบตรวจสอบว่าเคลียร์ได้ แล้วแชร์เป็นรหัส',
@@ -720,7 +720,7 @@ Tersedia dalam bahasa Indonesia, Inggris, Ibrani, Jepang, Korea, Jerman, Prancis
   },
   vi: {
     title: 'Vietnamese (vi)', locales: 'Google Play `vi` · Apple `Vietnamese`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Mạt chược Solitaire thư giãn với quân lớn. Chơi đơn, 2 người hoặc tự tạo bàn.',
     subtitle: 'Ghép Quân Zen · 1-2 Người',
     promo: 'Mới: Chơi cùng nhau – 2 người, 1 máy, 1 bàn cờ. Xưởng Bàn Cờ – tự tạo bàn, trình giải chứng minh có thể dọn sạch, chia sẻ bằng mã.',
@@ -761,7 +761,7 @@ Hỗ trợ tiếng Việt, Anh, Do Thái, Nhật, Hàn, Đức, Pháp, Tây Ban 
   },
   hi: {
     title: 'Hindi (hi)', locales: 'Google Play `hi-IN` · Apple `Hindi`',
-    name: 'LiShi: महजोंग सॉलिटेयर',
+    name: 'LiShi महजोंग सॉलिटेयर',
     short: 'बड़ी टाइलों वाला शांत महजोंग सॉलिटेयर। अकेले, 2 खिलाड़ी या खुद बोर्ड बनाएं।',
     subtitle: 'ज़ेन टाइल मिलान · 1-2 खिलाड़ी',
     promo: 'नया: साथ खेलें – दो खिलाड़ी, एक फोन, एक बोर्ड। और बोर्ड स्टूडियो – बोर्ड बनाएं, सॉल्वर साबित करे कि हल हो सकता है, कोड से साझा करें।',
@@ -802,7 +802,7 @@ Hỗ trợ tiếng Việt, Anh, Do Thái, Nhật, Hàn, Đức, Pháp, Tây Ban 
   },
   sv: {
     title: 'Swedish (sv)', locales: 'Google Play `sv-SE` · Apple `Swedish`',
-    name: 'LiShi: Mahjong Solitaire',
+    name: 'LiShi Mahjong Solitaire',
     short: 'Lugnt Mahjong Solitaire med stora brickor. Spela solo, 2 spelare eller bygg.',
     subtitle: 'Zen Brickor · 1-2 Spelare',
     promo: 'Nytt: Spela tillsammans – två spelare, en telefon, ett bräde. Och Brädstudio – bygg ett bräde, vår lösare bevisar att det går att rensa, dela via kod.',
@@ -845,50 +845,50 @@ Tillgängligt på svenska, engelska, hebreiska, japanska, koreanska, tyska, fran
 
 // What's New for ${VERSION} (App Store "What's New", Google Play release notes: 500 characters).
 const WHATS_NEW = {
-  "en": "Version 1.1.7: Added support for 10 new languages—Italian, Dutch, Polish, Turkish, Arabic, Indonesian, Thai, Vietnamese, Hindi, and Swedish—plus smoother performance and stability improvements.",
-  "he": "גרסה 1.1.7: הוספנו תמיכה ב-10 שפות חדשות – איטלקית, הולנדית, פולנית, טורקית, ערבית, אינדונזית, תאילנדית, וייטנאמית, הינדי ושוודית – לצד שיפורי ביצועים ויציבות.",
-  "ja": "バージョン1.1.7：新たに10言語（イタリア語、オランダ語、ポーランド語、トルコ語、アラビア語、インドネシア語、タイ語、ベトナム語、ヒンディー語、スウェーデン語）に対応し、動作の滑らかさと安定性を向上しました。",
-  "ko": "1.1.7 버전: 이탈리아어, 네덜란드어, 폴란드어, 튀르키예어, 아랍어, 인도네시아어, 태국어, 베트남어, 힌디어, 스웨덴어 등 10개 언어를 새로 지원하며, 성능과 안정성을 개선했습니다.",
-  "de": "Version 1.1.7: Unterstützung für 10 neue Sprachen – Italienisch, Niederländisch, Polnisch, Türkisch, Arabisch, Indonesisch, Thailändisch, Vietnamesisch, Hindi und Schwedisch – sowie Leistungs- und Stabilitätsverbesserungen.",
-  "fr": "Version 1.1.7 : Ajout de 10 nouvelles langues (italien, néerlandais, polonais, turc, arabe, indonésien, thaï, vietnamien, hindi et suédois), avec des améliorations de fluidité et de stabilité.",
-  "es": "Versión 1.1.7: Añadimos compatibilidad con 10 nuevos idiomas (italiano, neerlandés, polaco, turco, árabe, indonesio, tailandés, vietnamita, hindi y sueco), junto con mejoras de fluidez y estabilidad.",
-  "pt-BR": "Versão 1.1.7: Adicionamos suporte a 10 novos idiomas (italiano, holandês, polonês, turco, árabe, indonésio, tailandês, vietnamita, hindi e sueco), além de melhorias de desempenho e estabilidade.",
-  "zh-Hant-TW": "1.1.7 版本更新：新增支援 10 種語言——義大利文、荷蘭文、波蘭文、土耳其文、阿拉伯文、印尼文、泰文、越南文、印地文與瑞典文，並最佳化流暢度與整體穩定性。",
-  "ru": "Версия 1.1.7: Добавлена поддержка 10 новых языков — итальянского, нидерландского, польского, турецкого, арабского, индонезийского, тайского, вьетнамского, хинди и шведского — а также повышены плавность и стабильность.",
-  "it": "Versione 1.1.7: Aggiunto il supporto per 10 nuove lingue (italiano, olandese, polacco, turco, arabo, indonesiano, thailandese, vietnamita, hindi e svedese) insieme a miglioramenti di fluidità e stabilità.",
-  "nl": "Versie 1.1.7: Ondersteuning toegevoegd voor 10 nieuwe talen – Italiaans, Nederlands, Pools, Turks, Arabisch, Indonesisch, Thais, Vietnamees, Hindi en Zweeds – plus soepelere prestaties en stabiliteitsverbeteringen.",
-  "pl": "Wersja 1.1.7: Dodano obsługę 10 nowych języków (włoskiego, niderlandzkiego, polskiego, tureckiego, arabskiego, indonezyjskiego, tajskiego, wietnamskiego, hindi i szwedzkiego) oraz poprawiono płynność i stabilność.",
-  "tr": "Sürüm 1.1.7: 10 yeni dil desteği eklendi (İtalyanca, Felemenkçe, Lehçe, Türkçe, Arapça, Endonezce, Tayca, Vietnamca, Hintçe ve İsveççe) ve daha akıcı performans ile kararlılık iyileştirmeleri yapıldı.",
-  "ar": "الإصدار 1.1.7: أضفنا دعم 10 لغات جديدة (الإيطالية، الهولندية، البولندية، التركية، العربية، الإندونيسية، التايلاندية، الفيتنامية، الهندية، والسويدية) مع تحسينات في الأداء والاستقرار.",
-  "id": "Versi 1.1.7: Menambahkan dukungan untuk 10 bahasa baru—Italia, Belanda, Polandia, Turki, Arab, Indonesia, Thailand, Vietnam, Hindi, dan Swedia—serta peningkatan kelancaran performa dan stabilitas.",
-  "th": "เวอร์ชัน 1.1.7: เพิ่มการรองรับ 10 ภาษาใหม่ ได้แก่ อิตาลี ดัตช์ โปแลนด์ ตุรกี อาหรับ อินโดนีเซีย ไทย เวียดนาม ฮินดี และสวีเดน พร้อมปรับปรุงความลื่นไหลและความเสถียรให้ดียิ่งขึ้น",
-  "vi": "Phiên bản 1.1.7: Bổ sung hỗ trợ 10 ngôn ngữ mới (Ý, Hà Lan, Ba Lan, Thổ Nhĩ Kỳ, Ả Rập, Indonesia, Thái, Việt, Hindi và Thụy Điển) cùng các cải tiến giúp hiệu năng mượt mà và ổn định hơn.",
-  "hi": "संस्करण 1.1.7: 10 नई भाषाओं (इतालवी, डच, पोलिश, तुर्की, अरबी, इंडोनेशियाई, थाई, वियतनामी, हिंदी और स्वीडिश) का समर्थन जोड़ा गया, साथ ही बेहतर प्रदर्शन और स्थिरता में सुधार किए गए।",
-  "sv": "Version 1.1.7: Lade till stöd för 10 nya språk – italienska, nederländska, polska, turkiska, arabiska, indonesiska, thailändska, vietnamesiska, hindi och svenska – samt smidigare prestanda och stabilitetsförbättringar."
+  "en": "Version 1.1.8: Added Daily Login Rewards with streak milestones, Monthly Crowns and Archive Unlock in Daily Puzzles, a Win Coin Multiplier, and smoother gameplay and stability improvements.",
+  "he": "גרסה 1.1.8: הוספנו פרסי התחברות יומיים ואבני דרך לרצף, כתרים חודשיים ופתיחת ארכיון באתגר היומי, מכפיל מטבעות בניצחון, ושיפורי ביצועים ויציבות.",
+  "ja": "バージョン1.1.8：デイリーログイン報酬と連続記録マイルストーン、デイリーパズルの月間クラウンとアーカイブ解放、勝利コイン倍率機能を追加し、快適さと安定性を向上しました。",
+  "ko": "1.1.8 버전: 일일 출석 보상 및 연속 달성 마일스톤, 일일 퍼즐 월간 크라운 및 아카이브 잠금 해제, 승리 코인 배율 기능을 추가하고 안정성을 개선했습니다.",
+  "de": "Version 1.1.8: Tägliche Login-Belohnungen mit Serien-Meilensteinen, Monatskronen und Archiv-Freischaltung im Tagesrätsel, ein Gewinn-Münzmultiplikator sowie Stabilitätsverbesserungen.",
+  "fr": "Version 1.1.8 : Ajout des récompenses de connexion quotidiennes avec paliers de série, des couronnes mensuelles et de l’archive du défi quotidien, d’un multiplicateur de pièces, et d’améliorations de stabilité.",
+  "es": "Versión 1.1.8: Añadimos recompensas diarias por inicio de sesión con hitos de racha, coronas mensuales y archivo en el reto diario, multiplicador de monedas al ganar y mejoras de estabilidad.",
+  "pt-BR": "Versão 1.1.8: Adicionamos recompensas diárias de login com marcos de sequência, coroas mensais e desbloqueio de arquivo no desafio diário, multiplicador de moedas na vitória e melhorias de estabilidade.",
+  "zh-Hant-TW": "1.1.8 版本更新：新增每日登入獎勵與連勝里程碑、每日謎題每月皇冠與歷屆關卡解鎖、過關金幣加倍條，並最佳化遊戲流暢度與穩定性。",
+  "ru": "Версия 1.1.8: Добавлены ежедневные награды за вход с этапами серии, ежемесячные короны и архив в ежедневных головоломках, множитель монет за победу и улучшения стабильности.",
+  "it": "Versione 1.1.8: Aggiunti premi giornalieri di accesso con traguardi di serie, corone mensili e sblocco archivio nelle sfide quotidiane, moltiplicatore monete alla vittoria e miglioramenti di stabilità.",
+  "nl": "Versie 1.1.8: Dagelijkse inlogbeloningen met reeksmijlpalen, maandkronen en archiefontgrendeling bij dagelijkse puzzels, een muntvermenigvuldiger bij winst en stabiliteitsverbeteringen.",
+  "pl": "Wersja 1.1.8: Dodano codzienne nagrody za logowanie z kamieniami milowymi serii, miesięczne korony i odblokowanie archiwum w codziennych wyzwaniach, mnożnik monet za wygraną oraz poprawki stabilności.",
+  "tr": "Sürüm 1.1.8: Seri dönüm noktalarıyla Günlük Giriş Ödülleri, Günlük Bulmacalarda Aylık Taçlar ve Arşiv Kilidi Açma, Kazanma Altın Çarpanı ve kararlılık iyileştirmeleri eklendi.",
+  "ar": "الإصدار 1.1.8: أضفنا مكافآت تسجيل الدخول اليومي مع محطات السلسلة، والتيجان الشهرية وفتح الأرشيف في الألغاز اليومية، ومضاعف عملات الفوز، مع تحسينات في الأداء والاستقرار.",
+  "id": "Versi 1.1.8: Menambahkan Hadiah Login Harian dengan pencapaian beruntun, Mahkota Bulanan dan buka arsip di Teka-teki Harian, Pengganda Koin Kemenangan, serta peningkatan stabilitas.",
+  "th": "เวอร์ชัน 1.1.8: เพิ่มรางวัลล็อกอินรายวันพร้อมเป้าหมายต่อเนื่อง มงกุฎประจำเดือนและการปลดล็อกคลังในปริศนารายวัน ตัวคูณเหรียญเมื่อชนะ และปรับปรุงความเสถียรให้ดียิ่งขึ้น",
+  "vi": "Phiên bản 1.1.8: Bổ sung Phần thưởng Đăng nhập Hằng ngày với mốc chuỗi thắng, Vương miện Tháng và mở khóa kho lưu trữ ở Câu đố Hằng ngày, Hệ số Nhân Xu khi thắng và cải thiện độ ổn định.",
+  "hi": "संस्करण 1.1.8: स्ट्रीक माइलस्टोन के साथ दैनिक लॉगिन पुरस्कार, दैनिक पहेलियों में मासिक क्राउन और आर्काइव अनलॉक, जीत कॉइन गुणक और बेहतर स्थिरता सुधार जोड़े गए।",
+  "sv": "Version 1.1.8: Lade till dagliga inloggningsbelöningar med svitmilstolpar, månadskronor och arkivupplåsning i dagliga pussel, en vinstmyntmultiplikator samt stabilitetsförbättringar."
 };
 
 // Google Play release notes for ${VERSION} (≤500 characters).
 const PLAY_NOTES = {
-  "en": "Version 1.1.7: Added support for 10 new languages—Italian, Dutch, Polish, Turkish, Arabic, Indonesian, Thai, Vietnamese, Hindi, and Swedish—plus smoother performance and stability improvements.",
-  "he": "גרסה 1.1.7: הוספנו תמיכה ב-10 שפות חדשות – איטלקית, הולנדית, פולנית, טורקית, ערבית, אינדונזית, תאילנדית, וייטנאמית, הינדי ושוודית – לצד שיפורי ביצועים ויציבות.",
-  "ja": "バージョン1.1.7：新たに10言語（イタリア語、オランダ語、ポーランド語、トルコ語、アラビア語、インドネシア語、タイ語、ベトナム語、ヒンディー語、スウェーデン語）に対応し、動作の滑らかさと安定性を向上しました。",
-  "ko": "1.1.7 버전: 이탈리아어, 네덜란드어, 폴란드어, 튀르키예어, 아랍어, 인도네시아어, 태국어, 베트남어, 힌디어, 스웨덴어 등 10개 언어를 새로 지원하며, 성능과 안정성을 개선했습니다.",
-  "de": "Version 1.1.7: Unterstützung für 10 neue Sprachen – Italienisch, Niederländisch, Polnisch, Türkisch, Arabisch, Indonesisch, Thailändisch, Vietnamesisch, Hindi und Schwedisch – sowie Leistungs- und Stabilitätsverbesserungen.",
-  "fr": "Version 1.1.7 : Ajout de 10 nouvelles langues (italien, néerlandais, polonais, turc, arabe, indonésien, thaï, vietnamien, hindi et suédois), avec des améliorations de fluidité et de stabilité.",
-  "es": "Versión 1.1.7: Añadimos compatibilidad con 10 nuevos idiomas (italiano, neerlandés, polaco, turco, árabe, indonesio, tailandés, vietnamita, hindi y sueco), junto con mejoras de fluidez y estabilidad.",
-  "pt-BR": "Versão 1.1.7: Adicionamos suporte a 10 novos idiomas (italiano, holandês, polonês, turco, árabe, indonésio, tailandês, vietnamita, hindi e sueco), além de melhorias de desempenho e estabilidade.",
-  "zh-Hant-TW": "1.1.7 版本更新：新增支援 10 種語言——義大利文、荷蘭文、波蘭文、土耳其文、阿拉伯文、印尼文、泰文、越南文、印地文與瑞典文，並最佳化流暢度與整體穩定性。",
-  "ru": "Версия 1.1.7: Добавлена поддержка 10 новых языков — итальянского, нидерландского, польского, турецкого, арабского, индонезийского, тайского, вьетнамского, хинди и шведского — а также повышены плавность и стабильность.",
-  "it": "Versione 1.1.7: Aggiunto il supporto per 10 nuove lingue (italiano, olandese, polacco, turco, arabo, indonesiano, thailandese, vietnamita, hindi e svedese) insieme a miglioramenti di fluidità e stabilità.",
-  "nl": "Versie 1.1.7: Ondersteuning toegevoegd voor 10 nieuwe talen – Italiaans, Nederlands, Pools, Turks, Arabisch, Indonesisch, Thais, Vietnamees, Hindi en Zweeds – plus soepelere prestaties en stabiliteitsverbeteringen.",
-  "pl": "Wersja 1.1.7: Dodano obsługę 10 nowych języków (włoskiego, niderlandzkiego, polskiego, tureckiego, arabskiego, indonezyjskiego, tajskiego, wietnamskiego, hindi i szwedzkiego) oraz poprawiono płynność i stabilność.",
-  "tr": "Sürüm 1.1.7: 10 yeni dil desteği eklendi (İtalyanca, Felemenkçe, Lehçe, Türkçe, Arapça, Endonezce, Tayca, Vietnamca, Hintçe ve İsveççe) ve daha akıcı performans ile kararlılık iyileştirmeleri yapıldı.",
-  "ar": "الإصدار 1.1.7: أضفنا دعم 10 لغات جديدة (الإيطالية، الهولندية، البولندية، التركية، العربية، الإندونيسية، التايلاندية، الفيتنامية، الهندية، والسويدية) مع تحسينات في الأداء والاستقرار.",
-  "id": "Versi 1.1.7: Menambahkan dukungan untuk 10 bahasa baru—Italia, Belanda, Polandia, Turki, Arab, Indonesia, Thailand, Vietnam, Hindi, dan Swedia—serta peningkatan kelancaran performa dan stabilitas.",
-  "th": "เวอร์ชัน 1.1.7: เพิ่มการรองรับ 10 ภาษาใหม่ ได้แก่ อิตาลี ดัตช์ โปแลนด์ ตุรกี อาหรับ อินโดนีเซีย ไทย เวียดนาม ฮินดี และสวีเดน พร้อมปรับปรุงความลื่นไหลและความเสถียรให้ดียิ่งขึ้น",
-  "vi": "Phiên bản 1.1.7: Bổ sung hỗ trợ 10 ngôn ngữ mới (Ý, Hà Lan, Ba Lan, Thổ Nhĩ Kỳ, Ả Rập, Indonesia, Thái, Việt, Hindi và Thụy Điển) cùng các cải tiến giúp hiệu năng mượt mà và ổn định hơn.",
-  "hi": "संस्करण 1.1.7: 10 नई भाषाओं (इतालवी, डच, पोलिश, तुर्की, अरबी, इंडोनेशियाई, थाई, वियतनामी, हिंदी और स्वीडिश) का समर्थन जोड़ा गया, साथ ही बेहतर प्रदर्शन और स्थिरता में सुधार किए गए।",
-  "sv": "Version 1.1.7: Lade till stöd för 10 nya språk – italienska, nederländska, polska, turkiska, arabiska, indonesiska, thailändska, vietnamesiska, hindi och svenska – samt smidigare prestanda och stabilitetsförbättringar."
+  "en": "Version 1.1.8: Added Daily Login Rewards with streak milestones, Monthly Crowns and Archive Unlock in Daily Puzzles, a Win Coin Multiplier, and smoother gameplay and stability improvements.",
+  "he": "גרסה 1.1.8: הוספנו פרסי התחברות יומיים ואבני דרך לרצף, כתרים חודשיים ופתיחת ארכיון באתגר היומי, מכפיל מטבעות בניצחון, ושיפורי ביצועים ויציבות.",
+  "ja": "バージョン1.1.8：デイリーログイン報酬と連続記録マイルストーン、デイリーパズルの月間クラウンとアーカイブ解放、勝利コイン倍率機能を追加し、快適さと安定性を向上しました。",
+  "ko": "1.1.8 버전: 일일 출석 보상 및 연속 달성 마일스톤, 일일 퍼즐 월간 크라운 및 아카이브 잠금 해제, 승리 코인 배율 기능을 추가하고 안정성을 개선했습니다.",
+  "de": "Version 1.1.8: Tägliche Login-Belohnungen mit Serien-Meilensteinen, Monatskronen und Archiv-Freischaltung im Tagesrätsel, ein Gewinn-Münzmultiplikator sowie Stabilitätsverbesserungen.",
+  "fr": "Version 1.1.8 : Ajout des récompenses de connexion quotidiennes avec paliers de série, des couronnes mensuelles et de l’archive du défi quotidien, d’un multiplicateur de pièces, et d’améliorations de stabilité.",
+  "es": "Versión 1.1.8: Añadimos recompensas diarias por inicio de sesión con hitos de racha, coronas mensuales y archivo en el reto diario, multiplicador de monedas al ganar y mejoras de estabilidad.",
+  "pt-BR": "Versão 1.1.8: Adicionamos recompensas diárias de login com marcos de sequência, coroas mensais e desbloqueio de arquivo no desafio diário, multiplicador de moedas na vitória e melhorias de estabilidade.",
+  "zh-Hant-TW": "1.1.8 版本更新：新增每日登入獎勵與連勝里程碑、每日謎題每月皇冠與歷屆關卡解鎖、過關金幣加倍條，並最佳化遊戲流暢度與穩定性。",
+  "ru": "Версия 1.1.8: Добавлены ежедневные награды за вход с этапами серии, ежемесячные короны и архив в ежедневных головоломках, множитель монет за победу и улучшения стабильности.",
+  "it": "Versione 1.1.8: Aggiunti premi giornalieri di accesso con traguardi di serie, corone mensili e sblocco archivio nelle sfide quotidiane, moltiplicatore monete alla vittoria e miglioramenti di stabilità.",
+  "nl": "Versie 1.1.8: Dagelijkse inlogbeloningen met reeksmijlpalen, maandkronen en archiefontgrendeling bij dagelijkse puzzels, een muntvermenigvuldiger bij winst en stabiliteitsverbeteringen.",
+  "pl": "Wersja 1.1.8: Dodano codzienne nagrody za logowanie z kamieniami milowymi serii, miesięczne korony i odblokowanie archiwum w codziennych wyzwaniach, mnożnik monet za wygraną oraz poprawki stabilności.",
+  "tr": "Sürüm 1.1.8: Seri dönüm noktalarıyla Günlük Giriş Ödülleri, Günlük Bulmacalarda Aylık Taçlar ve Arşiv Kilidi Açma, Kazanma Altın Çarpanı ve kararlılık iyileştirmeleri eklendi.",
+  "ar": "الإصدار 1.1.8: أضفنا مكافآت تسجيل الدخول اليومي مع محطات السلسلة، والتيجان الشهرية وفتح الأرشيف في الألغاز اليومية، ومضاعف عملات الفوز، مع تحسينات في الأداء والاستقرار.",
+  "id": "Versi 1.1.8: Menambahkan Hadiah Login Harian dengan pencapaian beruntun, Mahkota Bulanan dan buka arsip di Teka-teki Harian, Pengganda Koin Kemenangan, serta peningkatan stabilitas.",
+  "th": "เวอร์ชัน 1.1.8: เพิ่มรางวัลล็อกอินรายวันพร้อมเป้าหมายต่อเนื่อง มงกุฎประจำเดือนและการปลดล็อกคลังในปริศนารายวัน ตัวคูณเหรียญเมื่อชนะ และปรับปรุงความเสถียรให้ดียิ่งขึ้น",
+  "vi": "Phiên bản 1.1.8: Bổ sung Phần thưởng Đăng nhập Hằng ngày với mốc chuỗi thắng, Vương miện Tháng và mở khóa kho lưu trữ ở Câu đố Hằng ngày, Hệ số Nhân Xu khi thắng và cải thiện độ ổn định.",
+  "hi": "संस्करण 1.1.8: स्ट्रीक माइलस्टोन के साथ दैनिक लॉगिन पुरस्कार, दैनिक पहेलियों में मासिक क्राउन और आर्काइव अनलॉक, जीत कॉइन गुणक और बेहतर स्थिरता सुधार जोड़े गए।",
+  "sv": "Version 1.1.8: Lade till dagliga inloggningsbelöningar med svitmilstolpar, månadskronor och arkivupplåsning i dagliga pussel, en vinstmyntmultiplikator samt stabilitetsförbättringar."
 };
 
 const rows = [];

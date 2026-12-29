@@ -1,8 +1,8 @@
 class_name GetMoreDialog
 extends RefCounted
-## "Out of <booster>" dialog: buy a pack with coins, watch a video for one (only when a real ad
-## is loaded), or open the shop. In a rescue context it also offers the free ways forward
-## (rewind to the last solvable point, restart) so a player is never stuck behind a price.
+## "Out of <booster>" dialog: watch a video at the top (when loaded), buy a pack with coins,
+## or open the shop. In a rescue context it also offers the free ways forward (rewind to the
+## last solvable point, restart) so a player is never stuck behind a price.
 ##
 ## closed results: bought | ad_granted | shop | rewind | restart | dismiss
 
@@ -15,14 +15,18 @@ static func open(parent: Node, item: String, rescue_rewind: bool = false, rescue
 	balance.add_child(UIKit.texrect(ContentService.icon("coin"), Vector2(26, 26)))
 	balance.add_child(UIKit.label(LocalizationService.format_number(EconomyService.coins()), UITheme.FONT_H2, true, null, HORIZONTAL_ALIGNMENT_CENTER, false))
 	box.add_child(balance)
+	var pl := EconomyService.booster_placement(item)
+	var ad_qty := EconomyService.booster_ad_qty(item)
+	if AdsService.is_rewarded_ready(pl):
+		var ad := UIKit.button(t.call("watch_ad_plus", {"count": ad_qty}), "violet", "large")
+		ad.pressed.connect(func() -> void: _watch_ad(m, ad, item, pl, ad_qty))
+		box.add_child(ad)
+		var left := AdsService.placement_remaining_today(pl)
+		box.add_child(UIKit.label(t.call("ads_left_today", {"count": left}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		AdsService.load_rewarded(pl)
 	for qty in EconomyService.pack_sizes(item):
 		box.add_child(_buy_row(m, item, qty))
-	if AdsService.is_rewarded_ready("booster"):
-		var ad := UIKit.button(t.call("watch_ad_plus", {"count": int(EconomyService.rewarded_cfg("booster").get("item_qty", 1))}), "violet", "small")
-		ad.pressed.connect(func() -> void: _watch_ad(m, ad, item))
-		box.add_child(ad)
-	else:
-		AdsService.load_rewarded("booster")
 	m.add_content(box)
 	if rescue_rewind:
 		m.add_action(t.call("rewind_free"), "rewind", "green", "small")
@@ -57,12 +61,15 @@ static func _buy_row(m: ModalDialog, item: String, qty: int) -> Control:
 	return b
 
 
-static func _watch_ad(m: ModalDialog, ad: Button, item: String) -> void:
+static func _watch_ad(m: ModalDialog, ad: Button, item: String, pl: String, ad_qty: int) -> void:
 	ad.disabled = true
-	var gid := AdsService.next_grant_id("booster")
-	var on_result := func(placement: String, status: String) -> void:
-		if placement != "booster":
+	var gid := AdsService.next_grant_id(pl)
+	var holder := [Callable()]
+	holder[0] = func(placement: String, status: String) -> void:
+		if placement != pl:
 			return
+		if AdsService.rewarded_result.is_connected(holder[0]):
+			AdsService.rewarded_result.disconnect(holder[0])
 		if status == "granted":
 			if is_instance_valid(m):
 				m.close("ad_granted")
@@ -72,5 +79,8 @@ static func _watch_ad(m: ModalDialog, ad: Button, item: String) -> void:
 				ad.visible = false
 		elif is_instance_valid(ad):
 			ad.disabled = false
-	AdsService.rewarded_result.connect(on_result, CONNECT_ONE_SHOT)
-	AdsService.show_rewarded("booster", gid, EconomyService.grant.bind(gid, {item: int(EconomyService.rewarded_cfg("booster").get("item_qty", 1))}, "ad_booster"))
+	AdsService.rewarded_result.connect(holder[0])
+	m.tree_exiting.connect(func() -> void:
+		if AdsService.rewarded_result.is_connected(holder[0]):
+			AdsService.rewarded_result.disconnect(holder[0]))
+	AdsService.show_rewarded(pl, gid, EconomyService.grant.bind(gid, {item: ad_qty}, "ad_" + item))

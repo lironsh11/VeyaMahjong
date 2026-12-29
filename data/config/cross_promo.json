@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "id": "lishi_block",
+      "name": "LiShi Block",
+      "desc_key": "xpromo_block_desc",
+      "android_package": "com.lishiblock.game",
+      "ios_app_id": "6852797584",
+      "icon": "sparkle",
+      "accent": "#2BA882",
+      "reward_coins": 100,
+      "featured": true
+    },
+    {
+      "id": "lishi_jigsaw",
+      "name": "LiShi Jigsaw",
+      "desc_key": "xpromo_jigsaw_desc",
+      "android_package": "com.lishi.jigsaw",
+      "ios_app_id": "6852808790",
+      "icon": "collection",
+      "accent": "#7B5CC4",
+      "reward_coins": 100,
+      "featured": true
+    },
+    {
+      "id": "garden_guardians",
+      "name": "Garden Guardians",
+      "desc_key": "xpromo_garden_desc",
+      "android_package": "com.gardenguardians.app",
+      "ios_app_id": "6771452043",
+      "icon": "star",
+      "accent": "#D99B26",
+      "reward_coins": 75,
+      "featured": false
+    },
+    {
+      "id": "catchi",
+      "name": "Catchi",
+      "desc_key": "xpromo_catchi_desc",
+      "android_package": "com.bylishi.catchi",
+      "ios_app_id": "6815731694",
+      "icon": "heart",
+      "accent": "#E05A7A",
+      "reward_coins": 75,
+      "featured": false
+    }
+  ]
+}

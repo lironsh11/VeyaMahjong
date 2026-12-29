@@ -5,6 +5,22 @@ extends Screen
 var _list: VBoxContainer
 
 
+func _ready() -> void:
+	super._ready()
+	if not CrossPromoService.promo_changed.is_connected(_on_promo_changed):
+		CrossPromoService.promo_changed.connect(_on_promo_changed)
+
+
+func _exit_tree() -> void:
+	if CrossPromoService.promo_changed.is_connected(_on_promo_changed):
+		CrossPromoService.promo_changed.disconnect(_on_promo_changed)
+
+
+func _on_promo_changed() -> void:
+	if is_inside_tree():
+		_rebuild.call_deferred()
+
+
 func build_background() -> void:
 	UIKit.fullscreen_bg(self, ContentService.screen_bg("settings", AccessibilityService.low_profile), 0.45, UITheme.IVORY)
 
@@ -19,6 +35,8 @@ func build() -> void:
 	_section(t("section_general"))
 	_language_row()
 	_notifications_row()
+	if CrossPromoService.enabled():
+		_more_games_row()
 
 	_section(t("section_sound"))
 	_toggle_row(t("music"), "music_on")
@@ -157,6 +175,15 @@ func _notifications_row() -> void:
 		AudioService.play("tap")
 		NotificationService.set_enabled(on))
 	_row(t("notif_setting_label"), cb, t("notif_setting_note"))
+
+
+func _more_games_row() -> void:
+	var n := CrossPromoService.unvisited_reward_count()
+	var btn_text := t("more_games_btn") if n <= 0 else "%s (%s)" % [t("more_games_btn"), LocalizationService.format_number(n)]
+	var b := UIKit.button(btn_text, "gold" if n > 0 else "cream", "small", func() -> void:
+		MoreGamesDialog.open(self, "settings"))
+	b.custom_minimum_size = Vector2(160, UITheme.TOUCH_MIN)
+	_row(t("more_games_title"), b, t("more_games_sub"))
 
 
 func _graphics_row() -> void:

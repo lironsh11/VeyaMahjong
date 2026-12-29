@@ -7,6 +7,7 @@ var _selected: String = ""
 var _month: Vector2i = Vector2i.ZERO   # (year, month)
 var _play_btn: Button
 var _status: Label
+var _ad_cb: Callable
 
 
 func _ready() -> void:
@@ -14,7 +15,23 @@ func _ready() -> void:
 	var parts := _selected.split("-")
 	_month = Vector2i(int(parts[0]), int(parts[1]))
 	super._ready()
-	DailyService.tasks_changed.connect(_on_relayout)
+	if not DailyService.tasks_changed.is_connected(_on_relayout):
+		DailyService.tasks_changed.connect(_on_relayout)
+	if not AdsService.availability_changed.is_connected(_on_relayout):
+		AdsService.availability_changed.connect(_on_relayout)
+	if not CrossPromoService.promo_changed.is_connected(_on_relayout):
+		CrossPromoService.promo_changed.connect(_on_relayout)
+
+
+func _exit_tree() -> void:
+	if DailyService.tasks_changed.is_connected(_on_relayout):
+		DailyService.tasks_changed.disconnect(_on_relayout)
+	if AdsService.availability_changed.is_connected(_on_relayout):
+		AdsService.availability_changed.disconnect(_on_relayout)
+	if CrossPromoService.promo_changed.is_connected(_on_relayout):
+		CrossPromoService.promo_changed.disconnect(_on_relayout)
+	if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+		AdsService.rewarded_result.disconnect(_ad_cb)
 
 
 func build_background() -> void:
@@ -28,9 +45,12 @@ func build() -> void:
 	var content := UIKit.vbox(12)
 	root.add_child(UIKit.scroll(content))
 	content.add_child(_today_card())
+	content.add_child(_streak_and_crown_card())
 	content.add_child(_calendar())
 	if FeatureFlags.enabled("daily_tasks_enabled"):
 		content.add_child(_tasks_card())
+	if CrossPromoService.enabled():
+		content.add_child(_cross_promo_card())
 	content.add_child(UIKit.label(t("daily_archive_note", {"count": DailyService.ARCHIVE_DAYS}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
 	root.add_child(UIKit.bottom_nav("daily"))
 
@@ -43,15 +63,136 @@ func _today_card() -> Control:
 	v.add_child(UIKit.label(t("daily_today") if is_today else t("daily_from_archive"), UITheme.FONT_SMALL, true, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UIKit.label(LocalizationService.format_date(_selected), UITheme.FONT_H2, true, null, HORIZONTAL_ALIGNMENT_CENTER))
 	var done := DailyService.is_completed(_selected)
-	_status = UIKit.label(t("daily_solved_status") if done else t("daily_unsolved_status"), UITheme.FONT_BODY, false, UITheme.GREEN.darkened(0.2) if done else UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER)
+	var locked := DailyService.needs_archive_unlock(_selected)
+	var status_text := t("daily_solved_status") if done else (t("daily_archive_locked_status") if locked else t("daily_unsolved_status"))
+	var status_color: Color = UITheme.GREEN.darkened(0.2) if done else (UITheme.VIOLET if locked else UITheme.text_soft())
+	_status = UIKit.label(status_text, UITheme.FONT_BODY, false, status_color, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(_status)
-	var active := GameState.active_session()
-	var resuming := str(active.get("key", "")) == "daily:" + _selected
-	var label := t("continue") if resuming else (t("play_again") if done else t("play"))
-	_play_btn = UIKit.button(label, "green", "large", _play)
-	v.add_child(_play_btn)
+	_play_btn = null
+	if locked:
+		if AdsService.is_rewarded_ready("rv_daily_archive"):
+			var ad_btn := UIKit.button(t("watch_ad_unlock_daily"), "violet", "large")
+			ad_btn.pressed.connect(func() -> void:
+				ad_btn.disabled = true
+				_watch_ad_unlock_archive(_selected))
+			v.add_child(ad_btn)
+		else:
+			AdsService.load_rewarded("rv_daily_archive")
+		var cost := EconomyService.reward("daily_archive_unlock_coins")
+		if cost <= 0:
+			cost = 50
+		v.add_child(UIKit.button(t("unlock_daily_coins", {"coins": cost}), "gold", "small", func() -> void:
+			if DailyService.unlock_archive_date(_selected, "coins"):
+				_play()
+			else:
+				Router.toast(t("not_enough_coins"))))
+	else:
+		var active := GameState.active_session()
+		var resuming := str(active.get("key", "")) == "daily:" + _selected
+		var label := t("continue") if resuming else (t("play_again") if done else t("play"))
+		_play_btn = UIKit.button(label, "green", "large", _play)
+		v.add_child(_play_btn)
 	if done:
 		v.add_child(UIKit.button(t("share"), "cream", "small", _share))
+	return p
+
+
+func _watch_ad_unlock_archive(date: String) -> void:
+	var gid := AdsService.next_grant_id("rv_daily_archive")
+	if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+		AdsService.rewarded_result.disconnect(_ad_cb)
+	_ad_cb = func(placement: String, status: String) -> void:
+		if placement != "rv_daily_archive":
+			return
+		if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+			AdsService.rewarded_result.disconnect(_ad_cb)
+		if not is_inside_tree():
+			return
+		if status == "granted":
+			if DailyService.unlock_archive_date(date, "ad", gid):
+				_selected = date
+				_play()
+				return
+		elif status != "not_completed":
+			Router.toast(t("ad_unavailable"))
+		_rebuild()
+	AdsService.rewarded_result.connect(_ad_cb)
+	AdsService.show_rewarded("rv_daily_archive", gid, Callable())
+
+
+func _streak_and_crown_card() -> Control:
+	var p := UIKit.panel("CardFlat")
+	var v := UIKit.vbox(8)
+	p.add_child(v)
+
+	# Daily Play Streak compact row
+	var dstreak := RetentionService.daily_play_streak()
+	var can_repair := RetentionService.can_repair_daily_streak()
+	var has_claim := RetentionService.has_claimable_daily_streak_milestone()
+	var s_row := UIKit.hbox(8)
+	s_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	s_row.add_child(StreakFlame.make(24.0, dstreak > 0))
+	var sl := UIKit.label(t("daily_streak_title", {"count": dstreak}), UITheme.FONT_BODY, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_row.add_child(sl)
+	var btn_color := "violet" if can_repair else ("gold" if has_claim else "cream")
+	var rewards_btn := UIKit.button(t("daily_streak_rewards_btn"), btn_color, "small", func() -> void:
+		var dlg := DailyRewardsDialog.open(self)
+		dlg.closed.connect(func(_r: String) -> void:
+			if is_inside_tree():
+				_rebuild()))
+	rewards_btn.custom_minimum_size = Vector2(0, 44)
+	s_row.add_child(rewards_btn)
+	v.add_child(s_row)
+
+	# Monthly Crown progress for the displayed calendar month
+	var done := DailyService.completed_in_month(_month.x, _month.y)
+	var next_target := DailyGenerator.days_in_month(_month.x, _month.y)
+	var all_claimed := true
+	for tier in DailyService.CROWN_TIERS:
+		var tid := str(tier.id)
+		if not DailyService.is_crown_claimed(_month.x, _month.y, tid):
+			next_target = DailyService.crown_target(_month.x, _month.y, tid)
+			all_claimed = false
+			break
+	var crown_hdr := UIKit.hbox(6)
+	crown_hdr.add_child(UIKit.texrect(ContentService.icon("star"), Vector2(22, 22)))
+	var ctitle := UIKit.label(t("monthly_crown_title", {"month": LocalizationService.month_title(_month.x, _month.y)}), UITheme.FONT_BODY, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false)
+	ctitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	crown_hdr.add_child(ctitle)
+	var prog_txt := t("monthly_crown_all_done") if all_claimed else t("monthly_crown_progress", {"done": done, "need": next_target})
+	crown_hdr.add_child(UIKit.label(prog_txt, UITheme.FONT_SMALL, true, UITheme.GREEN.darkened(0.2) if all_claimed else UITheme.text_soft(), HORIZONTAL_ALIGNMENT_RIGHT, false))
+	v.add_child(crown_hdr)
+
+	var bar := UIKit.progress_bar(mini(done, next_target), maxi(1, next_target), 12)
+	bar.theme_type_variation = "ProgressGreen"
+	v.add_child(bar)
+
+	var tiers_row := UIKit.hbox(6)
+	for tier in DailyService.CROWN_TIERS:
+		var tid := str(tier.id)
+		var target := DailyService.crown_target(_month.x, _month.y, tid)
+		var tier_name := t("crown_tier_" + tid)
+		if DailyService.is_crown_claimed(_month.x, _month.y, tid):
+			var c := UIKit.chip("%s ✓" % tier_name, "BadgeGreen")
+			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tiers_row.add_child(c)
+		elif DailyService.can_claim_crown(_month.x, _month.y, tid):
+			var cb := UIKit.button(t("monthly_crown_claim_tier", {"tier": tier_name}), "green", "small", func() -> void:
+				var rw := DailyService.claim_monthly_crown(_month.x, _month.y, tid)
+				if not rw.is_empty():
+					AudioService.play("reward")
+					AccessibilityService.haptic("win")
+					Router.toast(t("monthly_crown_claimed_toast", {"tier": tier_name}))
+					_rebuild())
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cb.custom_minimum_size = Vector2(0, 44)
+			tiers_row.add_child(cb)
+		else:
+			var c := UIKit.chip("%s (%s)" % [tier_name, LocalizationService.format_number(target)], "ChipCream")
+			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tiers_row.add_child(c)
+	v.add_child(tiers_row)
 	return p
 
 
@@ -59,15 +200,19 @@ func _play() -> void:
 	if not DailyService.is_playable(_selected):
 		Router.toast(t("daily_not_available"))
 		return
-	_play_btn.disabled = true
-	_status.text = t("daily_preparing")
+	if is_instance_valid(_play_btn):
+		_play_btn.disabled = true
+	if is_instance_valid(_status):
+		_status.text = t("daily_preparing")
 	var date := _selected
 	DailyService.request_board(date, func(L: Variant) -> void:
 		if not is_inside_tree():
 			return
 		if L == null:
-			_play_btn.disabled = false
-			_status.text = t("error_generic")
+			if is_instance_valid(_play_btn):
+				_play_btn.disabled = false
+			if is_instance_valid(_status):
+				_status.text = t("error_generic")
 			AnalyticsService.track("error_nonfatal", {"code": "daily_gen"})
 			return
 		Router.go("gameplay", {"mode": "daily", "date": date}))
@@ -200,4 +345,34 @@ func _tasks_card() -> Control:
 		if claim.disabled:
 			v.add_child(UIKit.label(t("tasks_claim_locked"), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UIKit.label(t("tasks_no_pressure"), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+	return p
+
+
+func _cross_promo_card() -> Control:
+	var p := UIKit.panel("CardFlat")
+	var v := UIKit.vbox(6)
+	p.add_child(v)
+	var featured := CrossPromoService.featured_house_app()
+	var unvisited := CrossPromoService.unvisited_reward_count()
+	if not featured.is_empty() and not has_meta("xpromo_imp"):
+		set_meta("xpromo_imp", true)
+		CrossPromoService.record_house_impression(str(featured.get("id", "")), "daily")
+	var row := UIKit.hbox(10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	if not featured.is_empty():
+		var disc := PanelContainer.new()
+		disc.custom_minimum_size = Vector2(44, 44)
+		disc.add_theme_stylebox_override("panel", UITheme.flat(Color(str(featured.get("accent", "#2BA882"))), 22, Color.TRANSPARENT, 0, 8))
+		disc.add_child(UIKit.texrect(ContentService.icon(str(featured.get("icon", "sparkle")), true), Vector2(24, 24)))
+		row.add_child(disc)
+		var col := UIKit.vbox(2)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(UIKit.label(str(featured.get("name", "")), UITheme.FONT_BODY, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false))
+		col.add_child(UIKit.label(t(str(featured.get("desc_key", ""))), UITheme.FONT_SMALL, false, UITheme.text_soft()))
+		row.add_child(col)
+	var btn := UIKit.button(t("more_games_btn"), "gold" if unvisited > 0 else "cream", "small", func() -> void:
+		MoreGamesDialog.open(self, "daily"))
+	btn.custom_minimum_size = Vector2(140, UITheme.TOUCH_MIN)
+	row.add_child(btn)
+	v.add_child(row)
 	return p

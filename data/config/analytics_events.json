@@ -62,6 +62,15 @@
     "no_ads_offer_accepted": {},
     "notification_permission_asked": {"level": "int"},
     "notification_permission_result": {"granted": "bool"},
-    "board_invite_shared": {"kind": "str"}
+    "board_invite_shared": {"kind": "str"},
+    "daily_streak_updated": {"count": "int"},
+    "daily_streak_milestone": {"days": "int", "run": "int"},
+    "daily_streak_repaired": {"count": "int", "method": "str"},
+    "win_streak_saved": {"count": "int"},
+    "daily_archive_unlocked": {"date": "str", "method": "str"},
+    "monthly_crown_claimed": {"month": "str", "tier": "str"},
+    "daily_login_doubled": {"day": "int", "cycle": "int"},
+    "cross_promo_clicked": {"app": "str", "placement": "str", "rewarded": "bool"},
+    "cross_promo_impression": {"app": "str", "placement": "str"}
   }
 }

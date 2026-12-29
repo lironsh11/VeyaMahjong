@@ -17,6 +17,14 @@ const ALBUM_PATH := "res://data/config/album.json"
 const STARS_PER_CHEST := 20
 const CHEST_BOOSTERS := ["hint", "shuffle", "undo", "extra_slot"]
 
+const DAILY_STREAK_MILESTONES := {
+	3: {"coins": 150, "hint": 1},
+	7: {"coins": 400, "shuffle": 1, "extra_slot": 1},
+	14: {"coins": 750, "hint": 2, "shuffle": 1},
+	30: {"coins": 1500, "hint": 3, "shuffle": 3, "extra_slot": 2},
+}
+const DAILY_STREAK_ORDER := [3, 7, 14, 30]
+
 const LOGIN_REWARDS: Array = [
 	{"coins": 100},
 	{"undo": 2},
@@ -112,6 +120,8 @@ func claim_login() -> Dictionary:
 	if not EconomyService.grant(gid, reward, "daily_login"):
 		return {}
 	r["login_last_day"] = cap
+	r["login_last_claimed_day_idx"] = day
+	r["login_last_claimed_cycle"] = cycle
 	if day >= LOGIN_REWARDS.size() - 1:
 		r["login_day"] = 0
 		r["login_cycle"] = cycle + 1
@@ -121,6 +131,190 @@ func claim_login() -> Dictionary:
 	GameState.save_now()
 	retention_changed.emit()
 	return {"day": day, "cycle": cycle, "reward": reward}
+
+
+func can_double_login_today() -> bool:
+	var cap := _cap_day()
+	var r := _ret()
+	return str(r.get("login_last_day", "")) == cap and str(r.get("login_doubled_day", "")) != cap
+
+
+func double_login_today(grant_id: String) -> Dictionary:
+	if grant_id == "" or not can_double_login_today():
+		return {}
+	var cap := _cap_day()
+	var r := _ret()
+	var fallback_idx := (login_day() - 1 + LOGIN_REWARDS.size()) % LOGIN_REWARDS.size()
+	var day_idx := clampi(int(r.get("login_last_claimed_day_idx", fallback_idx)), 0, LOGIN_REWARDS.size() - 1)
+	var cycle := int(r.get("login_last_claimed_cycle", login_cycle()))
+	var reward := login_reward_for(day_idx)
+	if not EconomyService.grant(grant_id, reward, "ad_login_double"):
+		return {}
+	r["login_doubled_day"] = cap
+	AnalyticsService.track("daily_login_doubled", {"day": day_idx + 1, "cycle": cycle})
+	GameState.save_now()
+	retention_changed.emit()
+	return reward
+
+
+func should_auto_open_daily_rewards() -> bool:
+	return GameState.highest_completed() >= 3 \
+		and (can_claim_login() or can_repair_daily_streak()) \
+		and str(_ret().get("login_popup_day", "")) != _cap_day()
+
+
+func mark_daily_rewards_auto_opened() -> void:
+	_ret()["login_popup_day"] = _cap_day()
+	GameState.request_save()
+
+
+# --- True Daily Play Streak -----------------------------------------------------------
+
+func _sync_daily_streak() -> void:
+	var r := _ret()
+	var cap := _cap_day()
+	var broken_day := str(r.get("daily_streak_broken_day", ""))
+	if broken_day != "" and broken_day != cap:
+		if str(r.get("daily_streak_last_day", "")) == broken_day:
+			r["daily_streak_run"] = int(r.get("daily_streak_run", 0)) + 1
+			r["daily_streak_claimed"] = []
+		r["daily_streak_broken_count"] = 0
+		r["daily_streak_broken_day"] = ""
+	var last := str(r.get("daily_streak_last_day", ""))
+	var cur := int(r.get("daily_streak", 0))
+	if last != "" and cur > 0 and DailyGenerator.is_valid_date(last):
+		var gap := DailyService.days_between(last, cap)
+		if gap == 2:
+			if cur >= 2:
+				r["daily_streak_broken_count"] = cur
+				r["daily_streak_broken_day"] = cap
+			r["daily_streak"] = 0
+		elif gap > 2:
+			r["daily_streak"] = 0
+			r["daily_streak_broken_count"] = 0
+			r["daily_streak_broken_day"] = ""
+
+
+func daily_play_streak() -> int:
+	_sync_daily_streak()
+	return int(_ret().get("daily_streak", 0))
+
+
+func daily_play_streak_best() -> int:
+	return int(_ret().get("daily_streak_best", 0))
+
+
+func record_daily_play() -> int:
+	_sync_daily_streak()
+	var r := _ret()
+	var d := _cap_day()
+	var last := str(r.get("daily_streak_last_day", ""))
+	if last == d:
+		return int(r.get("daily_streak", 0))
+	if last == "":
+		r["daily_streak"] = 1
+	elif DailyGenerator.is_valid_date(last) and DailyService.days_between(last, d) == 1:
+		r["daily_streak"] = int(r.get("daily_streak", 0)) + 1
+	else:
+		r["daily_streak"] = 1
+		if str(r.get("daily_streak_broken_day", "")) != d:
+			r["daily_streak_run"] = int(r.get("daily_streak_run", 0)) + 1
+			r["daily_streak_claimed"] = []
+	r["daily_streak_last_day"] = d
+	var cur := int(r.get("daily_streak", 0))
+	r["daily_streak_best"] = maxi(int(r.get("daily_streak_best", 0)), cur)
+	AnalyticsService.track("daily_streak_updated", {"count": cur})
+	GameState.request_save()
+	retention_changed.emit()
+	return cur
+
+
+func can_repair_daily_streak() -> bool:
+	_sync_daily_streak()
+	var r := _ret()
+	return int(r.get("daily_streak_broken_count", 0)) >= 2 and str(r.get("daily_streak_broken_day", "")) == _cap_day()
+
+
+func broken_daily_streak_count() -> int:
+	if not can_repair_daily_streak():
+		return 0
+	return int(_ret().get("daily_streak_broken_count", 0))
+
+
+func repair_daily_streak(method: String, grant_id: String = "") -> bool:
+	if not can_repair_daily_streak():
+		return false
+	if method == "coins":
+		var cost := EconomyService.reward("daily_streak_repair_coins")
+		if cost <= 0:
+			cost = 150
+		if not EconomyService.spend_coins(cost, "daily_streak_repair"):
+			return false
+	elif method == "ad":
+		if grant_id == "" or not EconomyService.grant(grant_id, {}, "daily_streak_repair"):
+			return false
+	else:
+		return false
+	var r := _ret()
+	var cap := _cap_day()
+	var broken := int(r.get("daily_streak_broken_count", 0))
+	var played_today := str(r.get("daily_streak_last_day", "")) == cap
+	r["daily_streak"] = broken + (1 if played_today else 0)
+	if not played_today:
+		r["daily_streak_last_day"] = DailyService.add_days(cap, -1)
+	r["daily_streak_broken_count"] = 0
+	r["daily_streak_broken_day"] = ""
+	var cur := int(r.get("daily_streak", 0))
+	r["daily_streak_best"] = maxi(int(r.get("daily_streak_best", 0)), cur)
+	AnalyticsService.track("daily_streak_repaired", {"count": cur, "method": method})
+	GameState.save_now()
+	retention_changed.emit()
+	return true
+
+
+func is_daily_streak_milestone_claimed(days: int) -> bool:
+	var claimed: Variant = _ret().get("daily_streak_claimed", [])
+	if typeof(claimed) != TYPE_ARRAY:
+		return false
+	for x in claimed:
+		if int(x) == days:
+			return true
+	return false
+
+
+func can_claim_daily_streak_milestone(days: int) -> bool:
+	if not DAILY_STREAK_MILESTONES.has(days):
+		return false
+	if daily_play_streak() < days:
+		return false
+	return not is_daily_streak_milestone_claimed(days)
+
+
+func has_claimable_daily_streak_milestone() -> bool:
+	for d in DAILY_STREAK_ORDER:
+		if can_claim_daily_streak_milestone(d):
+			return true
+	return false
+
+
+func claim_daily_streak_milestone(days: int) -> Dictionary:
+	if not can_claim_daily_streak_milestone(days):
+		return {}
+	var r := _ret()
+	var run := int(r.get("daily_streak_run", 0))
+	var reward: Dictionary = (DAILY_STREAK_MILESTONES[days] as Dictionary).duplicate()
+	var gid := "dstreak:%d:%d" % [run, days]
+	if not EconomyService.grant(gid, reward, "daily_streak"):
+		return {}
+	var claimed: Variant = r.get("daily_streak_claimed", [])
+	if typeof(claimed) != TYPE_ARRAY:
+		claimed = []
+		r["daily_streak_claimed"] = claimed
+	(claimed as Array).append(days)
+	AnalyticsService.track("daily_streak_milestone", {"days": days, "run": run})
+	GameState.save_now()
+	retention_changed.emit()
+	return reward
 
 
 # --- Lucky Blossom Spin ---------------------------------------------------------------

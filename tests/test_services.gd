@@ -368,8 +368,12 @@ func test_interstitial_policy() -> void:
 	_interstitial_ready_state()
 	check(not AdsService.can_show_interstitial_now("board", 20), "never mid-board")
 	check(AdsService.can_show_interstitial_now("level_complete_continue", 20), "allowed at natural break")
-	check(not AdsService.can_show_interstitial_now("level_complete_continue", 10), "none before level 11")
-	check(AdsService.can_show_interstitial_now("level_complete_continue", 11), "allowed from level 11")
+	check(AdsService.can_show_interstitial_now("level_complete_exit", 20), "allowed on exit from win")
+	check(not AdsService.can_show_interstitial_now("level_complete_continue", 5), "none before level 6")
+	check(AdsService.can_show_interstitial_now("level_complete_continue", 6), "allowed from level 6")
+	check(not AdsService.can_show_interstitial_now("daily_complete_exit", 0), "daily blocked before level 6 completed")
+	GameState.data.progress.completed["6"] = {"t": 0}
+	check(AdsService.can_show_interstitial_now("daily_complete_exit", 0), "daily allowed once highest_completed >= 6")
 	GameState.data.ads.levels_since_interstitial = 1
 	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "every 2 levels at most")
 	GameState.data.ads.levels_since_interstitial = 10
@@ -381,6 +385,56 @@ func test_interstitial_policy() -> void:
 	_interstitial_ready_state()
 	GameState.data.entitlements["remove_ads"] = {"state": "active"}
 	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "Remove Ads respected")
+	_reset()
+
+
+func test_win_multiplier_bar_zones_and_payout() -> void:
+	_reset()
+	check_eq(WinMultiplierBar.zone_index_for(0.05), 0)
+	check_eq(WinMultiplierBar.zone_index_for(0.30), 1)
+	check_eq(WinMultiplierBar.zone_index_for(0.50), 2)
+	check_eq(WinMultiplierBar.zone_index_for(0.70), 3)
+	check_eq(WinMultiplierBar.zone_index_for(0.95), 4)
+
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	# Reduced motion locks at index 1 (×3).
+	GameState.set_setting("reduced_motion", true)
+	var bar_rm := WinMultiplierBar.new()
+	root.add_child(bar_rm)
+	bar_rm.setup(20, "ad:win_double:rm")
+	check_eq(bar_rm.current_mult(), 3, "reduced motion locks on ×3")
+	root.remove_child(bar_rm)
+	bar_rm.free()
+	GameState.set_setting("reduced_motion", false)
+
+	# Verify ×2, ×3, ×5 idempotent extra coin payouts via MockAdProvider.
+	_ads_mock(MockAdProvider.Mode.FILL)
+	for pair in [[0.10, 2], [0.30, 3], [0.50, 5]]:
+		var pos: float = pair[0]
+		var expected_mult: int = pair[1]
+		AdsService.load_rewarded("win_double")
+		var c0 := EconomyService.coins()
+		var bar := WinMultiplierBar.new()
+		root.add_child(bar)
+		var base := 20
+		var gid := "ad:win_double:test:%d" % expected_mult
+		bar.setup(base, gid)
+		bar._pos = pos
+		bar._update_btn()
+		check_eq(bar.current_mult(), expected_mult)
+		var got := [0, 0]
+		bar.multiplied.connect(func(m: int, total: int) -> void:
+			got[0] = m
+			got[1] = total)
+		bar._on_pressed()
+		check_eq(got[0], expected_mult, "multiplied signal reports ×%d" % expected_mult)
+		check_eq(got[1], base * expected_mult, "total coins reported")
+		check_eq(EconomyService.coins(), c0 + base * (expected_mult - 1), "extra coins granted idempotently")
+		# Replay same grant_id cannot pay twice.
+		check(not EconomyService.grant(gid, {"coins": base * (expected_mult - 1)}, "ad_win_double"))
+		check_eq(EconomyService.coins(), c0 + base * (expected_mult - 1))
+		root.remove_child(bar)
+		bar.free()
 	_reset()
 
 
@@ -748,3 +802,92 @@ func test_board_in_progress_resumes_on_its_new_number() -> void:
 	if back != null:
 		check_eq(back.tray.size(), s.tray.size(), "same tray")
 		check_eq(back.state.remaining, s.state.remaining, "same tiles left")
+
+
+func test_win_streak_restore_roundtrip() -> void:
+	_reset()
+	for id in [1, 2, 3, 4]:
+		ProgressionService.start_attempt(id)
+		ProgressionService.complete_level(id, {"moves": 5, "hints": 0, "undos": 0, "fails": 0, "retry": 0})
+	check_eq(ProgressionService.streak_count(), 4)
+	var lost := ProgressionService.break_streak("fail")
+	check_eq(lost, 4)
+	check_eq(ProgressionService.streak_count(), 0)
+	ProgressionService.restore_streak(lost)
+	check_eq(ProgressionService.streak_count(), 4, "win streak restored")
+	check_eq(ProgressionService.streak_best(), 4)
+	check_eq(int(GameState.data.streak.run), 0, "run counter restored")
+	check(AnalyticsService.track("win_streak_saved", {"count": 4}))
+
+
+func test_daily_archive_unlock_and_monthly_crown() -> void:
+	_reset()
+	EconomyService._apply_start_grants()
+	DailyService.today_override = "2026-10-18"
+	check(DailyService.is_playable("2026-10-18") and not DailyService.needs_archive_unlock("2026-10-18"), "today free")
+	check(DailyService.is_playable("2026-10-10") and DailyService.needs_archive_unlock("2026-10-10"), "unplayed past needs unlock")
+
+	# Completed date is free.
+	GameState.data.daily.completed["2026-10-15"] = {"t": 0}
+	check(not DailyService.needs_archive_unlock("2026-10-15"), "completed date is free")
+
+	# Unlock via coins (insufficient then sufficient).
+	GameState.data.economy.coins = 10
+	check(not DailyService.unlock_archive_date("2026-10-10", "coins"), "insufficient coins refused")
+	GameState.data.economy.coins = 200
+	check(DailyService.unlock_archive_date("2026-10-10", "coins"))
+	check_eq(EconomyService.coins(), 150, "spent 50 coins")
+	check(not DailyService.needs_archive_unlock("2026-10-10"), "now unlocked")
+	check(DailyService.unlock_archive_date("2026-10-10", "coins"), "idempotent without charging again")
+	check_eq(EconomyService.coins(), 150)
+
+	# Unlock via RV idempotently.
+	check(not DailyService.unlock_archive_date("2026-10-11", "ad", ""), "empty grant id refused")
+	check(DailyService.unlock_archive_date("2026-10-11", "ad", "ad:rv_daily_archive:1"))
+	check(not DailyService.needs_archive_unlock("2026-10-11"))
+	check(not DailyService.unlock_archive_date("2026-10-12", "ad", "ad:rv_daily_archive:1"), "reused grant id refused")
+
+	# Remove Ads unlocks archive dates.
+	check(DailyService.needs_archive_unlock("2026-10-13"))
+	GameState.data.entitlements["remove_ads"] = {"state": "active"}
+	check(not DailyService.needs_archive_unlock("2026-10-13"), "Remove Ads unlocks archive")
+
+	# Monthly Crown progression and claims.
+	for day in range(1, 6):
+		GameState.data.daily.completed["2026-10-%02d" % day] = {"t": 0}
+	check_eq(DailyService.completed_in_month(2026, 10), 6) # 1..5 + 15
+	check(DailyService.can_claim_crown(2026, 10, "bronze"))
+	check(not DailyService.can_claim_crown(2026, 10, "silver"))
+	var c0 := EconomyService.coins()
+	var br := DailyService.claim_monthly_crown(2026, 10, "bronze")
+	check_eq(int(br.get("coins", 0)), 100)
+	check_eq(EconomyService.coins(), c0 + 100)
+	check(DailyService.is_crown_claimed(2026, 10, "bronze"))
+	check(DailyService.claim_monthly_crown(2026, 10, "bronze").is_empty(), "cannot claim bronze twice")
+
+	for day in range(6, 16):
+		GameState.data.daily.completed["2026-10-%02d" % day] = {"t": 0}
+	check(DailyService.can_claim_crown(2026, 10, "silver"))
+	var h0 := EconomyService.count("hint")
+	var si := DailyService.claim_monthly_crown(2026, 10, "silver")
+	check_eq(int(si.get("coins", 0)), 300)
+	check_eq(EconomyService.count("hint"), h0 + 1)
+
+	for day in range(16, 32):
+		GameState.data.daily.completed["2026-10-%02d" % day] = {"t": 0}
+	check_eq(DailyService.crown_target(2026, 10, "gold"), 31)
+	check(DailyService.can_claim_crown(2026, 10, "gold"))
+	var sh0 := EconomyService.count("shuffle")
+	var es0 := EconomyService.count("extra_slot")
+	var go := DailyService.claim_monthly_crown(2026, 10, "gold")
+	check_eq(int(go.get("coins", 0)), 750)
+	check_eq(EconomyService.count("shuffle"), sh0 + 2)
+	check_eq(EconomyService.count("extra_slot"), es0 + 1)
+
+	# Verify all Stage 2 analytics events validate cleanly.
+	check(AnalyticsService.track("daily_streak_updated", {"count": 3}))
+	check(AnalyticsService.track("daily_streak_milestone", {"days": 3, "run": 0}))
+	check(AnalyticsService.track("daily_streak_repaired", {"count": 4, "method": "coins"}))
+	check(AnalyticsService.track("daily_archive_unlocked", {"date": "2026-10-10", "method": "coins"}))
+	check(AnalyticsService.track("monthly_crown_claimed", {"month": "2026-10", "tier": "gold"}))
+	check(AnalyticsService.track("daily_login_doubled", {"day": 1, "cycle": 0}))

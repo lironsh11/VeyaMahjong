@@ -26,13 +26,17 @@ coin packs and a starter bundle are sold.
 |---|---|
 | Start pack (new players) | 300 coins, 3 Hints, 3 Shuffles, 5 Undos (`start_v1`) |
 | Welcome pack (players from before the economy) | 500 coins, 5 / 5 / 10 (`welcome_existing_v1`) + one-time explanation on Home |
-| First clear of a level | 20 coins (1-50), 30 (51-100), 40 (101-150), 50 (151-200), 60 (201-250), 70 (251-300); replays 0 |
+| First clear of a level | 20 coins (1-100), 30 (101-200), 40 (201-300), 50 (301-400), 60 (401-500), 70 (501-600); replays 0 |
 | World complete | 250 |
-| Daily puzzle / daily tasks | 50 / 75 |
+| Daily puzzle / daily tasks | 50 / 75 (archive unlock 50 coins or rewarded ad; streak repair 150 coins or rewarded ad) |
+| Harmony Flow / Golden Pair / Weekend Rush | +5/+10/+15 coins (combo 4/6/8) · +15 coins · +50% level first-clear coins (Fri–Sun) |
+| Star Chest / Garden Harvest | 150 coins every 20 stars · 3 coins per unlocked discovery/day |
 | Prices | Hint 120 (5 for 480) · Shuffle 150 (5 for 600) · Undo 60 (5 for 240) · Extra Slot 200 (5 for 800) |
 | Continue after a full tray ("send 3 tiles back") | 1st per board free, then 100, then 200 coins (`continue_costs`; the last price repeats) |
 | Extra Slot intro gift (everyone, once) | 2 Extra Slots (`intro_grants`: `extra_slot_intro_v1`) |
 | Win streak gifts (once per streak) | streak 5: 1 Hint · streak 7: 1 Shuffle (ledger id `streak:<run>:<n>`); streak 3+: new levels start with a free extra slot |
+| Jade Piggy Bank | +25 bonus coins per new level cleared (1,200 min to break, 3,000 cap) |
+| Free Undo / Free Rescue Shuffle | 1 free Undo per board (`free_undos_per_board`); 1 free rescue Shuffle per board up to level 9 (`free_rescue_shuffle_max_level`) |
 
 **Full tray:** the dialog always offers Undo (normal Undo rules), Try again and Home next to the
 continue, with no countdown and no ad gate. When coins are short, the continue button opens the
@@ -47,8 +51,8 @@ tiles stay where they are).
   booster is the default.
 
 **Free ways forward (never a paywall soft-lock):** restart; rewinding to the last proven-solvable
-point; one free rescue Shuffle per board when the board is proven stuck; the first continue
-after a full tray; the first 2 Undos of each board; a
+point; one free rescue Shuffle per board when the board is proven stuck (levels 1–9); the first continue
+after a full tray; the first Undo of each board; a
 Shuffle that fails costs nothing; a Hint is charged only when a useful pair is shown (not for "no
 pairs", a dead-end pair, or re-showing the same hint). The tutorial is free.
 
@@ -74,28 +78,49 @@ data once analytics is enabled.
 
 | App placement | Reward | Daily cap | LevelPlay ad unit (Meta placement behind it) |
 |---|---|---|---|
-| `win_double` | Doubles the level's coins (Win dialog) | 6 | `rewarded_bonus_coins` |
-| `booster` | +1 of the missing booster ("Out of …" dialog) | 5 | `rewarded_bonus_coins` |
+| `win_double` | Multiplies level coins via `WinMultiplierBar` (Win dialog) | 10 | `rewarded_bloom_bonus` |
+| `booster` | +1 of the missing booster (fallback) | 5 | `rewarded_bonus_coins` |
+| `rv_hint` | +1 Hint (toolbar / Out of Hints) | 8 | `rewarded_bonus_coins` |
+| `rv_shuffle` | +1 Shuffle (toolbar / rescue / Out of Shuffles) | 6 | `rewarded_bonus_coins` |
+| `rv_undo` | +2 Undos (toolbar / Out of Undos) | 8 | `rewarded_bonus_coins` |
+| `rv_extra_slot` | +1 Extra Slot (Out of Extra Slots) | 4 | `rewarded_bonus_coins` |
 | `shop_coins` | +60 coins (Shop) | 3 | `rewarded_bonus_coins` |
 | `bloom_bonus` | +1 LiShi Light (Bloom) | 1 | `rewarded_bloom_bonus` |
+| `tray_rescue` | Send 3 tiles back after full tray | 4 | `rewarded_bonus_coins` |
+| `pre_level_slot` | +1 Extra Slot before level start | 3 | `rewarded_bonus_coins` |
+| `lucky_spin` | Extra Lucky Blossom Spin | 3 | `rewarded_bonus_coins` |
+| `star_chest_double` | Doubles Star Chest coins | 3 | `rewarded_bloom_bonus` |
+| `rv_daily_archive` | Unlock a missed Daily Archive puzzle | 6 | `rewarded_bloom_bonus` |
+| `rv_streak_save` | Save a 3+ win streak on fail or repair daily streak | 3 | `rewarded_bonus_coins` |
+| `rv_login_double` | Double today's 7-Day Login gift | 1 | `rewarded_bloom_bonus` |
 
-The global cap is `rewarded_daily_cap` (12). A button appears **only** when a real ad has loaded,
+The global cap is `rewarded_daily_cap` (25). A button appears **only** when a real ad has loaded,
 so there are no fake buttons. A reward is granted once per grant id (tested).
 
 ## Interstitials ("balanced")
 
-Interstitials appear only when the player taps "Next level" after a win, and only when all of
-these hold:
-- From level 6 (`interstitial_first_level`).
+Interstitials appear only at natural post-board transitions (`level_complete_continue`,
+`level_complete_exit`, `daily_complete_exit`), and only when all of these hold:
+- From level 6 (`interstitial_first_level`; for daily exits, `max(level_id, highest_completed()) >= 6`).
 - At least 2 levels since the last one (`interstitial_min_levels_between`).
 - At least 90 s after any full-screen ad, rewarded included (`fullscreen_min_seconds_between`).
   App start counts as one.
 - Not right after a rewarded ad in the same level.
-- Not in the tutorial, not for Remove Ads owners, and within the daily cap
-  (`interstitial_daily_cap`, 6).
+- Not in the tutorial, not for Remove Ads or Bloom Pass VIP owners, and within the daily cap
+  (`interstitial_daily_cap`, 14).
 
 Progress and coins are saved before the ad. "Continue" always runs exactly once, guarded by a
 watchdog.
+
+### Remove Ads & Starter Bundle Merchandising (`NoAdsDialog`)
+
+- After the 1st interstitial (`interstitials_lifetime == 1`) and again on interstitial #3, #6, #12,
+  #18... (at most once per day via `no_ads_offer_last_day`), `AdsService._finish_interstitial` sets
+  `first_interstitial_offer_pending = true`.
+- `HomeScreen` and `GameplayScreen` open `NoAdsDialog`, comparing the **Best Value** `starter_bundle`
+  (Remove Ads + 1,500 coins + boosters) alongside standalone `remove_ads`.
+- `HomeScreen` also displays a compact **No Ads** pill (`no_ads_btn`) in the top bar whenever the
+  store is ready and the player does not own `remove_ads` or active Bloom Pass VIP.
 
 ## Banner
 
@@ -134,10 +159,11 @@ follows the consent answer. Each dialog answer logs `ads_consent {status}`.
 | `banner_ads_enabled` | true | Bottom LevelPlay banner |
 | `rewarded_ads_enabled` | true | Rewarded placements |
 | `interstitials_enabled` | true | Interstitials |
-| `rewarded_daily_cap` | 12 | Global rewarded cap per day |
-| `interstitial_first_level` / `interstitial_min_levels_between` / `fullscreen_min_seconds_between` / `interstitial_daily_cap` | 6 / 2 / 90 / 6 | Interstitial pacing |
+| `rewarded_daily_cap` | 25 | Global rewarded cap per day |
+| `interstitial_first_level` / `interstitial_min_levels_between` / `fullscreen_min_seconds_between` / `interstitial_daily_cap` | 6 / 2 / 90 / 14 | Interstitial pacing |
 | `ads_allow_unset_consent` | false | Internal test builds only |
 | `shop_enabled` | true | Shop tab |
+| `cross_promo_enabled` | true | Sister-game cross-promotion placements and `MoreGamesDialog` |
 | `qa_mock_services` | false | Debug builds only: QA mock ad/store providers |
 
 ## Ads: native integration (LevelPlay, Android + iOS)
@@ -167,9 +193,20 @@ Catalogue (`data/config/products.json`):
 | `theme_bundle` | non-consumable | `theme_bundle` (Sakura, Ocean, Nocturne themes) | - |
 | `coins_s` / `coins_m` / `coins_l` | consumable | 1,200 / 3,500 / 8,000 coins | $1.99 / $4.99 / $9.99 |
 | `starter_bundle` | non-consumable, one-time | `remove_ads` + 1,500 coins, 5 Hints, 5 Shuffles, 10 Undos | $4.99 |
+| `piggy_bank` | consumable | Breaks Jade Piggy Bank (1,200–3,000 coins) | ~$2.99 |
+| `bloom_pass` | consumable (monthly) | Bloom Pass VIP track + ad-free play for the active calendar month | ~$4.99 |
 
-The starter bundle is offered from level 5 and hidden once Remove Ads is owned. Platform ids are
+The starter bundle is offered in the Shop from level 2 (`starter_bundle_min_level`) and in
+`NoAdsDialog`, and hidden once Remove Ads is owned. Platform ids are
 empty until the owner creates the products (empty = hidden). Prices come only from the store.
+
+## Cross-Promotion Engine (`data/config/cross_promo.json`, `CrossPromoService`, `MoreGamesDialog`)
+
+- Showcases sister games (`LiShi Block`, `LiShi Jigsaw`, `Garden Guardians`, `Catchi`) in `ShopScreen`,
+  `DailyScreen`, and `SettingsScreen`, opening `MoreGamesDialog` with UTM/campaign store links.
+- Grants a policy-safe one-time visit bonus (`xpromo:<app_id>`) for opening the store page (never gated
+  on install).
+- Tracks `cross_promo_impression` and `cross_promo_clicked` analytics events.
 
 **Ledger:**
 - Non-consumables use `GameState.data.entitlements` plus `processed_transactions`.

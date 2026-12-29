@@ -47,6 +47,8 @@ func _ready() -> void:
 	set_meta("banner_suppressed", true)
 	super._ready()
 	EconomyService.inventory_changed.connect(_on_inventory_changed)
+	if not AdsService.availability_changed.is_connected(_refresh_badges):
+		AdsService.availability_changed.connect(_refresh_badges)
 	if _counts_for_ads():
 		AdsService.on_level_started()
 	controller.start_clock()
@@ -346,17 +348,19 @@ func _refresh_badges() -> void:
 		for b in [_btn_shuffle, _btn_hint, _btn_undo]:
 			UIKit.set_tool_badge(b, "", "")
 		return
-	_set_count_badge(_btn_hint, EconomyService.count("hint"))
-	_set_count_badge(_btn_shuffle, EconomyService.count("shuffle"))
+	_set_count_badge(_btn_hint, EconomyService.count("hint"), "hint")
+	_set_count_badge(_btn_shuffle, EconomyService.count("shuffle"), "shuffle")
 	if AssistPolicy.free_undos_left(session.assists, EconomyService.free_undos_per_board()) > 0:
 		UIKit.set_tool_badge(_btn_undo, t("badge_free"), "BadgeGreen")
 	else:
-		_set_count_badge(_btn_undo, EconomyService.count("undo"))
+		_set_count_badge(_btn_undo, EconomyService.count("undo"), "undo")
 
 
-func _set_count_badge(b: Button, n: int) -> void:
+func _set_count_badge(b: Button, n: int, item: String = "") -> void:
 	if n > 0:
 		UIKit.set_tool_badge(b, LocalizationService.format_number(n), "BadgeGold")
+	elif item != "" and AdsService.is_rewarded_ready(EconomyService.booster_placement(item)):
+		UIKit.set_tool_badge(b, t("badge_ad"), "ChipEmerald")
 	else:
 		UIKit.set_tool_badge(b, "+", "BadgeRed")
 
@@ -369,10 +373,16 @@ func _exit_tree() -> void:
 	_stop_auto_finish()
 	if EconomyService.inventory_changed.is_connected(_on_inventory_changed):
 		EconomyService.inventory_changed.disconnect(_on_inventory_changed)
+	if AdsService.availability_changed.is_connected(_refresh_badges):
+		AdsService.availability_changed.disconnect(_refresh_badges)
 	if AdsService.rewarded_result.is_connected(_on_tray_rescue_ad_result):
 		AdsService.rewarded_result.disconnect(_on_tray_rescue_ad_result)
 	if AdsService.rewarded_result.is_connected(_on_pre_level_slot_ad_result):
 		AdsService.rewarded_result.disconnect(_on_pre_level_slot_ad_result)
+	if AdsService.rewarded_result.is_connected(_on_rescue_shuffle_ad_result):
+		AdsService.rewarded_result.disconnect(_on_rescue_shuffle_ad_result)
+	if AdsService.rewarded_result.is_connected(_on_streak_save_ad_result):
+		AdsService.rewarded_result.disconnect(_on_streak_save_ad_result)
 	if has_meta("banner_suppressed"):
 		remove_meta("banner_suppressed")
 		AdsService.set_banner_suppressed(false)
@@ -458,7 +468,7 @@ func _on_shuffle_pressed() -> void:
 
 
 func _shuffle_cost() -> Dictionary:
-	return AssistPolicy.shuffle_cost(session.assists, EconomyService.free_rescue_shuffles_per_board(), controller.dead_known, EconomyService.count("shuffle"), _economy_on())
+	return AssistPolicy.shuffle_cost(session.assists, EconomyService.free_rescue_shuffles_for_level(level.id if mode == "level" else 1), controller.dead_known, EconomyService.count("shuffle"), _economy_on())
 
 
 func _try_shuffle(from_rescue: bool) -> void:
@@ -492,11 +502,21 @@ func _open_get_more(item: String, rescue: bool = false) -> void:
 	controller.stop_clock()
 	var can_rewind := rescue and session.checkpoint < session.history.size()
 	var m := GetMoreDialog.open(self, item, can_rewind, rescue)
-	m.closed.connect(_on_get_more_closed)
+	m.closed.connect(_on_get_more_closed.bind(item, rescue))
 
 
-func _on_get_more_closed(r: String) -> void:
+func _on_get_more_closed(r: String, item: String = "", rescue: bool = false) -> void:
 	match r:
+		"ad_granted", "bought":
+			controller.start_clock()
+			_refresh_badges()
+			match item:
+				"hint":
+					_on_hint_pressed()
+				"shuffle":
+					_try_shuffle(rescue)
+				"undo":
+					_on_undo_pressed()
 		"shop":
 			_open_shop()
 		"rewind":
@@ -648,6 +668,11 @@ func _open_fail() -> void:
 	var m := ModalDialog.open(self, t("tray_full_title"), t("tray_full_body"), false)
 	if has_meta("streak_lost"):
 		m.add_content(_streak_warning(t("streak_lost", {"count": int(get_meta("streak_lost"))})))
+	if has_meta("streak_lost") and int(get_meta("streak_lost")) >= 3 and int(session.assists.get("streak_saved", 0)) == 0:
+		if AdsService.is_rewarded_ready("rv_streak_save"):
+			m.add_action(t("watch_ad_save_streak", {"count": int(get_meta("streak_lost"))}), "save_streak_ad", "violet")
+		else:
+			AdsService.load_rewarded("rv_streak_save")
 	var cc := AssistPolicy.continue_cost(session.assists, EconomyService.continue_costs(), EconomyService.coins(), _economy_on())
 	# An owned Extra Slot keeps every tile where it is: offered first when there is one.
 	if session.capacity < GameSession.MAX_CAPACITY and (not _economy_on() or EconomyService.count("extra_slot") > 0):
@@ -693,6 +718,8 @@ func _on_fail_closed(r: String, cc: Dictionary) -> void:
 			controller.start_clock()
 		"send_back_ad":
 			_watch_ad_tray_rescue()
+		"save_streak_ad":
+			_watch_ad_streak_save()
 		"send_back":
 			if not cc.free and not EconomyService.spend_coins(int(cc.coins), "continue"):
 				_open_fail()
@@ -737,6 +764,40 @@ func _on_tray_rescue_ad_result(placement: String, status: String) -> void:
 		session.assists["ad_rescues_used"] = 1
 		controller.save()
 		_track("ad_rescue_completed", {"level": level.id})
+		controller.start_clock()
+		_refresh_hud()
+	else:
+		if status != "not_completed":
+			Router.toast(t("ad_unavailable"))
+		_open_fail()
+
+
+func _watch_ad_streak_save() -> void:
+	var gid := AdsService.next_grant_id("rv_streak_save")
+	if not AdsService.rewarded_result.is_connected(_on_streak_save_ad_result):
+		AdsService.rewarded_result.connect(_on_streak_save_ad_result)
+	AdsService.show_rewarded("rv_streak_save", gid, Callable())
+
+
+func _on_streak_save_ad_result(placement: String, status: String) -> void:
+	if placement != "rv_streak_save":
+		return
+	if AdsService.rewarded_result.is_connected(_on_streak_save_ad_result):
+		AdsService.rewarded_result.disconnect(_on_streak_save_ad_result)
+	if not is_inside_tree():
+		return
+	if status == "granted":
+		var lost := int(get_meta("streak_lost", 0))
+		if lost > 0:
+			ProgressionService.restore_streak(lost)
+			remove_meta("streak_lost")
+		session.assists["streak_saved"] = 1
+		controller.send_back(SEND_BACK)
+		controller.save()
+		if is_instance_valid(_hud_streak):
+			_hud_streak.visible = true
+		if lost > 0:
+			_track("win_streak_saved", {"count": lost})
 		controller.start_clock()
 		_refresh_hud()
 	else:
@@ -840,8 +901,8 @@ func _on_pre_level_slot_ad_result(placement: String, status: String) -> void:
 
 
 func _open_rescue(no_moves: bool) -> void:
-	## Free ways forward first: the free rescue shuffle (board proven stuck), then rewinding to
-	## the last solvable point; paid helpers after; restart always.
+	## Free rescue shuffle when eligible, or Watch Ad / Buy Shuffle as primary CTA; rewind &
+	## restart always remain available below.
 	var title := t("no_moves") if no_moves else t("stuck_title")
 	var m := ModalDialog.open(self, title, t("rescue_body"))
 	var sc := _shuffle_cost()
@@ -849,10 +910,15 @@ func _open_rescue(no_moves: bool) -> void:
 		m.add_action(t("shuffle_free"), "shuffle", "green")
 	elif sc.allowed:
 		m.add_action("%s (%s)" % [t("shuffle"), LocalizationService.format_number(EconomyService.count("shuffle"))], "shuffle", "green")
-	if session.checkpoint < session.history.size():
-		m.add_action(t("rewind_free"), "rewind", "green" if not sc.allowed else "cream", "small")
-	if not sc.allowed:
+	else:
+		var sh_pl := EconomyService.booster_placement("shuffle")
+		if AdsService.is_rewarded_ready(sh_pl):
+			m.add_action(t("watch_ad_shuffle"), "shuffle_ad", "violet")
+		else:
+			AdsService.load_rewarded(sh_pl)
 		m.add_action(t("get_shuffles"), "get_shuffle", "gold", "small")
+	if session.checkpoint < session.history.size():
+		m.add_action(t("rewind_free"), "rewind", "cream", "small")
 	if session.can_undo():
 		m.add_action(t("undo"), "undo", "cream", "small")
 	m.add_action(t("restart"), "restart", "cream", "small")
@@ -863,6 +929,8 @@ func _on_rescue_closed(r: String) -> void:
 	match r:
 		"shuffle":
 			_try_shuffle(true)
+		"shuffle_ad":
+			_watch_ad_rescue_shuffle()
 		"get_shuffle":
 			_open_get_more("shuffle", true)
 		"rewind":
@@ -871,6 +939,30 @@ func _on_rescue_closed(r: String) -> void:
 			_on_undo_pressed()
 		"restart":
 			_confirm_restart()
+
+
+func _watch_ad_rescue_shuffle() -> void:
+	var pl := EconomyService.booster_placement("shuffle")
+	var qty := EconomyService.booster_ad_qty("shuffle")
+	var gid := AdsService.next_grant_id(pl)
+	if not AdsService.rewarded_result.is_connected(_on_rescue_shuffle_ad_result):
+		AdsService.rewarded_result.connect(_on_rescue_shuffle_ad_result)
+	AdsService.show_rewarded(pl, gid, EconomyService.grant.bind(gid, {"shuffle": qty}, "ad_shuffle"))
+
+
+func _on_rescue_shuffle_ad_result(placement: String, status: String) -> void:
+	if placement != EconomyService.booster_placement("shuffle"):
+		return
+	if AdsService.rewarded_result.is_connected(_on_rescue_shuffle_ad_result):
+		AdsService.rewarded_result.disconnect(_on_rescue_shuffle_ad_result)
+	if not is_inside_tree():
+		return
+	if status == "granted":
+		_try_shuffle(true)
+	else:
+		if status != "not_completed":
+			Router.toast(t("ad_unavailable"))
+		_open_rescue(controller.dead_known)
 
 
 func _open_shuffle_failed() -> void:
@@ -910,6 +1002,7 @@ func _on_won() -> void:
 	# Progress is committed BEFORE any celebration so nothing can be lost.
 	if mode == "daily":
 		result = ProgressionService.complete_daily(date, stats)
+		AdsService.on_level_finished()
 		_track("daily_completed", {"date": date, "first_time": bool(result.first_time)})
 	else:
 		result = ProgressionService.complete_level(level.id, stats)
@@ -1045,11 +1138,13 @@ func _on_win_closed(r: String, result: Dictionary, _stats: Dictionary) -> void:
 			AdsService.show_interstitial("level_complete_continue", level.id,
 				Router.replace.bind("gameplay", {"mode": "level", "level": next_id}))
 		"daily":
-			Router.replace("daily")
+			AdsService.show_interstitial("daily_complete_exit", GameState.highest_completed(), Router.replace.bind("daily"))
 		"bloom":
-			Router.replace("bloom", {"world": str(result.discoveries[0].world)})
+			AdsService.show_interstitial("level_complete_exit", level.id, Router.replace.bind("bloom", {"world": str(result.discoveries[0].world)}))
 		_:
-			Router.reset_to("home")
+			var ctx := "daily_complete_exit" if mode == "daily" else "level_complete_exit"
+			var lid := GameState.highest_completed() if mode == "daily" else level.id
+			AdsService.show_interstitial(ctx, lid, Router.reset_to.bind("home"))
 
 
 func _open_rating_prompt(next_id: int) -> void:
@@ -1096,22 +1191,18 @@ func _maybe_open_no_ads_offer() -> void:
 		return
 	if IAPService.status != IAPService.Status.READY:
 		return
-	var price := IAPService.price_text("remove_ads")
-	if price == "":
+	if IAPService.price_text("remove_ads") == "" and IAPService.price_text("starter_bundle") == "":
 		return
 	GameState.data.ads["first_interstitial_offer_pending"] = false
 	GameState.data.ads["no_ads_offer_shown"] = true
+	GameState.data.ads["no_ads_offer_last_day"] = EconomyService.cap_day(Time.get_date_string_from_system(false))
+	GameState.data.ads["no_ads_offer_count"] = int(GameState.data.ads.get("no_ads_offer_count", 0)) + 1
 	GameState.save_now()
-	_track("no_ads_offer_shown")
 	controller.stop_clock()
-	var m := ModalDialog.open(self, t("no_ads_offer_title"), t("no_ads_offer_body"))
-	m.add_action(t("buy_for", {"price": price}), "buy", "gold")
-	m.add_action(t("not_now"), "later", "cream", "small")
-	m.closed.connect(func(r: String) -> void:
-		if r == "buy":
-			_track("no_ads_offer_accepted")
-			IAPService.purchase("remove_ads")
-		controller.start_clock())
+	var d := NoAdsDialog.open(self, "interstitial")
+	d.closed.connect(func(_r: String) -> void:
+		if is_instance_valid(controller):
+			controller.start_clock())
 
 
 func _add_stars(box: VBoxContainer, n: int) -> void:
@@ -1175,32 +1266,19 @@ func _add_coin_rows(box: VBoxContainer, result: Dictionary) -> void:
 	if bonus > 0:
 		box.add_child(UIKit.label(t("world_bonus", {"count": bonus}), UITheme.FONT_BODY, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
 	AudioService.play("coin")
-	# Optional: double the level's coins by watching a video (only when a real ad is loaded).
+	# Optional: animated multiplier bar (×2 / ×3 / ×5) by watching a video.
 	if not AdsService.is_rewarded_ready("win_double"):
 		AdsService.load_rewarded("win_double")
 		return
 	var key := ("daily:" + date) if mode == "daily" else ("level:%d" % level.id)
 	var gid := "ad:win_double:" + key
-	var dbl := UIKit.button(t("watch_ad_double"), "violet", "small")
-	box.add_child(dbl)
-	dbl.pressed.connect(func() -> void:
-		dbl.disabled = true
-		AdsService.rewarded_result.connect(func(placement: String, status: String) -> void:
-			if placement != "win_double":
-				return
-			if status == "granted":
-				if is_instance_valid(amount):
-					amount.text = t("coin_reward", {"count": coins * 2})
-				if is_instance_valid(dbl):
-					dbl.queue_free()
-				AudioService.play("coin")
-			elif is_instance_valid(dbl):
-				if status == "not_completed":
-					dbl.disabled = false
-				else:
-					dbl.visible = false
-					Router.toast(t("ad_unavailable")), CONNECT_ONE_SHOT)
-		AdsService.show_rewarded("win_double", gid, EconomyService.grant.bind(gid, {"coins": coins}, "ad_win_double")))
+	var bar := WinMultiplierBar.new()
+	bar.setup(coins, gid)
+	bar.multiplied.connect(func(_mult: int, total_coins: int) -> void:
+		if is_instance_valid(amount):
+			amount.text = t("coin_reward", {"count": total_coins})
+		AudioService.play("coin"))
+	box.add_child(bar)
 
 
 func on_back() -> bool:

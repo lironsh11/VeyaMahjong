@@ -145,7 +145,7 @@ func pop_modal(m: Node) -> void:
 
 
 func has_modal() -> bool:
-	_modals = _modals.filter(func(m: Node) -> bool: return is_instance_valid(m))
+	_modals = _modals.filter(func(m: Variant) -> bool: return is_instance_valid(m))
 	return not _modals.is_empty()
 
 

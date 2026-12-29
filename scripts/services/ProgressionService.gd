@@ -104,6 +104,7 @@ func complete_level(id: int, stats: Dictionary) -> Dictionary:
 		if golden_bonus > 0 and EconomyService.grant("golden:%d" % id, {"coins": golden_bonus}, "golden_pair"):
 			result["golden_bonus"] = golden_bonus
 	_count_board(stats)
+	RetentionService.record_daily_play()
 	GameState.save_now()
 	return result
 
@@ -165,6 +166,16 @@ func break_streak(reason: String) -> int:
 	return n
 
 
+func restore_streak(count: int) -> void:
+	if count <= 0:
+		return
+	var s := _streak()
+	s["count"] = count
+	s["best"] = maxi(int(s.get("best", 0)), count)
+	s["run"] = maxi(0, int(s.get("run", 0)) - 1)
+	GameState.save_now()
+
+
 func _record_streak_win(id: int, first: bool, stats: Dictionary) -> Dictionary:
 	## {"streak": count after this win (0 = not counted), "streak_gift": contents or {}}
 	var s := _streak()
@@ -203,6 +214,7 @@ func complete_daily(date: String, stats: Dictionary) -> Dictionary:
 			result["album_card"] = daily_card
 		SeasonPassService.add_points("daily:%s" % date, SeasonPassService.points_per_daily())
 	_count_board(stats)
+	RetentionService.record_daily_play()
 	GameState.save_now()
 	return result
 

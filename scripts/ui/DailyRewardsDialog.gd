@@ -24,12 +24,21 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 100
+	if not AdsService.availability_changed.is_connected(_on_ads_avail):
+		AdsService.availability_changed.connect(_on_ads_avail)
 	_rebuild()
 
 
 func _exit_tree() -> void:
+	if AdsService.availability_changed.is_connected(_on_ads_avail):
+		AdsService.availability_changed.disconnect(_on_ads_avail)
 	if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
 		AdsService.rewarded_result.disconnect(_ad_cb)
+
+
+func _on_ads_avail() -> void:
+	if is_inside_tree() and not _closing:
+		_rebuild.call_deferred()
 
 
 func _t(key: String, args: Dictionary = {}) -> String:
@@ -87,12 +96,117 @@ func _rebuild() -> void:
 	_body_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_body_box)
 
+	_build_daily_streak_section()
 	_build_login_section()
 	_build_spin_section()
 
 	var close_btn := UIKit.button(_t("ok"), "cream", "small", try_dismiss)
 	outer.add_child(close_btn)
 	UIKit.focus_initial.call_deferred(close_btn)
+
+
+func _build_daily_streak_section() -> void:
+	var streak := RetentionService.daily_play_streak()
+	var best := RetentionService.daily_play_streak_best()
+	var card := UIKit.panel("CardFlat")
+	var v := UIKit.vbox(8)
+	card.add_child(v)
+
+	var hdr := UIKit.hbox(6)
+	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr.add_child(StreakFlame.make(28.0, streak > 0))
+	hdr.add_child(UIKit.label(_t("daily_streak_title", {"count": streak}), UITheme.FONT_BODY, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
+	if best > 0:
+		hdr.add_child(UIKit.chip(_t("daily_streak_best", {"count": best}), "ChipCream"))
+	v.add_child(hdr)
+
+	if RetentionService.can_repair_daily_streak():
+		var broken := RetentionService.broken_daily_streak_count()
+		var repair_panel := PanelContainer.new()
+		repair_panel.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.VIOLET, 0.12), 14, UITheme.VIOLET, 2, 8))
+		var rv := UIKit.vbox(6)
+		repair_panel.add_child(rv)
+		rv.add_child(UIKit.label(_t("daily_streak_broken_prompt", {"count": broken}), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER))
+		if AdsService.is_rewarded_ready("rv_streak_save"):
+			var ad_btn := UIKit.button(_t("daily_streak_repair_ad"), "violet", "small")
+			ad_btn.pressed.connect(func() -> void:
+				ad_btn.disabled = true
+				_watch_ad_repair_streak())
+			rv.add_child(ad_btn)
+		else:
+			AdsService.load_rewarded("rv_streak_save")
+		var cost := EconomyService.reward("daily_streak_repair_coins")
+		if cost <= 0:
+			cost = 150
+		rv.add_child(UIKit.button(_t("daily_streak_repair_coins", {"coins": cost}), "gold", "small", func() -> void:
+			if RetentionService.repair_daily_streak("coins"):
+				AudioService.play("reward")
+				AccessibilityService.haptic("win")
+				Router.toast(_t("daily_streak_repaired_toast"))
+				_rebuild()
+			else:
+				Router.toast(_t("not_enough_coins"))))
+		v.add_child(repair_panel)
+
+	var m_row := UIKit.hbox(6)
+	for d in RetentionService.DAILY_STREAK_ORDER:
+		var rw: Dictionary = RetentionService.DAILY_STREAK_MILESTONES[d]
+		var claimed := RetentionService.is_daily_streak_milestone_claimed(d)
+		var claimable := RetentionService.can_claim_daily_streak_milestone(d)
+		var cell := PanelContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var bg := Color(UITheme.GREEN, 0.14) if claimed else (Color(UITheme.GOLD, 0.28) if claimable else Color(UITheme.IVORY, 0.92))
+		var border := UITheme.GOLD if claimable else (UITheme.GREEN if claimed else Color("E8CFA0"))
+		cell.add_theme_stylebox_override("panel", UITheme.flat(bg, 12, border, 3 if claimable else 1, 6))
+		var cv := UIKit.vbox(3)
+		cv.alignment = BoxContainer.ALIGNMENT_CENTER
+		cell.add_child(cv)
+		cv.add_child(UIKit.label(_t("daily_streak_milestone_days", {"days": d}), UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
+		var rr := UIKit.hbox(3)
+		rr.alignment = BoxContainer.ALIGNMENT_CENTER
+		rr.add_child(UIKit.texrect(_reward_icon(rw), Vector2(18, 18)))
+		rr.add_child(UIKit.label(_reward_short_text(rw), UITheme.FONT_SMALL - 3, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
+		cv.add_child(rr)
+		if claimed:
+			cv.add_child(UIKit.chip(_t("claimed_short"), "BadgeGreen"))
+		elif claimable:
+			var cb := UIKit.button(_t("bloom_pass_claim"), "green", "small", func() -> void:
+				var got := RetentionService.claim_daily_streak_milestone(d)
+				if not got.is_empty():
+					AudioService.play("reward")
+					AccessibilityService.haptic("win")
+					Router.toast(_t("daily_streak_milestone_toast"))
+					_rebuild())
+			cb.custom_minimum_size = Vector2(0, 40)
+			cv.add_child(cb)
+		else:
+			cv.add_child(UIKit.label("%s/%s" % [LocalizationService.format_number(mini(streak, d)), LocalizationService.format_number(d)], UITheme.FONT_SMALL - 3, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER, false))
+		m_row.add_child(cell)
+	v.add_child(m_row)
+	_body_box.add_child(card)
+
+
+func _watch_ad_repair_streak() -> void:
+	var gid := AdsService.next_grant_id("rv_streak_save")
+	if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+		AdsService.rewarded_result.disconnect(_ad_cb)
+	_ad_cb = func(placement: String, status: String) -> void:
+		if placement != "rv_streak_save":
+			return
+		if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+			AdsService.rewarded_result.disconnect(_ad_cb)
+		if not is_inside_tree():
+			return
+		if status == "granted":
+			if RetentionService.repair_daily_streak("ad", gid):
+				AudioService.play("reward")
+				AccessibilityService.haptic("win")
+				Router.toast(_t("daily_streak_repaired_toast"))
+		elif status != "not_completed":
+			Router.toast(_t("ad_unavailable"))
+		_rebuild()
+	AdsService.rewarded_result.connect(_ad_cb)
+	AdsService.show_rewarded("rv_streak_save", gid, Callable())
 
 
 func _build_login_section() -> void:
@@ -112,6 +226,15 @@ func _build_login_section() -> void:
 	_body_box.add_child(_day_cell(6, cur, can_claim, all_done_cycle, true))
 
 	if can_claim:
+		if AdsService.is_rewarded_ready("rv_login_double"):
+			var dbl_btn := UIKit.button(_t("login_claim_double_ad"), "violet", "small")
+			dbl_btn.pressed.connect(func() -> void:
+				dbl_btn.disabled = true
+				RetentionService.claim_login()
+				_watch_ad_double_login())
+			_body_box.add_child(dbl_btn)
+		else:
+			AdsService.load_rewarded("rv_login_double")
 		var claim_btn := UIKit.button(_t("claim_reward"), "green", "small", func() -> void:
 			var res := RetentionService.claim_login()
 			if not res.is_empty():
@@ -121,6 +244,39 @@ func _build_login_section() -> void:
 		_body_box.add_child(claim_btn)
 	else:
 		_body_box.add_child(UIKit.label(_t("login_claimed_today"), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+		if RetentionService.can_double_login_today():
+			if AdsService.is_rewarded_ready("rv_login_double"):
+				var dbl_after := UIKit.button(_t("login_double_today_ad"), "violet", "small")
+				dbl_after.pressed.connect(func() -> void:
+					dbl_after.disabled = true
+					_watch_ad_double_login())
+				_body_box.add_child(dbl_after)
+			else:
+				AdsService.load_rewarded("rv_login_double")
+
+
+func _watch_ad_double_login() -> void:
+	var gid := AdsService.next_grant_id("rv_login_double")
+	if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+		AdsService.rewarded_result.disconnect(_ad_cb)
+	_ad_cb = func(placement: String, status: String) -> void:
+		if placement != "rv_login_double":
+			return
+		if _ad_cb.is_valid() and AdsService.rewarded_result.is_connected(_ad_cb):
+			AdsService.rewarded_result.disconnect(_ad_cb)
+		if not is_inside_tree():
+			return
+		if status == "granted":
+			var got := RetentionService.double_login_today(gid)
+			if not got.is_empty():
+				AudioService.play("reward")
+				AccessibilityService.haptic("win")
+				Router.toast(_t("login_doubled_toast"))
+		elif status != "not_completed":
+			Router.toast(_t("ad_unavailable"))
+		_rebuild()
+	AdsService.rewarded_result.connect(_ad_cb)
+	AdsService.show_rewarded("rv_login_double", gid, Callable())
 
 
 func _day_cell(day_idx: int, cur: int, can_claim: bool, all_done_cycle: bool, wide: bool = false) -> Control:

@@ -53,13 +53,15 @@ static func defaults() -> Dictionary:
 		"ads": {"reward_grants": [], "rewarded_day": "", "rewarded_count": 0, "rewarded_counts": {},
 			"placement_seq": {}, "last_fullscreen_unix": 0,
 			"interstitial_day": "", "interstitial_count": 0, "levels_since_interstitial": 0,
+			"interstitials_lifetime": 0, "no_ads_offer_last_day": "", "no_ads_offer_count": 0,
 			"no_ads_offer_shown": false, "first_interstitial_offer_pending": false},
 		# Coins and boosters. Balances start at zero; the start pack (and the one-time welcome
 		# pack for players from before the economy) is applied by EconomyService.grant().
 		"economy": {"coins": 0, "inv": {"hint": 0, "shuffle": 0, "undo": 0, "extra_slot": 0}, "ledger": {},
 			"legacy_player": false, "welcome_notice_pending": false, "clock_hw_day": "",
 			"piggy_coins": 0, "piggy_broken": 0, "consecutive_fails": 0},
-		"daily": {"completed": {}, "tasks_date": "", "task_stats": {}, "tasks_claimed": false},
+		"daily": {"completed": {}, "tasks_date": "", "task_stats": {}, "tasks_claimed": false,
+			"unlocked_archive": [], "monthly_crowns_claimed": []},
 		# Win streak: consecutive first-try wins of new levels (ProgressionService). `run`
 		# numbers each streak so milestone gifts are paid once per streak; `attempt` is the
 		# level whose fresh attempt is in progress (a second fresh start there is a retry).
@@ -76,6 +78,8 @@ static func defaults() -> Dictionary:
 			"login_day": 0,
 			"login_cycle": 0,
 			"login_last_day": "",
+			"login_popup_day": "",
+			"login_doubled_day": "",
 			"spin_day": "",
 			"spin_free_used": false,
 			"spin_ad_count": 0,
@@ -83,6 +87,13 @@ static func defaults() -> Dictionary:
 			"harvest_last_day": "",
 			"album_cards": [],
 			"album_sets_claimed": [],
+			"daily_streak": 0,
+			"daily_streak_best": 0,
+			"daily_streak_last_day": "",
+			"daily_streak_run": 0,
+			"daily_streak_broken_count": 0,
+			"daily_streak_broken_day": "",
+			"daily_streak_claimed": [],
 		},
 		"season_pass": {
 			"season": "",
@@ -101,6 +112,7 @@ static func defaults() -> Dictionary:
 		"settings": DEFAULT_SETTINGS.duplicate(),
 		"privacy": {"analytics_consent": "unset", "ads_consent": "unset", "notice_seen": false, "anon_id": ""},
 		"rating": {"prompted": 0, "rated": false, "last_level": 0},
+		"cross_promo": {"visited": [], "house_impressions": 0},
 		"stats": {"boards_completed": 0, "matches": 0, "hints": 0, "shuffles": 0, "undos": 0},
 	}
 

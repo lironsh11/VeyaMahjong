@@ -19,6 +19,7 @@ func _ready() -> void:
 	EconomyService.wallet_changed.connect(_refresh_boosters)
 	EconomyService.inventory_changed.connect(_on_inventory)
 	SeasonPassService.pass_changed.connect(_on_relayout)
+	CrossPromoService.promo_changed.connect(_on_relayout)
 	AnalyticsService.track("shop_opened", {"from": str(Router.params.get("from", "nav"))})
 
 
@@ -31,6 +32,7 @@ func _exit_tree() -> void:
 		[EconomyService.wallet_changed, _refresh_boosters],
 		[EconomyService.inventory_changed, _on_inventory],
 		[SeasonPassService.pass_changed, _on_relayout],
+		[CrossPromoService.promo_changed, _on_relayout],
 	]:
 		if pair[0].is_connected(pair[1]):
 			pair[0].disconnect(pair[1])
@@ -68,6 +70,8 @@ func build() -> void:
 		list.add_child(_free_coins_card())
 	else:
 		AdsService.load_rewarded("shop_coins")
+	if CrossPromoService.enabled():
+		list.add_child(_cross_promo_card())
 	list.add_child(_piggy_bank_card())
 	list.add_child(_bloom_pass_card())
 	list.add_child(_boosters_card())
@@ -362,4 +366,38 @@ func _bloom_pass_card() -> Control:
 			if not IAPService.purchase("bloom_pass"):
 				_busy = false
 				Router.toast(t("shop_error"))))
+	return p
+
+
+func _cross_promo_card() -> Control:
+	var p := UIKit.panel("CardFlat")
+	var v := UIKit.vbox(8)
+	p.add_child(v)
+	var featured := CrossPromoService.featured_house_app()
+	var unvisited := CrossPromoService.unvisited_reward_count()
+	if not featured.is_empty() and not has_meta("xpromo_imp"):
+		set_meta("xpromo_imp", true)
+		CrossPromoService.record_house_impression(str(featured.get("id", "")), "shop")
+	var hdr := UIKit.hbox(8)
+	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr.add_child(UIKit.label(t("more_games_title"), UITheme.FONT_H2, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
+	if unvisited > 0:
+		hdr.add_child(UIKit.chip("+%s" % LocalizationService.format_number(int(featured.get("reward_coins", 100))), "BadgeGold"))
+	v.add_child(hdr)
+	if not featured.is_empty():
+		var row := UIKit.hbox(10)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		var disc := PanelContainer.new()
+		disc.custom_minimum_size = Vector2(46, 46)
+		disc.add_theme_stylebox_override("panel", UITheme.flat(Color(str(featured.get("accent", "#2BA882"))), 23, Color.TRANSPARENT, 0, 8))
+		disc.add_child(UIKit.texrect(ContentService.icon(str(featured.get("icon", "sparkle")), true), Vector2(26, 26)))
+		row.add_child(disc)
+		var col := UIKit.vbox(2)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(UIKit.label(str(featured.get("name", "")), UITheme.FONT_BODY, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_LEFT, false))
+		col.add_child(UIKit.label(t(str(featured.get("desc_key", ""))), UITheme.FONT_SMALL, false, UITheme.text_soft()))
+		row.add_child(col)
+		v.add_child(row)
+	v.add_child(UIKit.button(t("more_games_btn"), "gold" if unvisited > 0 else "cream", "small", func() -> void:
+		MoreGamesDialog.open(self, "shop")))
 	return p

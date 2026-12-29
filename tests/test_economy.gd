@@ -153,8 +153,41 @@ func test_hint_counted_only_when_shown() -> void:
 
 func test_rewarded_phase1_placements_and_pacing() -> void:
 	_reset()
-	check_eq(FeatureFlags.get_int("interstitial_first_level"), 11, "D1 interstitial pacing starts at level 11")
+	check_eq(FeatureFlags.get_int("interstitial_first_level"), 6, "interstitial pacing starts at level 6")
+	check_eq(FeatureFlags.get_int("interstitial_daily_cap"), 14)
+	check_eq(FeatureFlags.get_int("rewarded_daily_cap"), 25)
 	check(EconomyService.rewarded_placements().has("tray_rescue"), "tray_rescue placement configured")
 	check_eq(int(EconomyService.rewarded_cfg("tray_rescue").get("daily_cap", 0)), 4)
 	check(EconomyService.rewarded_placements().has("pre_level_slot"), "pre_level_slot placement configured")
 	check_eq(int(EconomyService.rewarded_cfg("pre_level_slot").get("daily_cap", 0)), 3)
+
+
+func test_stage1_booster_rv_split_and_level_rescues() -> void:
+	_reset()
+	check_eq(EconomyService.free_undos_per_board(), 1, "1 free undo per board")
+	check_eq(EconomyService.free_rescue_shuffles_for_level(5), 1, "level 5 gets 1 free rescue shuffle")
+	check_eq(EconomyService.free_rescue_shuffles_for_level(9), 1, "level 9 still gets 1 free rescue shuffle")
+	check_eq(EconomyService.free_rescue_shuffles_for_level(12), 0, "level 10+ uses inventory or RV for rescue shuffle")
+	check_eq(EconomyService.free_rescue_shuffles_for_level(0), 0)
+	FeatureFlags.set_override("economy_enabled", false)
+	check_eq(EconomyService.free_rescue_shuffles_for_level(5), 0, "helpers_free -> 0")
+	FeatureFlags.clear_overrides()
+
+	check_eq(EconomyService.booster_placement("hint"), "rv_hint")
+	check_eq(EconomyService.booster_placement("shuffle"), "rv_shuffle")
+	check_eq(EconomyService.booster_placement("undo"), "rv_undo")
+	check_eq(EconomyService.booster_placement("extra_slot"), "rv_extra_slot")
+	check_eq(EconomyService.booster_placement("unknown_item"), "booster", "unknown falls back to booster")
+
+	check_eq(EconomyService.booster_ad_qty("hint"), 1)
+	check_eq(EconomyService.booster_ad_qty("shuffle"), 1)
+	check_eq(EconomyService.booster_ad_qty("undo"), 2, "rv_undo grants +2 undos")
+	check_eq(EconomyService.booster_ad_qty("extra_slot"), 1)
+
+	check_eq(EconomyService.ad_unit_for("win_double"), "rewarded_bloom_bonus")
+	check_eq(EconomyService.ad_unit_for("star_chest_double"), "rewarded_bloom_bonus")
+	check_eq(int(EconomyService.rewarded_cfg("win_double").get("daily_cap", 0)), 10)
+	check_eq(EconomyService.ad_unit_for("rv_hint"), "rewarded_bonus_coins")
+	check_eq(EconomyService.ad_unit_for("rv_shuffle"), "rewarded_bonus_coins")
+	check_eq(EconomyService.ad_unit_for("rv_undo"), "rewarded_bonus_coins")
+	check_eq(EconomyService.ad_unit_for("rv_extra_slot"), "rewarded_bonus_coins")
