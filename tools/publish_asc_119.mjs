@@ -146,7 +146,7 @@ if (SUBMIT) {
     const uploaded = b.attributes?.uploadedDate || '';
     return (
       b.attributes?.processingState === 'VALID' &&
-      uploaded >= MIN_UPLOAD_DATE &&
+      Date.parse(uploaded) >= Date.parse(MIN_UPLOAD_DATE) &&
       preVer === VERSION
     );
   });
