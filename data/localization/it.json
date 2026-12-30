@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Classifica",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Avanti al {pct}%",
+    "standing_ahead_short": "Indice {pct}%",
     "standing_harmony_pts": "{pts} pt Armonia",
     "standing_next_rival": "+{pts} pt per superare {name} (#{rank})",
     "standing_next_league": "#1! +{pts} pt per {league}",
     "standing_champion": "#1 Campione Gran Maestro!",
     "standing_promoted_badge": "Promozione!",
-    "standing_board_beat_pct": "Risolto in modo più pulito del {pct}% dei giocatori in questo livello!",
-    "standing_daily_beat_pct": "Risolto meglio del {pct}% dei giocatori oggi!",
+    "standing_board_beat_pct": "Soluzione pulita · {pct}% di maestria in questo livello!",
+    "standing_daily_beat_pct": "Soluzione pulita · {pct}% di maestria nella sfida di oggi!",
     "standing_div_locked_note": "Si sblocca a {pts} pt Armonia",
     "standing_play_climb": "Gioca livello {level} e sali",
     "standing_change_avatar": "Cambia emblema tessera",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Lega Giada",
     "standing_div_jade_short": "Giada",
     "standing_div_grandmaster": "Lega Gran Maestro",
-    "standing_div_grandmaster_short": "Maestro"
+    "standing_div_grandmaster_short": "Maestro",
+    "standing_offline_note": "Leghe offline · Classifica basata su riferimenti Armonia senza account"
   }
 }

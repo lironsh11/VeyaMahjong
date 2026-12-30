@@ -159,8 +159,8 @@ func test_signed_envelope_verification_anti_rollback_and_key_rotation() -> void:
 	_reset()
 	MonetizationConfig.platform_override = "android"
 	var cfg_url := MonetizationConfig.build_config_url("android")
-	check(cfg_url.contains("appVersion=1.1.9"), "config URL includes appVersion=1.1.9")
-	check(cfg_url.contains("build=22"), "config URL includes build=22")
+	check(cfg_url.contains("appVersion=1.1.10"), "config URL includes appVersion=1.1.10")
+	check(cfg_url.contains("build=23"), "config URL includes build=23")
 	check(cfg_url.contains("installationId=" + MonetizationConfig.anonymous_installation_id.uri_encode()), "config URL includes installationId")
 
 	# 1. Verify real captured production envelope with pinned key
@@ -489,7 +489,7 @@ func test_monetization_manifest_file_schema() -> void:
 	check_eq(str(m.get("appId", "")), "lishi-mahjong")
 	check_eq(str(m.get("platform", "")), "android")
 	check_eq(str(m.get("appVersion", "")), str(ProjectSettings.get_setting("application/config/version", "")))
-	check_eq(int(m.get("buildNumber", 0)), 22)
+	check_eq(int(m.get("buildNumber", 0)), 23)
 	check_eq(str(m.get("mediationSdkName", "")), "unity_levelplay")
 	check_eq(str(m.get("mediationSdkVersion", "")), "9.6.0")
 	var adapters: Array = m.get("installedAdapters", [])

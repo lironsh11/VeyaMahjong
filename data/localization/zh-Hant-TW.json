@@ -697,14 +697,14 @@
     "standing_open_table_btn": "排行榜",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "前 {pct}%",
-    "standing_ahead_short": "領先 {pct}%",
+    "standing_ahead_short": "指標 {pct}%",
     "standing_harmony_pts": "{pts} 和諧積分",
     "standing_next_rival": "再 +{pts} 分超越 {name}（#{rank}）",
     "standing_next_league": "第 1 名！再 +{pts} 分晉級{league}",
     "standing_champion": "第 1 名 · 宗師聯賽冠軍！",
     "standing_promoted_badge": "晉級聯賽！",
-    "standing_board_beat_pct": "本關表現優於 {pct}% 的玩家！",
-    "standing_daily_beat_pct": "今日表現優於 {pct}% 的玩家！",
+    "standing_board_beat_pct": "俐落過關 · 本關牌面熟練度 {pct}%！",
+    "standing_daily_beat_pct": "俐落過關 · 今日謎題熟練度 {pct}%！",
     "standing_div_locked_note": "累積 {pts} 和諧積分解鎖",
     "standing_play_climb": "挑戰第 {level} 關並提升排名",
     "standing_change_avatar": "更換牌面徽章",
@@ -722,6 +722,7 @@
     "standing_div_jade": "翡翠聯賽",
     "standing_div_jade_short": "翡翠",
     "standing_div_grandmaster": "宗師聯賽",
-    "standing_div_grandmaster_short": "宗師"
+    "standing_div_grandmaster_short": "宗師",
+    "standing_offline_note": "離線友善聯賽 · 依和諧積分基準計算排名，免註冊帳號"
   }
 }

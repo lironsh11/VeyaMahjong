@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Tabla",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Superas al {pct}%",
+    "standing_ahead_short": "Índice {pct}%",
     "standing_harmony_pts": "{pts} pts de Armonía",
     "standing_next_rival": "+{pts} pts para superar a {name} (#{rank})",
     "standing_next_league": "¡#1! +{pts} pts para {league}",
     "standing_champion": "¡#1 Campeón Gran Maestro!",
     "standing_promoted_badge": "¡Ascenso!",
-    "standing_board_beat_pct": "¡Resuelto más limpio que el {pct}% de los jugadores en este nivel!",
-    "standing_daily_beat_pct": "¡Resuelto mejor que el {pct}% de los jugadores hoy!",
+    "standing_board_beat_pct": "¡Resolución limpia · {pct}% de maestría en este nivel!",
+    "standing_daily_beat_pct": "¡Resolución limpia · {pct}% de maestría en el reto de hoy!",
     "standing_div_locked_note": "Se desbloquea con {pts} pts de Armonía",
     "standing_play_climb": "Jugar nivel {level} y subir",
     "standing_change_avatar": "Cambiar emblema de ficha",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Liga Jade",
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Liga Gran Maestro",
-    "standing_div_grandmaster_short": "Maestro"
+    "standing_div_grandmaster_short": "Maestro",
+    "standing_offline_note": "Ligas sin conexión · Clasificación según referencias de Armonía (sin cuenta)"
   }
 }

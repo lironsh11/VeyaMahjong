@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Topplista",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Topp {pct}%",
-    "standing_ahead_short": "Före {pct}%",
+    "standing_ahead_short": "Index {pct}%",
     "standing_harmony_pts": "{pts} harmonipoäng",
     "standing_next_rival": "+{pts} p för att passera {name} (#{rank})",
     "standing_next_league": "#1! +{pts} p till {league}",
     "standing_champion": "#1 Stormästarmästare!",
     "standing_promoted_badge": "Ny liga!",
-    "standing_board_beat_pct": "Löst renare än {pct}% av spelarna på denna nivå!",
-    "standing_daily_beat_pct": "Löst bättre än {pct}% av spelarna idag!",
+    "standing_board_beat_pct": "Rent löst · {pct}% brädmästerskap på denna nivå!",
+    "standing_daily_beat_pct": "Rent löst · {pct}% mästerskap på dagens pussel!",
     "standing_div_locked_note": "Låses upp vid {pts} harmonipoäng",
     "standing_play_climb": "Spela nivå {level} & klättra",
     "standing_change_avatar": "Byt brickemblem",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Jadeligan",
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Stormästarligan",
-    "standing_div_grandmaster_short": "Mästare"
+    "standing_div_grandmaster_short": "Mästare",
+    "standing_offline_note": "Offlineligor · Placering mot harmoniriktmärken utan konto"
   }
 }

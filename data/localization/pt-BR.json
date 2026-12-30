@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Ranking",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "À frente de {pct}%",
+    "standing_ahead_short": "Índice {pct}%",
     "standing_harmony_pts": "{pts} pts de Harmonia",
     "standing_next_rival": "+{pts} pts para passar {name} (#{rank})",
     "standing_next_league": "#1! +{pts} pts para {league}",
     "standing_champion": "#1 Campeão Grão-Mestre!",
     "standing_promoted_badge": "Subiu de Liga!",
-    "standing_board_beat_pct": "Resolvido melhor que {pct}% dos jogadores neste nível!",
-    "standing_daily_beat_pct": "Resolvido melhor que {pct}% dos jogadores hoje!",
+    "standing_board_beat_pct": "Solução limpa · {pct}% de maestria neste nível!",
+    "standing_daily_beat_pct": "Solução limpa · {pct}% de maestria no desafio de hoje!",
     "standing_div_locked_note": "Desbloqueia com {pts} pts de Harmonia",
     "standing_play_climb": "Jogar nível {level} e subir",
     "standing_change_avatar": "Trocar emblema de peça",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Liga Jade",
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Liga Grão-Mestre",
-    "standing_div_grandmaster_short": "Mestre"
+    "standing_div_grandmaster_short": "Mestre",
+    "standing_offline_note": "Ligas offline · Posição baseada em referências de Harmonia sem conta"
   }
 }

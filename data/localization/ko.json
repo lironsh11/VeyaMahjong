@@ -697,14 +697,14 @@
     "standing_open_table_btn": "순위표",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "상위 {pct}%",
-    "standing_ahead_short": "{pct}% 앞섬",
+    "standing_ahead_short": "달성도 {pct}%",
     "standing_harmony_pts": "조화 점수 {pts}",
     "standing_next_rival": "+{pts}점이면 {name}(#{rank}) 추월",
     "standing_next_league": "#1 달성! {league}까지 +{pts}점",
     "standing_champion": "#1 그랜드마스터 챔피언!",
     "standing_promoted_badge": "리그 승급!",
-    "standing_board_beat_pct": "이 스테이지 플레이어의 {pct}%보다 깔끔하게 클리어!",
-    "standing_daily_beat_pct": "오늘 플레이어의 {pct}%보다 훌륭하게 클리어!",
+    "standing_board_beat_pct": "깔끔한 클리어 · 이 스테이지 숙련도 {pct}%!",
+    "standing_daily_beat_pct": "깔끔한 클리어 · 오늘의 퍼즐 숙련도 {pct}%!",
     "standing_div_locked_note": "조화 점수 {pts}에서 잠금 해제",
     "standing_play_climb": "레벨 {level} 플레이하고 순위 올리기",
     "standing_change_avatar": "타일 엠블럼 변경",
@@ -722,6 +722,7 @@
     "standing_div_jade": "비취 리그",
     "standing_div_jade_short": "비취",
     "standing_div_grandmaster": "그랜드마스터 리그",
-    "standing_div_grandmaster_short": "마스터"
+    "standing_div_grandmaster_short": "마스터",
+    "standing_offline_note": "오프라인 지원 리그 · 계정 없이 조화 기준치로 산정된 순위"
   }
 }

@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Leaderboard",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Ahead of {pct}%",
+    "standing_ahead_short": "Pace +{pct}%",
     "standing_harmony_pts": "{pts} Harmony pts",
     "standing_next_rival": "+{pts} pts to pass {name} (#{rank})",
     "standing_next_league": "#1! +{pts} pts to {league}",
     "standing_champion": "#1 Grandmaster Champion!",
     "standing_promoted_badge": "League Up!",
-    "standing_board_beat_pct": "Solved cleaner than {pct}% of players on this level!",
-    "standing_daily_beat_pct": "Solved cleaner than {pct}% of players today!",
+    "standing_board_beat_pct": "Clean solve · {pct}% board mastery on this level!",
+    "standing_daily_beat_pct": "Clean solve · {pct}% mastery on today's puzzle!",
     "standing_div_locked_note": "Unlocks at {pts} Harmony pts",
     "standing_play_climb": "Play Level {level} & Climb",
     "standing_change_avatar": "Change tile emblem",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Jade League",
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Grandmaster League",
-    "standing_div_grandmaster_short": "Master"
+    "standing_div_grandmaster_short": "Master",
+    "standing_offline_note": "Offline-friendly leagues · Ranked against Harmony pace benchmarks (no account)"
   }
 }

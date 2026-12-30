@@ -43,18 +43,18 @@ const RIVAL_AVATARS: Array = [
 ]
 
 const RIVAL_NAMES: Array = [
-	"Maya", "Daniel", "Noa", "Liam", "Sofia", "Yael", "Kenji", "Elena",
-	"Omer", "Claire", "Mateo", "Hana", "Tamar", "Lucas", "Mei", "Ido",
-	"Chloe", "Marco", "Yuki", "Nora", "Alon", "Emma", "Sora", "Nina",
-	"Giulia", "Leo", "Mika", "Roni", "Eva", "Hugo", "Lin", "tali",
-	"Arthur", "Camila", "Haruto", "Iris", "Julian", "Kira", "Lior", "Marta",
-	"Nadav", "Olivia", "Pavel", "Quinn", "Rosa", "Sam", "Theo", "Uma",
-	"Vera", "Wyatt", "Yuna", "Zohar", "Adele", "Bruno", "Celine", "Diego",
-	"Ella", "Felix", "Gali", "Henrik", "Ines", "Jonah", "Kaia", "Luca",
-	"Mina", "Nico", "Orli", "Petra", "Rafa", "Sivan", "Tomas", "Uri",
-	"Valerie", "Wren", "Yarden", "Zoe", "ariel", "Bianca", "Cyrus", "Dafna",
-	"Emil", "Freja", "Gideon", "Helena", "ilan", "Jade", "Kobi", "Lena",
-	"Milan", "Naomi", "Oscar", "Pia", "Reut", "Stav", "Tara", "Yuval",
+	"JadeFox", "Lotus88", "BambooZen", "PlumTea", "MoonKoi", "SilkCrane", "PearlWind", "Sakura7",
+	"Bonsai9", "OrchidMist", "GoldenKoi", "MistyPine", "StarTile", "RiverJade", "CalmBreeze", "SnowLotus",
+	"TeaLeaf", "AmberTile", "CloudNine", "SpringPlum", "ZenPanda", "SilverBell", "IvoryTile", "CoralWave",
+	"MapleWind", "QuietPond", "Emerald7", "DawnPetal", "MoonBridge", "ReedFlute", "SunPetal", "FrostBell",
+	"CedarFox", "Pebble8", "VelvetLily", "SkyHeron", "LilyPad", "WarmTea", "JadeOwl", "MintLeaf",
+	"OpalMoon", "PineCone", "RainDrop", "SandPearl", "SilkFan", "SoftMoss", "StarrySky", "StoneLamp",
+	"SunnyPond", "SweetPlum", "TidePool", "TwinBamboo", "VioletMist", "WaterLily", "WhiteCrane", "WildOrchid",
+	"WillowWind", "WindChime", "WinterPlum", "ZenGarden", "AzureKoi", "Blossom99", "BreezeTile", "CalmWaters",
+	"CherryLeaf", "ClearBrook", "CloudCrane", "CozyTea", "CrystalDew", "DuskLotus", "EastWind7", "FernLeaf",
+	"Firefly8", "FloatPetal", "ForestJade", "GentleWave", "GlowLamp", "GoldBamboo", "GreenTea7", "BayPearl",
+	"HoneyPlum", "IrisBloom", "JadePebble", "KindPanda", "LakeMirror", "SoftBreeze", "LotusPond", "LuckyTile",
+	"MellowMoon", "MorningDew", "MossGarden", "NightLotus", "NorthStar7", "OceanPearl", "PeaceTile", "RiverStone",
 ]
 
 ## Piecewise-linear [harmony_pts, top_pct] calibrated to casual tile-match progression funnels.
@@ -301,7 +301,7 @@ func division_table(div_idx: int = -1, pts_override: int = -1) -> Array:
 		# Locked higher division: fill #50 with one extra seeded rival so the preview has 50 rows
 		var extra_rng := SeededRng.new(absi(_ensure_seed() ^ ((idx + 1) * 0x27D4EB2D)) + 99)
 		rows.append({
-			"name": str(RIVAL_NAMES[(idx * 7 + 3) % RIVAL_NAMES.size()]).capitalize(),
+			"name": str(RIVAL_NAMES[(idx * 7 + 3) % RIVAL_NAMES.size()]),
 			"avatar": str(RIVAL_AVATARS[extra_rng.rand_int(0, RIVAL_AVATARS.size() - 1)]),
 			"points": int(division_def(idx).min_pts) + 5,
 			"is_you": false,

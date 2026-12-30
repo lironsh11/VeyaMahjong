@@ -122,6 +122,10 @@ func _rebuild() -> void:
 	_scroll.custom_minimum_size = Vector2(0, scroll_h)
 	outer.add_child(_scroll)
 
+	# Transparent offline benchmark disclosure
+	var note_lbl := UIKit.label(_t("standing_offline_note"), UITheme.FONT_SMALL - 4, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER)
+	outer.add_child(note_lbl)
+
 	# Footer actions
 	var next_lvl := GameState.next_level(ContentService.level_count())
 	var can_play := _allow_play_cta and not GameState.is_level_completed(ContentService.level_count())

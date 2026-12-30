@@ -737,14 +737,14 @@
     "standing_open_table_btn": "Ranking",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Przed {pct}%",
+    "standing_ahead_short": "Wskaźnik {pct}%",
     "standing_harmony_pts": "{pts} pkt Harmonii",
     "standing_next_rival": "+{pts} pkt, by wyprzedzić {name} (#{rank})",
     "standing_next_league": "#1! +{pts} pkt do: {league}",
     "standing_champion": "#1 Mistrz Arcymistrzów!",
     "standing_promoted_badge": "Awans!",
-    "standing_board_beat_pct": "Ukończono czyściej niż {pct}% graczy na tym poziomie!",
-    "standing_daily_beat_pct": "Ukończono lepiej niż {pct}% graczy dzisiaj!",
+    "standing_board_beat_pct": "Czyste przejście · {pct}% mistrzostwa planszy na tym poziomie!",
+    "standing_daily_beat_pct": "Czyste przejście · {pct}% mistrzostwa w dzisiejszym wyzwaniu!",
     "standing_div_locked_note": "Odblokowuje się przy {pts} pkt Harmonii",
     "standing_play_climb": "Zagraj poziom {level} i awansuj",
     "standing_change_avatar": "Zmień symbol kamienia",
@@ -762,6 +762,7 @@
     "standing_div_jade": "Liga Nefrytu",
     "standing_div_jade_short": "Nefryt",
     "standing_div_grandmaster": "Liga Arcymistrzów",
-    "standing_div_grandmaster_short": "Mistrz"
+    "standing_div_grandmaster_short": "Mistrz",
+    "standing_offline_note": "Ligi offline · Pozycja obliczana wg wskaźników Harmonii bez konta"
   }
 }

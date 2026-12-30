@@ -737,14 +737,14 @@
     "standing_open_table_btn": "לטבלה",
     "standing_league_rank": "{league} · מקום ‎#{rank}",
     "standing_top_pct_badge": "טופ {pct}%",
-    "standing_ahead_short": "מקדים {pct}%",
+    "standing_ahead_short": "מדד קצב {pct}%",
     "standing_harmony_pts": "{pts} נק׳ הרמוניה",
     "standing_next_rival": "עוד {pts} נק׳ לעקוף את {name} (‎#{rank})",
     "standing_next_league": "מקום ‎#1! עוד {pts} נק׳ ל{league}",
     "standing_champion": "מקום ‎#1 · אלוף ליגת המאסטר!",
     "standing_promoted_badge": "ליגה חדשה!",
-    "standing_board_beat_pct": "פתרת נקי וטוב יותר מ-{pct}% מהשחקנים בשלב הזה!",
-    "standing_daily_beat_pct": "פתרת טוב יותר מ-{pct}% מהשחקנים בחידה של היום!",
+    "standing_board_beat_pct": "פתרון נקי · ציון שליטה {pct}% בשלב הזה!",
+    "standing_daily_beat_pct": "פתרון נקי · ציון שליטה {pct}% בחידה של היום!",
     "standing_div_locked_note": "נפתחת ב-{pts} נק׳ הרמוניה",
     "standing_play_climb": "לשלב {level} ולטפס בטבלה",
     "standing_change_avatar": "החלפת סמל אריח",
@@ -762,6 +762,7 @@
     "standing_div_jade": "ליגת הג׳ייד",
     "standing_div_jade_short": "ג׳ייד",
     "standing_div_grandmaster": "ליגת המאסטר",
-    "standing_div_grandmaster_short": "מאסטר"
+    "standing_div_grandmaster_short": "מאסטר",
+    "standing_offline_note": "ליגות אופליין · המיקום מחושב מול מדדי קצב והרמוניה ללא צורך בחשבון"
   }
 }

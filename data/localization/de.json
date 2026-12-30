@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Rangliste",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Vor {pct}%",
+    "standing_ahead_short": "Richtwert {pct}%",
     "standing_harmony_pts": "{pts} Harmonie-Pkt.",
     "standing_next_rival": "Noch {pts} Pkt. bis {name} (#{rank})",
     "standing_next_league": "Platz #1! Noch {pts} Pkt. bis {league}",
     "standing_champion": "Platz #1 · Großmeister-Champion!",
     "standing_promoted_badge": "Aufstieg!",
-    "standing_board_beat_pct": "Sauberer gelöst als {pct}% der Spieler in diesem Level!",
-    "standing_daily_beat_pct": "Sauberer gelöst als {pct}% der Spieler heute!",
+    "standing_board_beat_pct": "Sauber gelöst · {pct}% Brett-Meisterschaft in diesem Level!",
+    "standing_daily_beat_pct": "Sauber gelöst · {pct}% Meisterschaft beim heutigen Rätsel!",
     "standing_div_locked_note": "Freigeschaltet ab {pts} Harmonie-Pkt.",
     "standing_play_climb": "Level {level} spielen & aufsteigen",
     "standing_change_avatar": "Stein-Wappen ändern",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Jade-Liga",
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Großmeister-Liga",
-    "standing_div_grandmaster_short": "Meister"
+    "standing_div_grandmaster_short": "Meister",
+    "standing_offline_note": "Offline-Ligen · Einstufung anhand von Harmonie-Richtwerten ohne Konto"
   }
 }

@@ -697,14 +697,14 @@
     "standing_open_table_btn": "Klasemen",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Unggul {pct}%",
+    "standing_ahead_short": "Indeks {pct}%",
     "standing_harmony_pts": "{pts} poin Harmoni",
     "standing_next_rival": "+{pts} poin lewati {name} (#{rank})",
     "standing_next_league": "#1! +{pts} poin ke {league}",
     "standing_champion": "#1 Juara Grandmaster!",
     "standing_promoted_badge": "Naik Liga!",
-    "standing_board_beat_pct": "Diselesaikan lebih rapi dari {pct}% pemain di level ini!",
-    "standing_daily_beat_pct": "Diselesaikan lebih baik dari {pct}% pemain hari ini!",
+    "standing_board_beat_pct": "Penyelesaian rapi · {pct}% penguasaan papan di level ini!",
+    "standing_daily_beat_pct": "Penyelesaian rapi · {pct}% penguasaan teka-teki hari ini!",
     "standing_div_locked_note": "Terbuka pada {pts} poin Harmoni",
     "standing_play_climb": "Main Level {level} & Naik",
     "standing_change_avatar": "Ganti lambang ubin",
@@ -722,6 +722,7 @@
     "standing_div_jade": "Liga Giok",
     "standing_div_jade_short": "Giok",
     "standing_div_grandmaster": "Liga Grandmaster",
-    "standing_div_grandmaster_short": "Master"
+    "standing_div_grandmaster_short": "Master",
+    "standing_offline_note": "Liga ramah offline · Peringkat berdasarkan tolok ukur Harmoni tanpa akun"
   }
 }

@@ -757,14 +757,14 @@
     "standing_open_table_btn": "Таблица",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Топ {pct}%",
-    "standing_ahead_short": "Впереди {pct}%",
+    "standing_ahead_short": "Индекс {pct}%",
     "standing_harmony_pts": "{pts} очк. гармонии",
     "standing_next_rival": "+{pts} очк., чтобы обойти {name} (#{rank})",
     "standing_next_league": "№1! +{pts} очк. до: {league}",
     "standing_champion": "№1 Чемпион Грандмастеров!",
     "standing_promoted_badge": "Новая лига!",
-    "standing_board_beat_pct": "Решено чище, чем у {pct}% игроков на этом уровне!",
-    "standing_daily_beat_pct": "Решено лучше, чем у {pct}% игроков сегодня!",
+    "standing_board_beat_pct": "Чистое решение · {pct}% мастерства на этом уровне!",
+    "standing_daily_beat_pct": "Чистое решение · {pct}% мастерства в сегодняшней головоломке!",
     "standing_div_locked_note": "Откроется при {pts} очк. гармонии",
     "standing_play_climb": "Уровень {level} · Подняться",
     "standing_change_avatar": "Сменить символ плитки",
@@ -782,6 +782,7 @@
     "standing_div_jade": "Лига Нефрита",
     "standing_div_jade_short": "Нефрит",
     "standing_div_grandmaster": "Лига Грандмастеров",
-    "standing_div_grandmaster_short": "Мастер"
+    "standing_div_grandmaster_short": "Мастер",
+    "standing_offline_note": "Офлайн-лиги · Рейтинг по ориентирам гармонии без учётной записи"
   }
 }

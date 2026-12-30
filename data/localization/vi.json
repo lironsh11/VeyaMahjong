@@ -697,14 +697,14 @@
     "standing_open_table_btn": "Bảng hạng",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "Top {pct}%",
-    "standing_ahead_short": "Hơn {pct}%",
+    "standing_ahead_short": "Chỉ số {pct}%",
     "standing_harmony_pts": "{pts} điểm Hài Hòa",
     "standing_next_rival": "+{pts} điểm để vượt {name} (#{rank})",
     "standing_next_league": "#1! +{pts} điểm lên {league}",
     "standing_champion": "#1 Nhà Vô Địch Đại Sư!",
     "standing_promoted_badge": "Thăng hạng!",
-    "standing_board_beat_pct": "Giải gọn hơn {pct}% người chơi ở màn này!",
-    "standing_daily_beat_pct": "Giải tốt hơn {pct}% người chơi hôm nay!",
+    "standing_board_beat_pct": "Giải gọn · {pct}% độ tinh thông bàn cờ ở màn này!",
+    "standing_daily_beat_pct": "Giải gọn · {pct}% độ tinh thông câu đố hôm nay!",
     "standing_div_locked_note": "Mở khóa ở {pts} điểm Hài Hòa",
     "standing_play_climb": "Chơi màn {level} & Leo hạng",
     "standing_change_avatar": "Đổi biểu tượng quân bài",
@@ -722,6 +722,7 @@
     "standing_div_jade": "Giải Ngọc Bích",
     "standing_div_jade_short": "Ngọc Bích",
     "standing_div_grandmaster": "Giải Đại Sư",
-    "standing_div_grandmaster_short": "Đại Sư"
+    "standing_div_grandmaster_short": "Đại Sư",
+    "standing_offline_note": "Giải đấu ngoại tuyến · Xếp hạng theo chuẩn Hài Hòa không cần tài khoản"
   }
 }

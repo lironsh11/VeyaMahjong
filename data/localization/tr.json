@@ -717,14 +717,14 @@
     "standing_open_table_btn": "Sıralama",
     "standing_league_rank": "{league} · #{rank}",
     "standing_top_pct_badge": "İlk %{pct}",
-    "standing_ahead_short": "%{pct} önünde",
+    "standing_ahead_short": "Ölçüt %{pct}",
     "standing_harmony_pts": "{pts} Uyum puanı",
     "standing_next_rival": "{name} (#{rank}) için +{pts} puan",
     "standing_next_league": "#1! {league} için +{pts} puan",
     "standing_champion": "#1 Büyükusta Şampiyonu!",
     "standing_promoted_badge": "Yeni Lig!",
-    "standing_board_beat_pct": "Bu seviyede oyuncuların %{pct} kadarından daha temiz çözdün!",
-    "standing_daily_beat_pct": "Bugün oyuncuların %{pct} kadarından daha iyi çözdün!",
+    "standing_board_beat_pct": "Temiz çözüm · Bu seviyede %{pct} tahta ustalığı!",
+    "standing_daily_beat_pct": "Temiz çözüm · Bugünkü bulmacada %{pct} ustalık!",
     "standing_div_locked_note": "{pts} Uyum puanında açılır",
     "standing_play_climb": "Seviye {level} Oyna ve Yüksel",
     "standing_change_avatar": "Taş simgesini değiştir",
@@ -742,6 +742,7 @@
     "standing_div_jade": "Yeşim Ligi",
     "standing_div_jade_short": "Yeşim",
     "standing_div_grandmaster": "Büyükusta Ligi",
-    "standing_div_grandmaster_short": "Usta"
+    "standing_div_grandmaster_short": "Usta",
+    "standing_offline_note": "Çevrimdışı ligler · Hesap gerektirmeden Uyum ölçütlerine göre sıralanır"
   }
 }

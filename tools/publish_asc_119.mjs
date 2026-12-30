@@ -16,8 +16,8 @@ const { ascFetch } = await import(
 );
 
 const APP_ID = '6824438042';
-const VERSION = '1.1.9';
-const MIN_UPLOAD_DATE = '2026-12-29T16:00:00Z';
+const VERSION = '1.1.10';
+const MIN_UPLOAD_DATE = '2026-12-29T19:30:00Z';
 const LISTING_DIR = path.resolve('docs/STORE_LISTINGS');
 const SUBMIT = process.argv.includes('--submit');
 const REPLACE = process.argv.includes('--replace');
@@ -50,9 +50,8 @@ const LOCALES = [
   ['sv.md', 'sv'],
 ];
 
-const REVIEW_NOTES = `What is new in 1.1.9:
-- Added Player Standing, Global Top % Percentile, and 6 Leagues with 50-player Leaderboards (Home, World Map, Win modal, and Daily Puzzle).
-- Added customizable local nickname and Mahjong tile emblem in the Leaderboard dialog.
+const REVIEW_NOTES = `What is new in 1.1.10:
+- Added offline-friendly Harmony Leagues (6 divisions, 50-slot pace benchmark brackets, no account required), board-mastery percentages on level/daily wins, and customizable local tile emblem & nickname.
 - Added signed remote monetization configuration and privacy-safe batched ad telemetry.
 
 How to test quickly:

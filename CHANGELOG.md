@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.10 (Android version code 23), 2026-12-30
+
+- **Standing & League Transparency Polish:** replaced personal-style rival names with game-themed Mahjong/Garden handles (`JadeFox`, `Lotus88`, `BambooZen`, etc.), updated per-board solve copy to transparent board-mastery percentages across all 20 locales, added an offline-benchmark note in `StandingDialog`, and synchronized `PRIVACY_AND_COMPLIANCE.md` and `mahjong.bylishi.com/privacy/`.
+
 ## 1.1.9 (Android version code 22), 2026-12-29
 
 - **Player Standing, Percentile & 50-Player Division Leaderboards (`StandingService`, `StandingDialog`):**
