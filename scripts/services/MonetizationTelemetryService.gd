@@ -204,8 +204,8 @@ func build_event(event_type: String, fields: Dictionary = {}) -> Dictionary:
 	if anon_id.is_empty():
 		anon_id = Ed25519Lib.generate_uuid_v4()
 	var plat: String = MonetizationConfig.platform_name() if MonetizationConfig else ("ios" if OS.has_feature("ios") else "android")
-	var app_ver: String = MonetizationConfig.app_version() if MonetizationConfig else "1.1.11"
-	var bnum: int = MonetizationConfig.build_number() if MonetizationConfig else (13 if plat == "ios" else 24)
+	var app_ver: String = MonetizationConfig.app_version() if MonetizationConfig else "1.1.12"
+	var bnum: int = MonetizationConfig.build_number() if MonetizationConfig else (15 if plat == "ios" else 25)
 
 	var ev := {
 		"event_id": str(fields.get("event_id", "")) if str(fields.get("event_id", "")) != "" else Ed25519Lib.generate_uuid_v4(),

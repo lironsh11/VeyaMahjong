@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = path.join(__dirname, '..', '..', 'docs', 'STORE_LISTINGS');
-const VERSION = '1.1.11';
+const VERSION = '1.1.12';
 const LIMITS = {name: 30, short: 80, subtitle: 30, promo: 170, description: 4000, keywords: 100, whatsNew: 500};
 const chars = (s) => [...s].length;
 const bytes = (s) => Buffer.byteLength(s, 'utf8');
@@ -845,51 +845,30 @@ Tillgängligt på svenska, engelska, hebreiska, japanska, koreanska, tyska, fran
 
 // What's New for ${VERSION} (App Store "What's New", Google Play release notes: 500 characters).
 const WHATS_NEW = {
-  "en": "Version 1.1.11: A calmer, more relaxing Mahjong experience! The combo countdown timer is gone — play at your own pace with the new timer-free Harmony Flow. Jump straight into a rebuilt Level 1, enjoy gentler early levels, calmer visuals, and smooth progression with no time pressure.",
-  "he": "גרסה 1.1.11: חוויית מהג'ונג רגועה ונעימה יותר! טיימר הקומבו הוסר — שחקו בקצב שלכם עם זרימת הרמוניה ללא לחץ זמן. מתחילים ישר בשלב 1 המחודש, עם שלבים ראשונים עדינים יותר, עיצוב רגוע והתקדמות חלקה בלי שום לחץ.",
-  "ja": "バージョン1.1.11：もっと穏やかでリラックスできるマージャン体験へ！コンボのカウントダウンタイマーを廃止し、時間に追われない新しい「ハーモニーフロー」で自分のペースで遊べます。生まれ変わったステージ1からすぐに開始でき、序盤のステージもやさしく、落ち着いたデザインとスムーズな進行で時間のプレッシャーはありません。",
-  "ko": "1.1.11 버전: 더 차분하고 편안한 마작을 만나보세요! 콤보 카운트다운 타이머가 사라지고 시간에 쫓기지 않는 새로운 '하모니 플로우'로 내 속도에 맞게 플레이할 수 있습니다. 새로워진 스테이지 1로 바로 시작하고, 더 부드러운 초반 스테이지와 차분한 비주얼, 시간 압박 없는 매끄러운 진행을 즐겨보세요.",
-  "de": "Version 1.1.11: Ein ruhigeres, entspannteres Mahjong-Erlebnis! Der Combo-Countdown-Timer ist weg – spiele in deinem Tempo mit dem neuen zeitlosen Harmonie-Flow. Starte direkt in das neu gestaltete Level 1, genieße sanftere erste Level, ruhigere Optik und einen flüssigen Fortschritt ohne Zeitdruck.",
-  "fr": "Version 1.1.11 : Une expérience Mahjong plus calme et plus détendue ! Le compte à rebours de combo a disparu — jouez à votre rythme avec le nouveau Flux d'harmonie sans minuterie. Lancez-vous directement dans le niveau 1 repensé, profitez de premiers niveaux plus doux, de visuels apaisés et d'une progression fluide, sans aucune pression du temps.",
-  "es": "Versión 1.1.11: ¡Una experiencia de Mahjong más tranquila y relajante! El contador de combo ha desaparecido: juega a tu ritmo con el nuevo Flujo de Armonía sin temporizador. Empieza directamente en el nivel 1 renovado, disfruta de niveles iniciales más suaves, visuales más serenos y una progresión fluida sin presión de tiempo.",
-  "pt-BR": "Versão 1.1.11: Uma experiência de Mahjong mais calma e relaxante! O cronômetro de combo acabou — jogue no seu ritmo com o novo Fluxo de Harmonia sem tempo. Comece direto no nível 1 reformulado, aproveite fases iniciais mais leves, visuais mais serenos e uma progressão suave, sem pressão de tempo.",
-  "zh-Hant-TW": "1.1.11 版本更新：更平靜、更放鬆的麻將體驗！連擊倒數計時器已移除——以全新無計時的「和諧流」依照自己的步調遊玩。直接從重新打造的關卡 1 開始，享受更溫和的前期關卡、更沉穩的視覺風格，以及毫無時間壓力的流暢進度。",
-  "ru": "Версия 1.1.11: более спокойный и расслабляющий маджонг! Таймер комбо убран — играйте в своём темпе с новым потоком гармонии без отсчёта времени. Начните сразу с обновлённого уровня 1, оцените более мягкие первые уровни, спокойную графику и плавное продвижение без давления времени.",
-  "it": "Versione 1.1.11: un'esperienza di Mahjong più calma e rilassante! Il timer della combo è stato rimosso: gioca al tuo ritmo con il nuovo Flusso dell'Armonia senza tempo. Inizia subito dal livello 1 rinnovato, goditi livelli iniziali più morbidi, grafica più serena e una progressione fluida senza pressione di tempo.",
-  "nl": "Versie 1.1.11: een rustigere, ontspannendere Mahjong-ervaring! De combo-afteltimer is weg — speel in je eigen tempo met de nieuwe Harmonieuze Stroom zonder klok. Begin direct in het vernieuwde level 1, geniet van zachtere eerste levels, rustigere visuals en een vlotte voortgang zonder tijdsdruk.",
-  "pl": "Wersja 1.1.11: spokojniejszy i bardziej relaksujący Mahjong! Licznik czasu combo zniknął — graj we własnym tempie z nowym Przepływem Harmonii bez timera. Zacznij od razu od przebudowanego poziomu 1, ciesz się łagodniejszymi pierwszymi poziomami, spokojniejszą grafiką i płynnym postępem bez presji czasu.",
-  "tr": "Sürüm 1.1.11: Daha sakin ve rahatlatıcı bir Mahjong deneyimi! Kombo geri sayım sayacı kaldırıldı — yeni süresiz Uyum Akışı ile kendi hızınızda oynayın. Yenilenen 1. seviyeye doğrudan başlayın, daha yumuşak ilk seviyelerin, dingin görsellerin ve zaman baskısı olmayan akıcı ilerlemenin keyfini çıkarın.",
-  "ar": "الإصدار 1.1.11: تجربة ما جونغ أكثر هدوءاً واسترخاءً! تمت إزالة مؤقت العد التنازلي للكومبو — العب بوتيرتك الخاصة مع تدفق الانسجام الجديد بدون وقت. ابدأ مباشرة من المستوى 1 المُعاد تصميمه، واستمتع بمستويات أولى ألطف، ورسومات أهدأ، وتقدّم سلس بلا أي ضغط للوقت.",
-  "id": "Versi 1.1.11: Pengalaman Mahjong yang lebih tenang dan santai! Timer hitung mundur combo telah dihapus — mainkan dengan tempo sendiri lewat Aliran Harmoni tanpa waktu. Langsung mulai dari Level 1 yang diperbarui, nikmati level awal yang lebih lembut, tampilan lebih tenang, dan progres lancar tanpa tekanan waktu.",
-  "th": "เวอร์ชัน 1.1.11: ประสบการณ์ไพ่มาจองที่สงบและผ่อนคลายยิ่งขึ้น! เอาตัวจับเวลาคอมโบออกแล้ว — เล่นตามจังหวะของคุณเองกับโฟลว์ความกลมกลืนแบบไร้เวลา เริ่มเล่นด่าน 1 ที่สร้างใหม่ได้ทันที เพลิดเพลินกับด่านแรกๆ ที่นุ่มนวลขึ้น ภาพที่สงบขึ้น และความก้าวหน้าที่ลื่นไหลโดยไม่มีความกดดันเรื่องเวลา",
-  "vi": "Phiên bản 1.1.11: Trải nghiệm Mahjong êm dịu và thư giãn hơn! Đã bỏ đồng hồ đếm ngược combo — hãy chơi theo nhịp độ của bạn với Dòng Hài Hòa không giới hạn thời gian. Bắt đầu ngay ở Màn 1 được làm mới, tận hưởng các màn đầu nhẹ nhàng hơn, hình ảnh dịu mắt và tiến trình mượt mà không áp lực thời gian.",
-  "hi": "संस्करण 1.1.11: अधिक शांत और आरामदायक महजोंग अनुभव! कॉम्बो काउंटडाउन टाइमर हटा दिया गया है — बिना समय के नए हार्मनी फ़्लो के साथ अपनी गति से खेलें। नए सिरे से बने लेवल 1 से सीधे शुरू करें, आसान शुरुआती लेवल, शांत दृश्य और बिना समय के दबाव वाली सहज प्रगति का आनंद लें।",
-  "sv": "Version 1.1.11: En lugnare och mer avslappnad Mahjong-upplevelse! Combo-nedräkningstimern är borta — spela i din egen takt med det nya Harmoniflödet utan tid. Hoppa direkt in i den ombyggda nivå 1, njut av mjukare första nivåer, lugnare grafik och smidig progression utan tidspress."
+  "en": "Version 1.1.12: Smoother touch scrolling across all dialogs, Board Studio, and compact screens — plus an updated More Games showcase featuring Garden Guardians, Catchi, and Riftstrike with bonus coins!",
+  "he": "גרסה 1.1.12: גלילת מגע חלקה יותר בכל החלונות, סטודיו הלוחות ומסכים קומפקטיים — וכן רשימת 'עוד משחקים' מעודכנת עם Garden Guardians, Catchi ו-Riftstrike עם מטבעות בונוס!",
+  "ja": "バージョン1.1.12：すべてのダイアログ、ボードスタジオ、コンパクト画面でのタッチスクロールがより滑らかに！さらに「その他のゲーム」も更新され、Garden Guardians、Catchi、Riftstrike をチェックしてボーナスコインを獲得できます。",
+  "ko": "1.1.12 버전: 모든 대화상자, 보드 스튜디오, 작은 화면에서 터치 스크롤이 한층 부드러워졌습니다! 또한 Garden Guardians, Catchi, Riftstrike가 포함된 '더 많은 게임'과 방문 보너스 코인도 만나보세요.",
+  "de": "Version 1.1.12: Sanfteres Touch-Scrollen in allen Dialogen, im Brett-Studio und auf kompakten Bildschirmen – plus aktualisierte 'Mehr Spiele'-Auswahl mit Garden Guardians, Catchi und Riftstrike samt Bonusmünzen!",
+  "fr": "Version 1.1.12 : Défilement tactile plus fluide dans toutes les fenêtres, le Studio de grilles et les écrans compacts — avec une sélection 'Plus de jeux' mise à jour incluant Garden Guardians, Catchi et Riftstrike !",
+  "es": "Versión 1.1.12: Desplazamiento táctil más fluido en todos los diálogos, Estudio de tableros y pantallas compactas, además de una sección 'Más juegos' renovada con Garden Guardians, Catchi y Riftstrike.",
+  "pt-BR": "Versão 1.1.12: Rolagem por toque mais suave em todas as janelas, Estúdio de Tabuleiros e telas compactas — além da seleção atualizada de 'Mais jogos' com Garden Guardians, Catchi e Riftstrike!",
+  "zh-Hant-TW": "1.1.12 版本更新：所有對話框、牌陣工作室與精巧螢幕的觸控捲動更加順暢！並更新「更多遊戲」推薦 Garden Guardians、Catchi 與 Riftstrike，瀏覽即可獲得金幣獎勵。",
+  "ru": "Версия 1.1.12: более плавная прокрутка касанием во всех окнах, Студии раскладов и на компактных экранах — а также обновлённый раздел «Ещё игры» с Garden Guardians, Catchi и Riftstrike и бонусными монетами!",
+  "it": "Versione 1.1.12: scorrimento touch più fluido in tutte le finestre, nello Studio tavole e sugli schermi compatti — più la sezione 'Altri giochi' aggiornata con Garden Guardians, Catchi e Riftstrike!",
+  "nl": "Versie 1.1.12: vloeiender aanraakscrollen in alle vensters, de Bordenstudio en op compacte schermen — plus een vernieuwd 'Meer spellen'-overzicht met Garden Guardians, Catchi en Riftstrike!",
+  "pl": "Wersja 1.1.12: płynniejsze przewijanie dotykiem we wszystkich oknach, Studiu Plansz i na kompaktowych ekranach — oraz zaktualizowana sekcja 'Więcej gier' z Garden Guardians, Catchi i Riftstrike!",
+  "tr": "Sürüm 1.1.12: Tüm pencerelerde, Tahta Stüdyosu'nda ve kompakt ekranlarda daha akıcı dokunmatik kaydırma — ayrıca Garden Guardians, Catchi ve Riftstrike ile güncellenen 'Diğer Oyunlar' bölümü!",
+  "ar": "الإصدار 1.1.12: تمرير لمس أكثر سلاسة في جميع النوافذ واستوديو اللوحات والشاشات المدمجة — بالإضافة إلى تحديث قائمة 'المزيد من الألعاب' لتشمل Garden Guardians وCatchi وRiftstrike مع عملات إضافية!",
+  "id": "Versi 1.1.12: Gulir sentuh lebih mulus di semua dialog, Studio Papan, dan layar ringkas — ditambah daftar 'Game Lainnya' terbaru dengan Garden Guardians, Catchi, dan Riftstrike!",
+  "th": "เวอร์ชัน 1.1.12: การเลื่อนสัมผัสลื่นไหลขึ้นในทุกหน้าต่าง สตูดิโอกระดาน และหน้าจอขนาดกะทัดรัด พร้อมอัปเดต 'เกมเพิ่มเติม' ที่รวม Garden Guardians, Catchi และ Riftstrike!",
+  "vi": "Phiên bản 1.1.12: Cuộn cảm ứng mượt mà hơn trên mọi hộp thoại, Xưởng Bàn Cờ và màn hình nhỏ gọn — cùng mục 'Thêm trò chơi' cập nhật với Garden Guardians, Catchi và Riftstrike!",
+  "hi": "संस्करण 1.1.12: सभी संवादों, बोर्ड स्टूडियो और कॉम्पैक्ट स्क्रीन पर अधिक सहज टच स्क्रॉलिंग — साथ ही Garden Guardians, Catchi और Riftstrike के साथ अपडेट किया गया 'और गेम' अनुभाग!",
+  "sv": "Version 1.1.12: Mjukare pekrullning i alla dialoger, Brädstudion och på kompakta skärmar — samt uppdaterat 'Fler spel' med Garden Guardians, Catchi och Riftstrike med bonusmynt!"
 };
 
 // Google Play release notes for ${VERSION} (≤500 characters).
-const PLAY_NOTES = {
-  "en": "Version 1.1.11: A calmer, more relaxing Mahjong experience! The combo countdown timer is gone — play at your own pace with the new timer-free Harmony Flow. Jump straight into a rebuilt Level 1, enjoy gentler early levels, calmer visuals, and smooth progression with no time pressure.",
-  "he": "גרסה 1.1.11: חוויית מהג'ונג רגועה ונעימה יותר! טיימר הקומבו הוסר — שחקו בקצב שלכם עם זרימת הרמוניה ללא לחץ זמן. מתחילים ישר בשלב 1 המחודש, עם שלבים ראשונים עדינים יותר, עיצוב רגוע והתקדמות חלקה בלי שום לחץ.",
-  "ja": "バージョン1.1.11：もっと穏やかでリラックスできるマージャン体験へ！コンボのカウントダウンタイマーを廃止し、時間に追われない新しい「ハーモニーフロー」で自分のペースで遊べます。生まれ変わったステージ1からすぐに開始でき、序盤のステージもやさしく、落ち着いたデザインとスムーズな進行で時間のプレッシャーはありません。",
-  "ko": "1.1.11 버전: 더 차분하고 편안한 마작을 만나보세요! 콤보 카운트다운 타이머가 사라지고 시간에 쫓기지 않는 새로운 '하모니 플로우'로 내 속도에 맞게 플레이할 수 있습니다. 새로워진 스테이지 1로 바로 시작하고, 더 부드러운 초반 스테이지와 차분한 비주얼, 시간 압박 없는 매끄러운 진행을 즐겨보세요.",
-  "de": "Version 1.1.11: Ein ruhigeres, entspannteres Mahjong-Erlebnis! Der Combo-Countdown-Timer ist weg – spiele in deinem Tempo mit dem neuen zeitlosen Harmonie-Flow. Starte direkt in das neu gestaltete Level 1, genieße sanftere erste Level, ruhigere Optik und einen flüssigen Fortschritt ohne Zeitdruck.",
-  "fr": "Version 1.1.11 : Une expérience Mahjong plus calme et plus détendue ! Le compte à rebours de combo a disparu — jouez à votre rythme avec le nouveau Flux d'harmonie sans minuterie. Lancez-vous directement dans le niveau 1 repensé, profitez de premiers niveaux plus doux, de visuels apaisés et d'une progression fluide, sans aucune pression du temps.",
-  "es": "Versión 1.1.11: ¡Una experiencia de Mahjong más tranquila y relajante! El contador de combo ha desaparecido: juega a tu ritmo con el nuevo Flujo de Armonía sin temporizador. Empieza directamente en el nivel 1 renovado, disfruta de niveles iniciales más suaves, visuales más serenos y una progresión fluida sin presión de tiempo.",
-  "pt-BR": "Versão 1.1.11: Uma experiência de Mahjong mais calma e relaxante! O cronômetro de combo acabou — jogue no seu ritmo com o novo Fluxo de Harmonia sem tempo. Comece direto no nível 1 reformulado, aproveite fases iniciais mais leves, visuais mais serenos e uma progressão suave, sem pressão de tempo.",
-  "zh-Hant-TW": "1.1.11 版本更新：更平靜、更放鬆的麻將體驗！連擊倒數計時器已移除——以全新無計時的「和諧流」依照自己的步調遊玩。直接從重新打造的關卡 1 開始，享受更溫和的前期關卡、更沉穩的視覺風格，以及毫無時間壓力的流暢進度。",
-  "ru": "Версия 1.1.11: более спокойный и расслабляющий маджонг! Таймер комбо убран — играйте в своём темпе с новым потоком гармонии без отсчёта времени. Начните сразу с обновлённого уровня 1, оцените более мягкие первые уровни, спокойную графику и плавное продвижение без давления времени.",
-  "it": "Versione 1.1.11: un'esperienza di Mahjong più calma e rilassante! Il timer della combo è stato rimosso: gioca al tuo ritmo con il nuovo Flusso dell'Armonia senza tempo. Inizia subito dal livello 1 rinnovato, goditi livelli iniziali più morbidi, grafica più serena e una progressione fluida senza pressione di tempo.",
-  "nl": "Versie 1.1.11: een rustigere, ontspannendere Mahjong-ervaring! De combo-afteltimer is weg — speel in je eigen tempo met de nieuwe Harmonieuze Stroom zonder klok. Begin direct in het vernieuwde level 1, geniet van zachtere eerste levels, rustigere visuals en een vlotte voortgang zonder tijdsdruk.",
-  "pl": "Wersja 1.1.11: spokojniejszy i bardziej relaksujący Mahjong! Licznik czasu combo zniknął — graj we własnym tempie z nowym Przepływem Harmonii bez timera. Zacznij od razu od przebudowanego poziomu 1, ciesz się łagodniejszymi pierwszymi poziomami, spokojniejszą grafiką i płynnym postępem bez presji czasu.",
-  "tr": "Sürüm 1.1.11: Daha sakin ve rahatlatıcı bir Mahjong deneyimi! Kombo geri sayım sayacı kaldırıldı — yeni süresiz Uyum Akışı ile kendi hızınızda oynayın. Yenilenen 1. seviyeye doğrudan başlayın, daha yumuşak ilk seviyelerin, dingin görsellerin ve zaman baskısı olmayan akıcı ilerlemenin keyfini çıkarın.",
-  "ar": "الإصدار 1.1.11: تجربة ما جونغ أكثر هدوءاً واسترخاءً! تمت إزالة مؤقت العد التنازلي للكومبو — العب بوتيرتك الخاصة مع تدفق الانسجام الجديد بدون وقت. ابدأ مباشرة من المستوى 1 المُعاد تصميمه، واستمتع بمستويات أولى ألطف، ورسومات أهدأ، وتقدّم سلس بلا أي ضغط للوقت.",
-  "id": "Versi 1.1.11: Pengalaman Mahjong yang lebih tenang dan santai! Timer hitung mundur combo telah dihapus — mainkan dengan tempo sendiri lewat Aliran Harmoni tanpa waktu. Langsung mulai dari Level 1 yang diperbarui, nikmati level awal yang lebih lembut, tampilan lebih tenang, dan progres lancar tanpa tekanan waktu.",
-  "th": "เวอร์ชัน 1.1.11: ประสบการณ์ไพ่มาจองที่สงบและผ่อนคลายยิ่งขึ้น! เอาตัวจับเวลาคอมโบออกแล้ว — เล่นตามจังหวะของคุณเองกับโฟลว์ความกลมกลืนแบบไร้เวลา เริ่มเล่นด่าน 1 ที่สร้างใหม่ได้ทันที เพลิดเพลินกับด่านแรกๆ ที่นุ่มนวลขึ้น ภาพที่สงบขึ้น และความก้าวหน้าที่ลื่นไหลโดยไม่มีความกดดันเรื่องเวลา",
-  "vi": "Phiên bản 1.1.11: Trải nghiệm Mahjong êm dịu và thư giãn hơn! Đã bỏ đồng hồ đếm ngược combo — hãy chơi theo nhịp độ của bạn với Dòng Hài Hòa không giới hạn thời gian. Bắt đầu ngay ở Màn 1 được làm mới, tận hưởng các màn đầu nhẹ nhàng hơn, hình ảnh dịu mắt và tiến trình mượt mà không áp lực thời gian.",
-  "hi": "संस्करण 1.1.11: अधिक शांत और आरामदायक महजोंग अनुभव! कॉम्बो काउंटडाउन टाइमर हटा दिया गया है — बिना समय के नए हार्मनी फ़्लो के साथ अपनी गति से खेलें। नए सिरे से बने लेवल 1 से सीधे शुरू करें, आसान शुरुआती लेवल, शांत दृश्य और बिना समय के दबाव वाली सहज प्रगति का आनंद लें।",
-  "sv": "Version 1.1.11: En lugnare och mer avslappnad Mahjong-upplevelse! Combo-nedräkningstimern är borta — spela i din egen takt med det nya Harmoniflödet utan tid. Hoppa direkt in i den ombyggda nivå 1, njut av mjukare första nivåer, lugnare grafik och smidig progression utan tidspress."
-};
+const PLAY_NOTES = WHATS_NEW;
 
 const rows = [];
 for (const [loc, t] of Object.entries(L)) {

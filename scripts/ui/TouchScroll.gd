@@ -9,6 +9,7 @@ extends ScrollContainer
 
 func _init() -> void:
 	horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll_deadzone = 10
 	scroll_started.connect(_cancel_presses)
 
 
@@ -29,6 +30,8 @@ func _exit_tree() -> void:
 func _on_node_added(n: Node) -> void:
 	if n is Control and is_ancestor_of(n):
 		_pass(n)
+		if not n.is_node_ready():
+			n.ready.connect(_pass.bind(n), CONNECT_ONE_SHOT)
 
 
 func _pass_all(n: Node) -> void:
@@ -40,7 +43,12 @@ func _pass_all(n: Node) -> void:
 
 static func _pass(c: Control) -> void:
 	# Sliders, text fields and the scrollbars keep their own drags.
-	if c.mouse_filter == Control.MOUSE_FILTER_STOP and (c is BaseButton or c is Panel or c is PanelContainer):
+	if c is ScrollBar or c is Slider or c is LineEdit or c is TextEdit:
+		return
+	if c.mouse_filter == Control.MOUSE_FILTER_STOP and (
+		c is BaseButton or c is Panel or c is PanelContainer
+		or c is ColorRect or c is TextureRect or c is Label or c is RichTextLabel
+	):
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
 
 

@@ -202,7 +202,7 @@ empty until the owner creates the products (empty = hidden). Prices come only fr
 
 ## Cross-Promotion Engine (`data/config/cross_promo.json`, `CrossPromoService`, `MoreGamesDialog`)
 
-- Showcases sister games (`LiShi Block`, `LiShi Jigsaw`, `Garden Guardians`, `Catchi`) in `ShopScreen`,
+- Showcases sister games (`Garden Guardians`, `Catchi`, `Riftstrike`) in `ShopScreen`,
   `DailyScreen`, and `SettingsScreen`, opening `MoreGamesDialog` with UTM/campaign store links.
 - Grants a policy-safe one-time visit bonus (`xpromo:<app_id>`) for opening the store page (never gated
   on install).

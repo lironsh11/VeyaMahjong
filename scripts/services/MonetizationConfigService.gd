@@ -88,14 +88,14 @@ func platform_name() -> String:
 
 
 func app_version() -> String:
-	return str(ProjectSettings.get_setting("application/config/version", "1.1.11"))
+	return str(ProjectSettings.get_setting("application/config/version", "1.1.12"))
 
 
 func build_number(plat: String = "") -> int:
 	if build_number_override > 0:
 		return build_number_override
 	var p := plat if plat != "" else platform_name()
-	return 13 if p == "ios" else 24
+	return 15 if p == "ios" else 25
 
 
 func build_config_url(plat: String = "") -> String:

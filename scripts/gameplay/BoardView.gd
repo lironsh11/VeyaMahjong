@@ -61,7 +61,7 @@ var _pending_hint := PackedInt32Array()
 func _ready() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	clip_contents = true
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_STOP if input_enabled else Control.MOUSE_FILTER_IGNORE
 	resized.connect(_relayout)
 
 

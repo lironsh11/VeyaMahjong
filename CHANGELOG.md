@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.12 (Android version code 25, iOS build 15), 2026-12-31
+
+- **More Games cross-promotion refresh (`data/config/cross_promo.json`, 20 locales):** replaced draft titles (`LiShi Block`, `LiShi Jigsaw`) with our 3 store-approved sister games (`Garden Guardians`, `Catchi`, `Riftstrike`, 100 bonus coins each), fixed `Garden Guardians` Android package ID (`com.gardenguardians`), and updated `more_games_sub` and all game descriptions across all 20 locales.
+- **Touch scrolling across every dialog and screen:**
+  - Upgraded `TouchScroll` with `scroll_deadzone = 10`, pass-through `mouse_filter` for `ColorRect`/`TextureRect`/`Label`/`RichTextLabel` in addition to buttons and panels, and a `ready` hook so child `_ready()` cannot restore `MOUSE_FILTER_STOP`.
+  - Switched `MoreGamesDialog` (with taller `0.54` viewport scroll height and `SCROLL_MODE_AUTO`), `DailyRewardsDialog`, and `BloomPassDialog` to `TouchScroll`.
+  - Fixed non-interactive `BoardView` previews (`StudioScreen` Create tab) to use `MOUSE_FILTER_IGNORE` so drags over the board preview scroll smoothly.
+  - Added compact-height (`< 860`) scrolling on `HomeScreen` so short 3:4 screens (e.g. iPads) scroll cleanly without clipping the bottom navigation bar.
+
 ## 1.1.11 (Android version code 24, iOS build 13), 2026-12-31
 
 - **Calm, timer-free Zen gameplay:** removed the 3-second combo countdown (`COMBO_WINDOW_MS`) and replaced it with timer-free Harmony Flow (solo combo grows on clean pairs, resets after two unmatched picks; Duet chain combo unchanged). The win multiplier bar is now a calm static bonus offer from level 5+; tray danger uses calm amber instead of red flashing; fail feedback is muted; full-tray rescue no longer breaks the win streak.

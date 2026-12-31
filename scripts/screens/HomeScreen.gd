@@ -126,9 +126,12 @@ func build() -> void:
 	top.add_child(UIKit.spacer(0, true))
 	top.add_child(UIKit.icon_button("settings", t("settings"), func() -> void: Router.go("settings"), 60))
 	root.add_child(top)
+	var compact_h := get_viewport_rect().size.y > 0.0 and get_viewport_rect().size.y < 860.0
+	var body := UIKit.vbox(10) if compact_h else root
 	var logo := UIKit.texrect(ContentService.art("branding/logo_ornate_large.png"), Vector2(250, 114))
-	root.add_child(logo)
-	root.add_child(UIKit.spacer(0, true))
+	body.add_child(logo)
+	if not compact_h:
+		body.add_child(UIKit.spacer(0, true))
 	# Continue card
 	var card := UIKit.panel("Card")
 	var cv := UIKit.vbox(4)
@@ -154,7 +157,7 @@ func build() -> void:
 		cv.add_child(sr)
 	if hi >= 8:
 		cv.add_child(_standing_home_banner(next, resuming))
-	root.add_child(card)
+	body.add_child(card)
 	var play := UIKit.button(t("continue") if resuming else t("play"), "green", "large", func() -> void:
 		if resuming:
 			Router.go("gameplay", {"resume": true})
@@ -162,23 +165,25 @@ func build() -> void:
 			Router.go("gameplay", {"mode": "level", "level": next}))
 	play.custom_minimum_size.y = 84
 	play.add_theme_font_size_override("font_size", UITheme.FONT_TITLE)
-	root.add_child(play)
+	body.add_child(play)
 	UIKit.focus_initial.call_deferred(play)
 	if hi >= 3:
-		root.add_child(_retention_row(hi))
+		body.add_child(_retention_row(hi))
 	# Play Together & Board Studio unlock gently once the solo loop is established (or if resumed).
 	if hi >= 6 or not GameState.session(FreePlayService.SLOT_DUET).is_empty() or not GameState.session(FreePlayService.SLOT_STUDIO).is_empty():
 		var sig := UIKit.hbox(10)
 		var duet_sub := t("duet_in_progress") if not GameState.session(FreePlayService.SLOT_DUET).is_empty() else t("play_together_sub")
 		sig.add_child(_feature_card("duet", t("play_together"), duet_sub, _together_art(), func() -> void: Router.go("duet")))
 		sig.add_child(_feature_card("studio", t("board_studio"), t("board_studio_sub"), _studio_art(), func() -> void: Router.go("studio")))
-		root.add_child(sig)
+		body.add_child(sig)
 	# Bloom progress (+ Daily from level 4)
 	var row := UIKit.hbox(10)
 	row.add_child(_bloom_card())
 	if hi >= 4 or not GameState.data.daily.completed.is_empty():
 		row.add_child(_daily_card())
-	root.add_child(row)
+	body.add_child(row)
+	if compact_h:
+		root.add_child(UIKit.scroll(body))
 	root.add_child(UIKit.bottom_nav("home"))
 
 

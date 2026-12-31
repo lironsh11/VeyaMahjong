@@ -63,7 +63,7 @@ func _rebuild() -> void:
 
 	var vp := get_viewport_rect().size
 	var panel_w := minf(480.0, maxf(300.0, vp.x - 28.0))
-	var scroll_h := clampf(vp.y * 0.48, 240.0, 440.0)
+	var scroll_h := clampf(vp.y * 0.54, 240.0, 500.0)
 
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = "Dialog"
@@ -87,7 +87,8 @@ func _rebuild() -> void:
 
 	outer.add_child(UIKit.label(_t("more_games_sub"), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
 
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.custom_minimum_size = Vector2(0, scroll_h)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_child(scroll)

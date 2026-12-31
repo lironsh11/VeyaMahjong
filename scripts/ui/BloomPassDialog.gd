@@ -149,7 +149,7 @@ func _rebuild() -> void:
 	outer.add_child(summary)
 
 	# Scrollable 20-tier list
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(0, scroll_h)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_child(scroll)

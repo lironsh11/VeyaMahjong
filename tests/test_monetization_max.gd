@@ -143,8 +143,11 @@ func test_cross_promo_service_rewards_urls_and_rotation() -> void:
 	_reset()
 	check(CrossPromoService.enabled(), "cross promo enabled")
 	var apps := CrossPromoService.apps()
-	check_eq(apps.size(), 4, "4 sister games loaded")
-	check_eq(CrossPromoService.unvisited_reward_count(), 4)
+	check_eq(apps.size(), 3, "3 approved sister games loaded")
+	check_eq(CrossPromoService.unvisited_reward_count(), 3)
+	check_eq(str(CrossPromoService.app_by_id("garden_guardians").get("android_package", "")), "com.gardenguardians", "garden_guardians uses exact Play package id")
+	check(CrossPromoService.app_by_id("lishi_block").is_empty(), "lishi_block removed")
+	check(CrossPromoService.app_by_id("lishi_jigsaw").is_empty(), "lishi_jigsaw removed")
 
 	var first: Dictionary = apps[0]
 	var url := CrossPromoService.store_url(first, "shop")
@@ -169,21 +172,21 @@ func test_cross_promo_service_rewards_urls_and_rotation() -> void:
 		check_eq(EconomyService.coins(), c_before + expected)
 
 	check_eq(CrossPromoService.unvisited_reward_count(), 0)
-	check(total_bonus == 350, "total cross-promo coins = 350")
+	check(total_bonus == 300, "total cross-promo coins = 300")
 
 	# Deterministic rotation across days once all visited
 	var picked := {}
-	for d in range(1, 5):
+	for d in range(1, 4):
 		var app := CrossPromoService.featured_house_app("2026-12-0%d" % d)
 		check(not app.is_empty())
 		picked[str(app.get("id", ""))] = true
-	check_eq(picked.size(), 4, "rotates across all 4 apps over 4 consecutive days")
+	check_eq(picked.size(), 3, "rotates across all 3 apps over 3 consecutive days")
 
 	# House impression tracking
-	CrossPromoService.record_house_impression("lishi_block", "daily")
+	CrossPromoService.record_house_impression("garden_guardians", "daily")
 	check_eq(int(GameState.data.cross_promo.get("house_impressions", 0)), 1)
-	check(AnalyticsService.track("cross_promo_clicked", {"app": "lishi_block", "placement": "shop", "rewarded": true}))
-	check(AnalyticsService.track("cross_promo_impression", {"app": "lishi_block", "placement": "daily"}))
+	check(AnalyticsService.track("cross_promo_clicked", {"app": "garden_guardians", "placement": "shop", "rewarded": true}))
+	check(AnalyticsService.track("cross_promo_impression", {"app": "garden_guardians", "placement": "daily"}))
 	_reset()
 
 
@@ -229,6 +232,59 @@ func test_stage3_screens_and_more_games_dialog_en_and_he() -> void:
 	check(home.find_child("no_ads_btn", true, false) == null, "Home top-bar No Ads pill hidden after remove_ads")
 	root.remove_child(home)
 	home.free()
+
+	Router.params = {}
+	_reset()
+
+
+func test_touch_scroll_dialogs_and_studio_board_preview() -> void:
+	_reset()
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+
+	var mg := MoreGamesDialog.open(root, "test")
+	var mg_scrolls := mg.find_children("*", "ScrollContainer", true, false)
+	check(not mg_scrolls.is_empty(), "MoreGamesDialog has ScrollContainer")
+	for sc in mg_scrolls:
+		check(sc is TouchScroll, "MoreGamesDialog ScrollContainer is TouchScroll")
+		check_eq((sc as TouchScroll).scroll_deadzone, 10, "TouchScroll deadzone is 10")
+		for card in sc.get_child(0).get_children():
+			if card is Control:
+				check_eq((card as Control).mouse_filter, Control.MOUSE_FILTER_PASS, "MoreGamesDialog card passes touch drag")
+		for pc in sc.find_children("*", "PanelContainer", true, false):
+			check((pc as Control).mouse_filter != Control.MOUSE_FILTER_STOP, "MoreGamesDialog panel does not stop touch drag")
+		for btn in sc.find_children("*", "BaseButton", true, false):
+			check_eq((btn as Control).mouse_filter, Control.MOUSE_FILTER_PASS, "MoreGamesDialog button passes touch drag")
+	Router.pop_modal(mg)
+	root.remove_child(mg)
+	mg.free()
+
+	var dr := DailyRewardsDialog.open(root)
+	var dr_scrolls := dr.find_children("*", "ScrollContainer", true, false)
+	check(not dr_scrolls.is_empty(), "DailyRewardsDialog has ScrollContainer")
+	for sc in dr_scrolls:
+		check(sc is TouchScroll, "DailyRewardsDialog ScrollContainer is TouchScroll")
+	Router.pop_modal(dr)
+	root.remove_child(dr)
+	dr.free()
+
+	var bp := BloomPassDialog.open(root)
+	var bp_scrolls := bp.find_children("*", "ScrollContainer", true, false)
+	check(not bp_scrolls.is_empty(), "BloomPassDialog has ScrollContainer")
+	for sc in bp_scrolls:
+		check(sc is TouchScroll, "BloomPassDialog ScrollContainer is TouchScroll")
+	Router.pop_modal(bp)
+	root.remove_child(bp)
+	bp.free()
+
+	Router.params = {"tab": "create"}
+	var studio: Control = load(Router.SCREENS["studio"]).instantiate()
+	root.add_child(studio)
+	var boards := studio.find_children("*", "BoardView", true, false)
+	check(not boards.is_empty(), "StudioScreen Create tab has BoardView preview")
+	for b in boards:
+		check_eq((b as BoardView).mouse_filter, Control.MOUSE_FILTER_IGNORE, "StudioScreen BoardView preview ignores mouse")
+	root.remove_child(studio)
+	studio.free()
 
 	Router.params = {}
 	_reset()
