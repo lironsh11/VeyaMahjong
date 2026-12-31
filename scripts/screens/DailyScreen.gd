@@ -359,7 +359,7 @@ func _tasks_card() -> Control:
 				AudioService.play("reward")
 				Router.toast(t("tasks_reward", {"count": EconomyService.reward("daily_tasks_claim")})))
 		claim.disabled = not DailyService.all_tasks_done()
-		if claim.disabled:
+		if claim.disabled and not OS.has_feature("mobile") and not DisplayServer.is_touchscreen_available():
 			claim.tooltip_text = t("tasks_claim_locked")
 		v.add_child(claim)
 		if claim.disabled:

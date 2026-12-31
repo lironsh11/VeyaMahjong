@@ -743,6 +743,10 @@
     "standing_div_jade_short": "जेड",
     "standing_div_grandmaster": "ग्रैंडमास्टर लीग",
     "standing_div_grandmaster_short": "मास्टर",
-    "standing_offline_note": "ऑफ़लाइन लीग · बिना खाते के सद्भाव मानकों पर आधारित रैंकिंग"
+    "standing_offline_note": "ऑफ़लाइन लीग · बिना खाते के सद्भाव मानकों पर आधारित रैंकिंग",
+    "ftue_guide_match": "ट्रे के ज़रिए हटाने के लिए दो एक-जैसे खुले टाइल्स पर टैप करें।",
+    "ftue_guide_rules": "ऐसे टाइल्स चुनें जिनके ऊपर कुछ न हो और एक तरफ़ जगह खुली हो। ट्रे में 4 स्थान हैं।",
+    "next_discovery_one_away": "खिलने के लिए बस 1 रोशनी और: {name}!",
+    "notif_lights_close_body": "आपके बगीचे में नई खोज खोलने के लिए बस एक शांत बोर्ड बाकी है।"
   }
 }

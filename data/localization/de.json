@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Großmeister-Liga",
     "standing_div_grandmaster_short": "Meister",
-    "standing_offline_note": "Offline-Ligen · Einstufung anhand von Harmonie-Richtwerten ohne Konto"
+    "standing_offline_note": "Offline-Ligen · Einstufung anhand von Harmonie-Richtwerten ohne Konto",
+    "ftue_guide_match": "Tippe auf zwei gleiche freie Steine, um sie über die Ablage abzuräumen.",
+    "ftue_guide_rules": "Ein Stein ist frei, wenn nichts darauf liegt und links oder rechts Platz ist (4 Plätze).",
+    "next_discovery_one_away": "Noch 1 Licht bis zur nächsten Entdeckung: {name}!",
+    "notif_lights_close_body": "Nur noch eine entspannte Runde bis zur nächsten Entdeckung im Garten."
   }
 }

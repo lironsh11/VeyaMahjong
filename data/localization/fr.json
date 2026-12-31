@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Ligue Grand Maître",
     "standing_div_grandmaster_short": "Maître",
-    "standing_offline_note": "Ligues hors ligne · Classement selon des repères Harmonie sans compte"
+    "standing_offline_note": "Ligues hors ligne · Classement selon des repères Harmonie sans compte",
+    "ftue_guide_match": "Touchez deux tuiles libres identiques pour les retirer via le plateau.",
+    "ftue_guide_rules": "Une tuile est libre sans rien dessus et avec un côté ouvert. Le plateau contient 4 tuiles.",
+    "next_discovery_one_away": "Plus qu'une Lumière avant : {name} !",
+    "notif_lights_close_body": "Une seule grille paisible vous sépare d'une nouvelle découverte au jardin."
   }
 }

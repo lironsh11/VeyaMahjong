@@ -115,10 +115,11 @@ func test_own_pair_is_not_a_team_up() -> void:
 
 
 func test_chain_combo() -> void:
-	check_eq(BoardController.next_combo(0, true, 999999), 1)
-	check_eq(BoardController.next_combo(3, true, 999999), 4, "a chain ignores time")
-	check_eq(BoardController.next_combo(3, false, 500), 4)
-	check_eq(BoardController.next_combo(3, false, BoardController.COMBO_WINDOW_MS + 1), 1, "timed combo still expires")
+	check_eq(BoardController.next_combo(0, true, 0), 1)
+	check_eq(BoardController.next_combo(3, true, 0), 4, "duet chain grows on consecutive matches")
+	check_eq(BoardController.next_combo(3, false, 0), 4, "solo flow grows when clearing a waiting tray tile")
+	check_eq(BoardController.next_combo(3, false, 1), 4, "solo flow grows on a clean 2-tap pair regardless of time")
+	check_eq(BoardController.next_combo(3, false, 2), 1, "parking 2+ unmatched tiles resets solo flow")
 
 
 func test_free_play_allowance() -> void:

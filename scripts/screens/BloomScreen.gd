@@ -182,5 +182,4 @@ func _on_deco(b: Control, idx: int, _did: String, sprite: String) -> void:
 				ft.tween_callback(fx.queue_free)
 	else:
 		AudioService.play("tap")
-		var per := ContentService.lights_per_discovery()
-		_caption.text = t("deco_locked_hint", {"count": (idx + 1) * per})
+		_caption.text = t("deco_locked_hint", {"count": ProgressionService.lights_for_discovery_index(idx)})

@@ -132,7 +132,7 @@ func scaled_tex(rel_path: String, factor: float = UI_SCALE) -> Texture2D:
 		return src
 	if img.is_compressed():
 		img.decompress()
-	img.resize(maxi(1, int(img.get_width() * factor)), maxi(1, int(img.get_height() * factor)), Image.INTERPOLATE_LANCZOS)
+	img.resize(maxi(1, int(img.get_width() * factor)), maxi(1, int(img.get_height() * factor)), Image.INTERPOLATE_BILINEAR)
 	var t := ImageTexture.create_from_image(img)
 	_scaled[key] = t
 	return t

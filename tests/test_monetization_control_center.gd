@@ -76,6 +76,7 @@ func _setup_mock_ads() -> void:
 	MockAdProvider.mode = MockAdProvider.Mode.FILL
 	AdsService.initialize()
 	GameState.data.tutorial_done = true
+	GameState.data.progress.completed["6"] = {"t": 0}
 	AdsService._session_start_ticks = Time.get_ticks_msec() - 600000
 	AdsService._last_fullscreen_ticks = Time.get_ticks_msec() - 600000
 	GameState.data.ads.last_fullscreen_unix = 0
@@ -159,8 +160,8 @@ func test_signed_envelope_verification_anti_rollback_and_key_rotation() -> void:
 	_reset()
 	MonetizationConfig.platform_override = "android"
 	var cfg_url := MonetizationConfig.build_config_url("android")
-	check(cfg_url.contains("appVersion=1.1.10"), "config URL includes appVersion=1.1.10")
-	check(cfg_url.contains("build=23"), "config URL includes build=23")
+	check(cfg_url.contains("appVersion=" + MonetizationConfig.app_version()), "config URL includes appVersion")
+	check(cfg_url.contains("build=%d" % MonetizationConfig.build_number("android")), "config URL includes build")
 	check(cfg_url.contains("installationId=" + MonetizationConfig.anonymous_installation_id.uri_encode()), "config URL includes installationId")
 
 	# 1. Verify real captured production envelope with pinned key
@@ -335,7 +336,7 @@ func test_ads_service_remote_policy_enforcement_and_safety_gates() -> void:
 	check(not AdsService.is_rewarded_ready("win_double"), "globalMinIntervalSeconds blocks rewarded immediately after fullscreen")
 	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "globalMinIntervalSeconds blocks interstitial")
 	AdsService._last_actual_fullscreen_ticks = Time.get_ticks_msec() - 46000
-	AdsService._last_fullscreen_ticks = Time.get_ticks_msec() - 100000
+	AdsService._last_fullscreen_ticks = Time.get_ticks_msec() - 150000
 	check(AdsService.is_rewarded_ready("win_double"), "globalMinIntervalSeconds clears after 45s")
 
 	# 5. Placement rules: everyNthEvent: 2 and placement enabled: false
@@ -489,7 +490,7 @@ func test_monetization_manifest_file_schema() -> void:
 	check_eq(str(m.get("appId", "")), "lishi-mahjong")
 	check_eq(str(m.get("platform", "")), "android")
 	check_eq(str(m.get("appVersion", "")), str(ProjectSettings.get_setting("application/config/version", "")))
-	check_eq(int(m.get("buildNumber", 0)), 23)
+	check_eq(int(m.get("buildNumber", 0)), MonetizationConfig.build_number("android"))
 	check_eq(str(m.get("mediationSdkName", "")), "unity_levelplay")
 	check_eq(str(m.get("mediationSdkVersion", "")), "9.6.0")
 	var adapters: Array = m.get("installedAdapters", [])

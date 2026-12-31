@@ -75,9 +75,9 @@ func test_login_calendar_progression_wrap_and_rollback() -> void:
 		check(RetentionService.claim_login().is_empty(), "second claim returns empty")
 	check_eq(RetentionService.login_day(), 0, "wraps back to day 0 after day 7")
 	check_eq(RetentionService.login_cycle(), 1, "cycle increments after day 7")
-	check_eq(EconomyService.coins(), c0 + 100 + 250 + 500)
-	check_eq(EconomyService.count("undo"), u0 + 2)
-	check_eq(EconomyService.count("hint"), h0 + 3)
+	check_eq(EconomyService.coins(), c0 + 100 + 150 + 250 + 500)
+	check_eq(EconomyService.count("undo"), u0)
+	check_eq(EconomyService.count("hint"), h0 + 4)
 	check_eq(EconomyService.count("shuffle"), s0 + 3)
 	check_eq(EconomyService.count("extra_slot"), e0 + 3)
 
@@ -169,16 +169,16 @@ func test_garden_harvest_proportional_and_daily_idempotent() -> void:
 	check(not RetentionService.can_claim_harvest())
 	check_eq(RetentionService.claim_harvest(), 0)
 
-	# 10 Lights -> 2 discoveries -> 2 * 3 = 6 coins/day.
+	# 10 Lights -> 3 discoveries (at 2, 5, 9) -> 3 * 3 = 9 coins/day.
 	for i in range(1, 11):
 		ProgressionService.award_light("level:%d" % i)
-	check_eq(ProgressionService.discoveries_unlocked_count(), 2)
-	check_eq(RetentionService.harvest_amount(), 6)
+	check_eq(ProgressionService.discoveries_unlocked_count(), 3)
+	check_eq(RetentionService.harvest_amount(), 9)
 	check(RetentionService.can_claim_harvest())
 
 	var c0 := EconomyService.coins()
-	check_eq(RetentionService.claim_harvest(), 6)
-	check_eq(EconomyService.coins(), c0 + 6)
+	check_eq(RetentionService.claim_harvest(), 9)
+	check_eq(EconomyService.coins(), c0 + 9)
 	check(not RetentionService.can_claim_harvest())
 	check_eq(RetentionService.claim_harvest(), 0, "cannot harvest twice same day")
 
@@ -187,7 +187,7 @@ func test_garden_harvest_proportional_and_daily_idempotent() -> void:
 
 	RetentionService.today_override = "2099-03-15"
 	check(RetentionService.can_claim_harvest())
-	check_eq(RetentionService.claim_harvest(), 6)
+	check_eq(RetentionService.claim_harvest(), 9)
 
 
 func test_album_set_completion_and_progression_hooks() -> void:
@@ -337,33 +337,19 @@ func test_daily_play_streak_milestones_repair_and_expiry() -> void:
 	check(not RetentionService.can_claim_daily_streak_milestone(3), "cannot claim milestone twice")
 	check(RetentionService.claim_daily_streak_milestone(3).is_empty())
 
-	# Skip 1 day (04-04 missed, arrive on 04-05) -> 1-day repair window opens.
+	# Skip 1 day (04-04 missed, arrive on 04-05) -> calm cumulative days NEVER reset to 0!
 	RetentionService.today_override = "2099-04-05"
-	check_eq(RetentionService.daily_play_streak(), 0)
-	check(RetentionService.can_repair_daily_streak(), "1-day miss is repairable")
-	check_eq(RetentionService.broken_daily_streak_count(), 3)
-	check(RetentionService.repair_daily_streak("ad", "ad:rv_streak_save:1"))
-	check(not RetentionService.can_repair_daily_streak(), "repair cleared")
-	check_eq(RetentionService.daily_play_streak(), 3)
-	# Playing on 04-05 now advances 3 -> 4.
-	check_eq(RetentionService.record_daily_play(), 4)
+	check_eq(RetentionService.daily_play_streak(), 3, "skipping a day never wipes calm play days")
+	check(not RetentionService.can_repair_daily_streak(), "no broken-streak guilt prompt")
+	check_eq(RetentionService.record_daily_play(), 4, "playing on 04-05 advances 3 -> 4")
 
-	# Skip 1 day again (04-06 missed, arrive on 04-07) and repair via coins after playing 1 board today.
-	RetentionService.today_override = "2099-04-07"
-	check_eq(RetentionService.record_daily_play(), 1, "played today before repairing")
-	check(RetentionService.can_repair_daily_streak(), "still repairable on the same day")
-	check_eq(RetentionService.broken_daily_streak_count(), 4)
-	GameState.data.economy.coins = 50
-	check(not RetentionService.repair_daily_streak("coins"), "insufficient coins refused")
-	GameState.data.economy.coins = 500
-	check(RetentionService.repair_daily_streak("coins"))
-	check_eq(EconomyService.coins(), 350, "spent 150 coins")
-	check_eq(RetentionService.daily_play_streak(), 5, "4 broken + 1 played today = 5")
-
-	# Reach Day 7 and claim Day 7 milestone.
-	RetentionService.today_override = "2099-04-08"
+	# Skip several days (arrive on 04-10) -> still preserved and advances 4 -> 5 -> 6 -> 7.
+	RetentionService.today_override = "2099-04-10"
+	check_eq(RetentionService.daily_play_streak(), 4, "multi-day break still preserves progress")
+	check_eq(RetentionService.record_daily_play(), 5)
+	RetentionService.today_override = "2099-04-11"
 	check_eq(RetentionService.record_daily_play(), 6)
-	RetentionService.today_override = "2099-04-09"
+	RetentionService.today_override = "2099-04-12"
 	check_eq(RetentionService.record_daily_play(), 7)
 	check(RetentionService.can_claim_daily_streak_milestone(7))
 	var s0 := EconomyService.count("shuffle")
@@ -377,18 +363,15 @@ func test_daily_play_streak_milestones_repair_and_expiry() -> void:
 	check_eq(RetentionService.daily_play_streak(), 7)
 	check_eq(RetentionService.record_daily_play(), 7)
 
-	# >2 day gap expires without repair.
-	RetentionService.today_override = "2099-04-13"
-	check_eq(RetentionService.daily_play_streak(), 0)
-	check(not RetentionService.can_repair_daily_streak(), "gap > 2 days cannot be repaired")
-
 
 func test_login_double_and_auto_popup() -> void:
 	_reset()
 	RetentionService.today_override = "2099-05-01"
-	check(not RetentionService.should_auto_open_daily_rewards(), "gated below level 3")
+	check(not RetentionService.should_auto_open_daily_rewards(), "gated below level 4")
 	GameState.data.progress.completed["3"] = {"t": 0}
-	check(RetentionService.should_auto_open_daily_rewards(), "opens at level 3+ when login ready")
+	check(not RetentionService.should_auto_open_daily_rewards(), "still gated at level 3")
+	GameState.data.progress.completed["4"] = {"t": 0}
+	check(RetentionService.should_auto_open_daily_rewards(), "opens at level 4+ when login ready")
 	RetentionService.mark_daily_rewards_auto_opened()
 	check(not RetentionService.should_auto_open_daily_rewards(), "at most once per day")
 

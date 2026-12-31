@@ -25,7 +25,8 @@ const PITCH_SPREAD := 0.0234   # ~ +-40 cents
 const VOLUME_SPREAD_DB := 1.5
 const DUCK := {"victory": [-9.0, 2.6], "world_unlock": [-9.0, 4.2], "reward": [-5.0, 1.4]}
 
-var _sfx: Dictionary = {}        # event -> Array[AudioStream] (variants)
+var _sfx: Dictionary = {}        # event -> Array[String] (asset paths, lazy-loaded on play)
+var _stream_cache: Dictionary = {} # path -> AudioStream
 var _last_variant: Dictionary = {}
 var _playlists: Dictionary = {}  # world -> Array[String] paths
 var _pool: Array[AudioStreamPlayer] = []
@@ -70,13 +71,13 @@ func _load_map() -> void:
 	var events: Dictionary = map.get("events", {})
 	for ev in events:
 		var files: Array = events[ev] if typeof(events[ev]) == TYPE_ARRAY else [events[ev]]
-		var streams: Array = []
+		var paths: Array = []
 		for f in files:
 			var p: String = AUDIO_ROOT + str(f)
 			if ResourceLoader.exists(p):
-				streams.append(load(p))
-		if not streams.is_empty():
-			_sfx[ev] = streams
+				paths.append(p)
+		if not paths.is_empty():
+			_sfx[ev] = paths
 	var music: Dictionary = map.get("music", {})
 	for w in music:
 		var list: Array = []
@@ -119,16 +120,24 @@ func apply_settings() -> void:
 
 # --- effects --------------------------------------------------------------------------
 
+func _load_sfx_stream(p: String) -> AudioStream:
+	if _stream_cache.has(p):
+		return _stream_cache[p]
+	var s: AudioStream = load(p)
+	_stream_cache[p] = s
+	return s
+
+
 func _pick(event: String) -> AudioStream:
 	var list: Array = _sfx[event]
 	if list.size() == 1:
-		return list[0]
+		return _load_sfx_stream(str(list[0]))
 	var last := int(_last_variant.get(event, -1))
 	var i := _rng.randi_range(0, list.size() - 2)
 	if i >= last and last >= 0:
 		i += 1  # never the same variant twice in a row
 	_last_variant[event] = i
-	return list[i]
+	return _load_sfx_stream(str(list[i]))
 
 
 func play(event: String, pitch: float = 1.0) -> void:

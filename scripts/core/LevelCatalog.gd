@@ -22,6 +22,7 @@ extends RefCounted
 
 const WORLD_PATH := "res://data/levels/world_%d.json"
 const PACK_PATH := "res://data/levels/levels_001_150_verified.json"
+const INTRO_PATH := "res://data/levels/levels_001_003_generated.json"
 const EARLY_PATH := "res://data/levels/levels_004_050_regenerated.json"
 const GENERATED_PATH := "res://data/levels/levels_051_150_generated.json"
 const LATE_PATH := "res://data/levels/levels_151_300_generated.json"
@@ -114,13 +115,17 @@ static func load_merged(errors: PackedStringArray = PackedStringArray()) -> Arra
 
 static func load_legacy(errors: PackedStringArray = PackedStringArray()) -> Array:
 	## The 1.0 journey (300 levels, 1.0 ids and worlds) from the source files. Tools only.
-	var pack: Variant = JSON.parse_string(FileAccess.get_file_as_string(PACK_PATH)) if FileAccess.file_exists(PACK_PATH) else null
-	if typeof(pack) != TYPE_ARRAY or (pack as Array).size() != PACK_TOTAL:
-		errors.append("pack levels missing or invalid")
-		return []
 	var out: Array = []
-	for d in (pack as Array).slice(0, PACK_LEVELS_KEPT):
-		out.append(identical_pairs(d))
+	var intro := _load_range(INTRO_PATH, 1, PACK_LEVELS_KEPT)
+	if not intro.is_empty():
+		out.append_array(intro)
+	else:
+		var pack: Variant = JSON.parse_string(FileAccess.get_file_as_string(PACK_PATH)) if FileAccess.file_exists(PACK_PATH) else null
+		if typeof(pack) != TYPE_ARRAY or (pack as Array).size() != PACK_TOTAL:
+			errors.append("pack levels missing or invalid")
+			return []
+		for d in (pack as Array).slice(0, PACK_LEVELS_KEPT):
+			out.append(identical_pairs(d))
 	for part in [[EARLY_PATH, PACK_LEVELS_KEPT + 1, EARLY_LAST], [GENERATED_PATH, EARLY_LAST + 1, PACK_TOTAL], [LATE_PATH, PACK_TOTAL + 1, LEGACY_TOTAL]]:
 		var got := _load_range(part[0], part[1], part[2])
 		if got.is_empty():

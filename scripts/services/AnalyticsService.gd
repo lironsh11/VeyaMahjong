@@ -15,6 +15,7 @@ const CLOUD_ENDPOINT := "https://mahjong.bylishi.com/api/analytics"
 const BATCH_SIZE := 10
 const MAX_PENDING := 200
 const DEBUG_RING := 200
+const INSTANT_FLUSH_EVENTS := ["first_open", "ads_consent", "tutorial_completed"]
 
 var schema_version: int = 0
 var _events: Dictionary = {}
@@ -171,7 +172,8 @@ func track(event: String, params: Dictionary = {}) -> bool:
 			debug_log.pop_front()
 	if collecting():
 		_queue.append(e)
-		if _queue.size() >= BATCH_SIZE:
+		var urgent := event in INSTANT_FLUSH_EVENTS or (event in ["level_started", "level_completed", "tray_full"] and int(clean.get("level", 99)) <= 5)
+		if _queue.size() >= BATCH_SIZE or urgent:
 			flush()
 	return true
 

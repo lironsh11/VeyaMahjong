@@ -723,6 +723,10 @@
     "standing_div_jade_short": "翡翠",
     "standing_div_grandmaster": "宗師聯賽",
     "standing_div_grandmaster_short": "宗師",
-    "standing_offline_note": "離線友善聯賽 · 依和諧積分基準計算排名，免註冊帳號"
+    "standing_offline_note": "離線友善聯賽 · 依和諧積分基準計算排名，免註冊帳號",
+    "ftue_guide_match": "點擊兩張相同且無阻擋的牌，即可透過托盤消除。",
+    "ftue_guide_rules": "上方無牌且左右任一側留空的牌即可選取，托盤可放 4 張牌。",
+    "next_discovery_one_away": "再收集 1 道光即可綻放：{name}！",
+    "notif_lights_close_body": "只要再悠閒完成一局，就能在花園揭曉新發現。"
   }
 }

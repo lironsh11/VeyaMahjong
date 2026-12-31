@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.11 (Android version code 24, iOS build 13), 2026-12-31
+
+- **Calm, timer-free Zen gameplay:** removed the 3-second combo countdown (`COMBO_WINDOW_MS`) and replaced it with timer-free Harmony Flow (solo combo grows on clean pairs, resets after two unmatched picks; Duet chain combo unchanged). The win multiplier bar is now a calm static bonus offer from level 5+; tray danger uses calm amber instead of red flashing; fail feedback is muted; full-tray rescue no longer breaks the win streak.
+- **Removed Auto-Finish:** the Auto-Finish button and board/session helpers are gone; players match every pair themselves.
+- **Smoother first minutes:** Boot goes straight into Level 1 with an inline, non-blocking guide (no 5-screen tutorial, no pre-level popup, consent deferred until after Level 1 or Home). Levels 1–3 are rebuilt 2-layer 3D boards with dead-end-free solver verification; stars recalibrated so a clean board always earns at least 2 stars.
+- **Retention & store-release polish:** cumulative never-resetting play days, earlier Bloom discoveries (2/5/9/14 Lights), Sakura theme at 6 Lights, progressive Home disclosure, interstitials start at level 9 with spacing, notifications prompt at level 6, native In-App Review prompt at levels 12/28, and fixed early analytics grant/cloud flags.
+- **Readability & performance:** win modal text/RTL fixes (no clipped Hebrew, no unnecessary scrolling), native Android/iOS In-App Review plugin, lazy SFX loading and bilinear texture filtering for faster startup.
+- Store listings and release notes updated in all 20 locales; Android release uploaded to Play production (100% rollout, update priority 5) and iOS submitted with 100% immediate release.
+
 ## 1.1.10 (Android version code 23), 2026-12-30
 
 - **Standing & League Transparency Polish:** replaced personal-style rival names with game-themed Mahjong/Garden handles (`JadeFox`, `Lotus88`, `BambooZen`, etc.), updated per-board solve copy to transparent board-mastery percentages across all 20 locales, added an offline-benchmark note in `StandingDialog`, and synchronized `PRIVACY_AND_COMPLIANCE.md` and `mahjong.bylishi.com/privacy/`.

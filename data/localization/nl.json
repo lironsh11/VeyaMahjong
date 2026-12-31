@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Grootmeesterdivisie",
     "standing_div_grandmaster_short": "Meester",
-    "standing_offline_note": "Offline-divisies · Positie op basis van Harmonie-richtwaarden zonder account"
+    "standing_offline_note": "Offline-divisies · Positie op basis van Harmonie-richtwaarden zonder account",
+    "ftue_guide_match": "Tik op twee dezelfde vrije stenen om ze via het bakje weg te spelen.",
+    "ftue_guide_rules": "Kies stenen zonder iets erbovenop en met een vrije zijde. Het bakje heeft 4 plekken.",
+    "next_discovery_one_away": "Nog 1 Licht tot bloei: {name}!",
+    "notif_lights_close_body": "Nog één rustig bord verwijderd van een nieuwe ontdekking in je tuin."
   }
 }

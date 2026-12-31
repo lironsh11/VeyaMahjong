@@ -723,6 +723,10 @@
     "standing_div_jade_short": "Ngọc Bích",
     "standing_div_grandmaster": "Giải Đại Sư",
     "standing_div_grandmaster_short": "Đại Sư",
-    "standing_offline_note": "Giải đấu ngoại tuyến · Xếp hạng theo chuẩn Hài Hòa không cần tài khoản"
+    "standing_offline_note": "Giải đấu ngoại tuyến · Xếp hạng theo chuẩn Hài Hòa không cần tài khoản",
+    "ftue_guide_match": "Chạm vào hai quân tự do giống nhau để ghép xóa qua khay.",
+    "ftue_guide_rules": "Chọn quân không bị đè lên trên và thoáng bên trái hoặc phải. Khay chứa tối đa 4 quân.",
+    "next_discovery_one_away": "Còn 1 Ánh sáng nữa để nở rộ: {name}!",
+    "notif_lights_close_body": "Chỉ còn một ván thư giãn nữa là mở ra khám phá mới trong khu vườn."
   }
 }

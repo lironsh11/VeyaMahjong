@@ -823,6 +823,10 @@
     "standing_div_jade_short": "يشم",
     "standing_div_grandmaster": "دوري الأساتذة",
     "standing_div_grandmaster_short": "أستاذ",
-    "standing_offline_note": "دوريات تعمل دون إنترنت · الترتيب وفق معايير نقاط التناغم دون حساب"
+    "standing_offline_note": "دوريات تعمل دون إنترنت · الترتيب وفق معايير نقاط التناغم دون حساب",
+    "ftue_guide_match": "انقر على قطعتين متطابقتين ومتاحتين لإزالتهما عبر اللوحة السفلية.",
+    "ftue_guide_rules": "القطعة متاحة عندما لا يعلوها شيء وأحد جانبيها مفتوح. تتسع اللوحة لـ 4 قطع.",
+    "next_discovery_one_away": "نور واحد متبقٍ ليتفتح: {name}!",
+    "notif_lights_close_body": "جولة هادئة واحدة فقط تفصلك عن اكتشاف جديد في حديقتك."
   }
 }

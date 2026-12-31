@@ -178,12 +178,14 @@ func restore_streak(count: int) -> void:
 
 func _record_streak_win(id: int, first: bool, stats: Dictionary) -> Dictionary:
 	## {"streak": count after this win (0 = not counted), "streak_gift": contents or {}}
+	## Calm streak rule: using Undo, Extra Slot, or Send-Back continue and finishing the board
+	## keeps the streak alive; only a full board restart (`retry > 0`) resets it.
 	var s := _streak()
 	if int(s.get("attempt", 0)) == id:
 		s["attempt"] = 0
 	if not first:
 		return {"streak": 0, "streak_gift": {}}
-	if int(stats.get("fails", 0)) > 0 or int(stats.get("retry", 0)) > 0:
+	if int(stats.get("retry", 0)) > 0:
 		return {"streak": 0, "streak_gift": {}}
 	var n := int(s.get("count", 0)) + 1
 	s["count"] = n
@@ -252,21 +254,54 @@ func _result(first: bool, light: bool, before_disc: int, before_themes: Array) -
 
 
 # --- Bloom --------------------------------------------------------------------------
+# Early Bloom ramp: 1st discovery at 2 Lights (end of Level 2!), 2nd at 5 Lights, 3rd at 9 Lights,
+# 4th at 14 Lights, then +lights_per_discovery (5) per discovery thereafter.
+
+const EARLY_DISCOVERY_THRESHOLDS := [2, 5, 9, 14]
+
+
+func lights_for_discovery_index(index: int) -> int:
+	if index < 0:
+		return 0
+	if index < EARLY_DISCOVERY_THRESHOLDS.size():
+		return int(EARLY_DISCOVERY_THRESHOLDS[index])
+	var per := maxi(1, ContentService.lights_per_discovery())
+	var base := int(EARLY_DISCOVERY_THRESHOLDS.back())
+	return base + (index - EARLY_DISCOVERY_THRESHOLDS.size() + 1) * per
+
 
 func discoveries_unlocked_count() -> int:
-	return mini(lights() / ContentService.lights_per_discovery(), ContentService.all_discoveries().size())
+	var total_disc := ContentService.all_discoveries().size()
+	var l := lights()
+	var unlocked := 0
+	for i in total_disc:
+		if l >= lights_for_discovery_index(i):
+			unlocked = i + 1
+		else:
+			break
+	return unlocked
 
 
 func is_discovery_unlocked(index: int) -> bool:
 	return index < discoveries_unlocked_count()
 
 
+func next_discovery_def() -> Dictionary:
+	var all := ContentService.all_discoveries()
+	var n := discoveries_unlocked_count()
+	return all[n] if n >= 0 and n < all.size() else {}
+
+
 func lights_progress() -> Vector2i:
-	## (lights toward next discovery, lights needed per discovery); x == -1 when all found.
-	var per := ContentService.lights_per_discovery()
-	if discoveries_unlocked_count() >= ContentService.all_discoveries().size():
+	## (lights earned toward next discovery, lights needed for this step); x == -1 when all found.
+	var per := maxi(1, ContentService.lights_per_discovery())
+	var n := discoveries_unlocked_count()
+	if n >= ContentService.all_discoveries().size():
 		return Vector2i(-1, per)
-	return Vector2i(lights() % per, per)
+	var prev_req := 0 if n == 0 else lights_for_discovery_index(n - 1)
+	var next_req := lights_for_discovery_index(n)
+	var span := maxi(1, next_req - prev_req)
+	return Vector2i(clampi(lights() - prev_req, 0, span), span)
 
 
 func mark_discovery_seen(id: String) -> void:
@@ -380,8 +415,8 @@ func equip_back(back_id: String) -> bool:
 
 # --- Smart rating prompt ------------------------------------------------------------
 
-func should_prompt_rating(level_id: int, first_time: bool = true) -> bool:
-	if not first_time:
+func should_prompt_rating(level_id: int, first_time: bool = true, clean_win: bool = true) -> bool:
+	if not first_time or not clean_win:
 		return false
 	var r: Variant = GameState.data.get("rating", {})
 	if typeof(r) != TYPE_DICTIONARY:
@@ -392,9 +427,9 @@ func should_prompt_rating(level_id: int, first_time: bool = true) -> bool:
 	if prompted >= 2:
 		return false
 	var last_level := int(r.get("last_level", 0))
-	if level_id == 5 and prompted == 0 and last_level < 5:
+	if level_id == 12 and prompted == 0 and last_level < 12:
 		return true
-	if level_id == 18 and prompted <= 1 and last_level < 18:
+	if level_id == 28 and prompted <= 1 and last_level < 28:
 		return true
 	return false
 

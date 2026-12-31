@@ -28,20 +28,20 @@ func test_all_shipped_levels_valid() -> void:
 	check_eq(bad, 0, "invalid levels")
 
 
-func test_levels_1_3_are_the_supplied_pack_levels() -> void:
-	# Same geometry and witness as the pack; only bonus partners copied to make identical pairs.
-	var pack: Array = JSON.parse_string(FileAccess.get_file_as_string(LevelCatalog.PACK_PATH))
+func test_levels_1_3_are_3d_layered_intro_boards() -> void:
+	# Levels 1-3 are real 2-layer 3D LayoutTemplates boards ramping smoothly into Level 4.
 	var merged := _merged()
+	var prev_score := -INF
 	for i in 3:
-		var a: Dictionary = merged[i]
-		var b: Dictionary = pack[i]
-		check(JSON.stringify(a.verified_solution) == JSON.stringify(b.verified_solution), "level %d witness unchanged" % (i + 1))
-		for k in a.tiles.size():
-			var ta: Dictionary = a.tiles[k]
-			var tb: Dictionary = b.tiles[k]
-			check(ta.x == tb.x and ta.y == tb.y and ta.z == tb.z, "level %d tile %d same position" % [i + 1, k])
-			if ta.face != tb.face:
-				check(MahjongRules.is_bonus(str(tb.face)), "level %d: only bonus faces adjusted" % (i + 1))
+		var d: Dictionary = merged[i]
+		var L := LevelDefinition.from_dict(d)
+		check(str(d.get("layout_id", "")).begins_with("tpl:%s:" % LayoutTemplates.VERSION), "intro level %d uses layered template" % (i + 1))
+		check(LayoutTemplates.layer_count(L.positions()) >= 2, "intro level %d has >= 2 layers" % (i + 1))
+		check_eq(float(d.metrics.dead_end_rate), 0.0, "intro level %d has 0 random dead-end rate" % (i + 1))
+		var s := float(d.metrics.score)
+		check(s >= prev_score, "intro level %d score monotonic" % (i + 1))
+		prev_score = s
+	check(prev_score <= float(merged[3].metrics.score), "level 3 ramps smoothly into level 4")
 
 
 func test_every_pair_is_identical() -> void:
@@ -89,9 +89,7 @@ func test_levels_after_3_use_layered_templates() -> void:
 
 
 func test_boards_fill_the_screen() -> void:
-	# Owner request: boards use the phone screen as fully as possible, in width AND height, with
-	# big tiles (BoardFit.PLAY_AREA = the measured board area in tray play, no banner).
-	# Levels 1-3 are the small supplied pack boards: only a size floor applies to them.
+	# Every shipped board (1-600) uses the phone screen fully in width AND height with big tiles.
 	var merged := _merged()
 	var worst := 999.0
 	var worst_fill := 9.0
@@ -99,9 +97,6 @@ func test_boards_fill_the_screen() -> void:
 		var pos := LevelDefinition.from_dict(d).positions()
 		var geo := BoardGeometry.from_positions(pos)
 		var fit := BoardFit.fit_tile_width(geo, BoardFit.PLAY_AREA)
-		if int(d.id) <= 3:
-			check(fit >= 66.0, "pack level %d tiles only %.0f px" % [d.id, fit])
-			continue
 		var best := BoardFit.fit_tile_width(BoardGeometry.from_positions(BoardFit.best_orientation(pos)), BoardFit.PLAY_AREA)
 		check(fit >= best - 0.01, "level %d not in its best orientation (%.0f vs %.0f px)" % [d.id, fit, best])
 		var fr := LayoutGenerator.fill_ratio(pos, BoardFit.PLAY_AREA)
@@ -109,7 +104,7 @@ func test_boards_fill_the_screen() -> void:
 		check(fr.x >= 0.88 and fr.y >= 0.88, "level %d fills only %.0f%% x %.0f%% of the screen" % [d.id, fr.x * 100, fr.y * 100])
 		worst = minf(worst, fit)
 		worst_fill = minf(worst_fill, minf(fr.x, fr.y))
-	print("  levels 4-%d: smallest tile %.1f px, least fill %.0f%%" % [merged.size(), worst, worst_fill * 100])
+	print("  levels 1-%d: smallest tile %.1f px, least fill %.0f%%" % [merged.size(), worst, worst_fill * 100])
 
 
 func test_daily_boards_fill_the_screen() -> void:

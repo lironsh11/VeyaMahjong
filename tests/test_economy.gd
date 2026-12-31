@@ -153,8 +153,9 @@ func test_hint_counted_only_when_shown() -> void:
 
 func test_rewarded_phase1_placements_and_pacing() -> void:
 	_reset()
-	check_eq(FeatureFlags.get_int("interstitial_first_level"), 6, "interstitial pacing starts at level 6")
-	check_eq(FeatureFlags.get_int("interstitial_daily_cap"), 14)
+	check_eq(FeatureFlags.get_int("interstitial_first_level"), 9, "interstitial pacing starts at level 9")
+	check_eq(FeatureFlags.get_int("interstitial_daily_cap"), 12)
+	check_eq(FeatureFlags.get_int("banner_first_level"), 5)
 	check_eq(FeatureFlags.get_int("rewarded_daily_cap"), 25)
 	check(EconomyService.rewarded_placements().has("tray_rescue"), "tray_rescue placement configured")
 	check_eq(int(EconomyService.rewarded_cfg("tray_rescue").get("daily_cap", 0)), 4)

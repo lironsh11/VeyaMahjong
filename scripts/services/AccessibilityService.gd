@@ -57,18 +57,20 @@ func haptic(kind: String = "tap") -> void:
 		return
 	if not OS.has_feature("mobile"):
 		return
-	var ms := 12
-	var amp := 0.35
+	var ms := 10
+	var amp := 0.30
 	match kind:
-		"match": ms = 20
+		"match": ms = 18
 		"combo":
-			ms = 28
-			amp = 0.6
-		"invalid": ms = 30
+			ms = 24
+			amp = 0.48
+		"invalid":
+			ms = 10
+			amp = 0.22
 		"fail":
-			ms = 45
-			amp = 0.6
-		"win": ms = 40
+			ms = 16
+			amp = 0.30
+		"win": ms = 36
 	Input.vibrate_handheld(ms, amp)
 
 

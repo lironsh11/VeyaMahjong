@@ -63,7 +63,7 @@ func set_enabled(on: bool) -> void:
 
 func should_ask_permission(level_id: int) -> bool:
 	var n := _notifs()
-	return level_id >= 3 and not bool(n.get("asked", false)) and str(n.get("permission", "unset")) == "unset"
+	return level_id >= 6 and not bool(n.get("asked", false)) and str(n.get("permission", "unset")) == "unset"
 
 
 func request_permission(allow_os: bool = true) -> void:
@@ -112,15 +112,19 @@ func build_schedule_plan(now_unix: int = -1) -> Array:
 	var hour := preferred_hour()
 	var plan: Array = []
 
-	# 1. Daily puzzle & gift reminder (+22h minimum)
+	# 1. Calm context-aware daily reminder (+22h minimum)
 	var t1 := _next_preferred_time(now_unix + 22 * 3600, hour)
+	var np := ProgressionService.lights_progress()
+	var body1 := LocalizationService.t("notif_daily_body")
+	if np.x >= 0 and (np.y - np.x) == 1:
+		body1 = LocalizationService.t("notif_lights_close_body")
 	plan.append({
 		"id": 1001,
 		"tag": "daily_reminder",
 		"fire_at_unix": t1,
 		"delay_sec": maxi(1, t1 - now_unix),
 		"title": LocalizationService.t("notif_daily_title"),
-		"body": LocalizationService.t("notif_daily_body"),
+		"body": body1,
 	})
 	var prev_t := t1
 
@@ -166,3 +170,13 @@ func sync_schedule(now_unix: int = -1) -> Array:
 				plugin.schedule(int(item.id), str(item.tag), int(item.delay_sec), str(item.title), str(item.body))
 	schedule_synced.emit(last_scheduled)
 	return last_scheduled
+
+
+func request_in_app_review() -> bool:
+	## Opens the OS-native In-App Review sheet (Google Play ReviewManager / Apple SKStoreReviewController)
+	## without leaving the game. Returns false when running on desktop or without the native module.
+	if Engine.has_singleton(SINGLETON):
+		var plugin := Engine.get_singleton(SINGLETON)
+		if OS.has_feature("android") or OS.has_feature("ios") or plugin.has_method("request_review"):
+			return bool(plugin.request_review())
+	return false

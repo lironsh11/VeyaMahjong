@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Stormästarligan",
     "standing_div_grandmaster_short": "Mästare",
-    "standing_offline_note": "Offlineligor · Placering mot harmoniriktmärken utan konto"
+    "standing_offline_note": "Offlineligor · Placering mot harmoniriktmärken utan konto",
+    "ftue_guide_match": "Tryck på två likadana fria brickor för att rensa dem via brickfacket.",
+    "ftue_guide_rules": "Välj brickor utan något ovanpå och med en fri sida. Facket rymmer 4 brickor.",
+    "next_discovery_one_away": "1 Ljus kvar till blomning: {name}!",
+    "notif_lights_close_body": "Bara ett lugnt bräde kvar till en ny upptäckt i din trädgård."
   }
 }

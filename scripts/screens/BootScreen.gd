@@ -3,7 +3,7 @@ extends Screen
 ## consent once on Europe/UK devices, then routes to the interactive tutorial (first run) or
 ## Home. Kept deliberately short.
 
-const MIN_SHOW_S := 0.6
+const MIN_SHOW_S := 0.25
 
 var _status: Label
 var _retry: Button
@@ -42,6 +42,7 @@ func _start() -> void:
 		return
 	if SaveService.last_load_source in ["tmp", "bak"]:
 		Router.toast(t("save_recovered"), 3.0)
+	PrivacyService.resolve_analytics_consent_region()
 	if not bool(GameState.data.get("first_open_logged", false)):
 		GameState.data.first_open_logged = true
 		AnalyticsService.track("first_open")
@@ -49,14 +50,18 @@ func _start() -> void:
 	var wait := MIN_SHOW_S - (Time.get_ticks_msec() - t0) / 1000.0
 	if wait > 0.0:
 		await get_tree().create_timer(wait).timeout
-	if PrivacyService.needs_ads_consent_prompt():
-		# Europe/UK only, once: the answer is recorded by the dialog itself.
-		await ConsentDialog.open(self).closed
-	if not bool(GameState.data.get("tutorial_done", false)):
-		Router.replace("tutorial")
-	elif Router.pending_deep_link_code != "":
+	if Router.pending_deep_link_code != "":
+		if PrivacyService.needs_ads_consent_prompt():
+			await ConsentDialog.open(self).closed
 		var code := Router.pending_deep_link_code
 		Router.pending_deep_link_code = ""
 		Router.replace("studio", {"tab": "code", "code": code})
+	elif not bool(GameState.data.get("tutorial_done", false)) and GameState.highest_completed() == 0:
+		# First launch: drop straight into real 3D Level 1 with calm inline guidance (no cold-boot
+		# consent/ATT interruption and no 5-screen classroom detour).
+		Router.replace("gameplay", {"mode": "level", "level": 1, "ftue": true})
 	else:
+		if PrivacyService.needs_ads_consent_prompt():
+			# Europe/UK only, once: the answer is recorded by the dialog itself.
+			await ConsentDialog.open(self).closed
 		Router.replace("home")

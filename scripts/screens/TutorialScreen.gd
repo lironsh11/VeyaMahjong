@@ -122,6 +122,8 @@ func _finish(skipped: bool) -> void:
 	AnalyticsService.track("tutorial_completed", {"skipped": skipped})
 	if replay:
 		Router.back()
+	elif GameState.highest_completed() == 0:
+		Router.reset_to("gameplay", {"mode": "level", "level": 1})
 	else:
 		Router.reset_to("home")
 

@@ -101,7 +101,8 @@ static func icon_button(icon_name: String, access_name: String, on_press: Callab
 	b.theme_type_variation = "FlatTool"
 	b.custom_minimum_size = Vector2(diameter, diameter)
 	b.focus_mode = Control.FOCUS_ALL
-	b.tooltip_text = access_name
+	if not OS.has_feature("mobile") and not DisplayServer.is_touchscreen_available():
+		b.tooltip_text = access_name
 	var bg := Panel.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -27,10 +27,10 @@ func test_points_and_stars() -> void:
 	check_eq(Scoring.clean_bonus(20, {"fails": 1}), 0, "a full tray loses it too")
 	var relaxed := Scoring.final(100, 20, {})
 	check_eq(int(relaxed.score), 150, "score + clean bonus")
-	check_eq(int(relaxed.stars), 1, "no combos at all: 1 star")
-	check_eq(int(Scoring.final(120, 20, {}).stars), 2, "a few combos: 2 stars")
-	check_eq(int(Scoring.final(260, 20, {}).stars), 3, "steady combos: 3 stars")
-	check_eq(int(Scoring.final(260, 20, {"undos": 2}).stars), 2, "without the bonus it drops a star")
+	check_eq(int(relaxed.stars), 2, "clean board at any pace earns at least 2 stars")
+	check_eq(int(Scoring.final(100, 20, {"undos": 1}).stars), 1, "no clean bonus and no flow: 1 star")
+	check_eq(int(Scoring.final(190, 20, {}).stars), 3, "steady clean-pair flow: 3 stars")
+	check_eq(int(Scoring.final(190, 20, {"undos": 2}).stars), 2, "without the bonus it drops a star")
 
 
 func test_best_score_and_stars_are_kept() -> void:
@@ -68,7 +68,11 @@ func test_streak_counts_first_try_first_clears() -> void:
 	ProgressionService.start_attempt(3)
 	var f := _clean()
 	f.fails = 1
-	check_eq(int(ProgressionService.complete_level(3, f).streak), 0, "a win after a full tray is not a first try")
+	check_eq(int(ProgressionService.complete_level(3, f).streak), 3, "rescuing a full tray and winning keeps the calm streak")
+	ProgressionService.start_attempt(4)
+	var retried := _clean()
+	retried.retry = 1
+	check_eq(int(ProgressionService.complete_level(4, retried).streak), 0, "a full restart retry is not counted")
 
 
 func test_streak_breaks_on_fail_and_retry() -> void:
@@ -165,20 +169,22 @@ func test_v4_migration_drops_old_level_board() -> void:
 
 func test_rating_prompt_state_transitions() -> void:
 	_reset()
-	check(not ProgressionService.should_prompt_rating(4, true), "not before level 5")
-	check(not ProgressionService.should_prompt_rating(5, false), "never on replay")
-	check(ProgressionService.should_prompt_rating(5, true), "prompts at level 5 first clear")
-	ProgressionService.record_rating_prompt(5, false)
-	check(not ProgressionService.should_prompt_rating(5, true), "does not re-prompt at level 5")
-	check(not ProgressionService.should_prompt_rating(17, true), "waits until level 18 after later")
-	check(ProgressionService.should_prompt_rating(18, true), "re-prompts once at level 18")
-	ProgressionService.record_rating_prompt(18, false)
-	check(not ProgressionService.should_prompt_rating(18, true), "stops after 2 prompts")
-	# Accepting rate_now at level 5 stops all future prompts.
+	check(not ProgressionService.should_prompt_rating(5, true), "not at level 5 anymore")
+	check(not ProgressionService.should_prompt_rating(11, true), "not before level 12")
+	check(not ProgressionService.should_prompt_rating(12, false), "never on replay")
+	check(not ProgressionService.should_prompt_rating(12, true, false), "never on a rough non-clean board")
+	check(ProgressionService.should_prompt_rating(12, true, true), "prompts at level 12 clean first clear")
+	ProgressionService.record_rating_prompt(12, false)
+	check(not ProgressionService.should_prompt_rating(12, true), "does not re-prompt at level 12")
+	check(not ProgressionService.should_prompt_rating(27, true), "waits until level 28 after later")
+	check(ProgressionService.should_prompt_rating(28, true), "re-prompts once at level 28")
+	ProgressionService.record_rating_prompt(28, false)
+	check(not ProgressionService.should_prompt_rating(28, true), "stops after 2 prompts")
+	# Accepting rate_now at level 12 stops all future prompts.
 	_reset()
-	check(ProgressionService.should_prompt_rating(5, true))
-	ProgressionService.record_rating_prompt(5, true)
-	check(not ProgressionService.should_prompt_rating(18, true), "stops permanently once rated")
+	check(ProgressionService.should_prompt_rating(12, true))
+	ProgressionService.record_rating_prompt(12, true)
+	check(not ProgressionService.should_prompt_rating(28, true), "stops permanently once rated")
 
 
 # --- Phase 2: Harmony Flow Bonus & Special Tiles --------------------------------------
@@ -260,8 +266,7 @@ func test_gameplay_screen_phase2_ui() -> void:
 		var scr: Control = load(Router.SCREENS["gameplay"]).instantiate()
 		root.add_child(scr)
 		check(scr.session != null and scr.board != null, "level %d built" % lvl)
-		check(scr.get("_btn_auto_finish") != null, "auto_finish button exists on level %d" % lvl)
-		check(not scr.get("_auto_finish_row").visible, "auto_finish hidden at start on level %d" % lvl)
+		check(scr.find_child("auto_finish", true, false) == null, "auto_finish removed on level %d" % lvl)
 		check_eq(scr.controller.golden_tiles.size(), 2, "level %d has golden pair" % lvl)
 		if lvl >= 101:
 			check(not scr.controller.mystery_tiles.is_empty(), "level %d has mystery tiles" % lvl)

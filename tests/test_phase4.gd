@@ -111,12 +111,13 @@ func test_bloom_pass_progression_claims_season_reset_and_ad_free_vip() -> void:
 	AdsService.dispose()
 	AdsService.initialize()
 	GameState.data.tutorial_done = true
+	GameState.data.progress.completed["6"] = {"t": 0}
 	AdsService._last_fullscreen_ticks -= 600000
 	GameState.data.ads.last_fullscreen_unix = 0
 	GameState.data.ads.levels_since_interstitial = 10
 	AdsService.load_interstitial()
 	check(AdsService.can_show_interstitial_now("level_complete_continue", 20), "non-VIP sees interstitial")
-	check(AdsService.banner_allowed(), "non-VIP sees banner")
+	check(AdsService.banner_allowed(), "non-VIP sees banner from level 5+")
 
 	IAPService.purchase("bloom_pass")
 	check(SeasonPassService.is_vip(), "VIP activated for 2026-12")
@@ -170,7 +171,14 @@ func test_smart_no_ads_offer_flag_after_first_interstitial() -> void:
 	var done := [0]
 	AdsService.show_interstitial("level_complete_continue", 15, func() -> void: done[0] += 1)
 	check_eq(done[0], 1)
-	check(bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "pending flag set after 1st interstitial")
+	check(not bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "not nagging right after 1st interstitial")
+	AdsService._last_fullscreen_ticks -= 600000
+	GameState.data.ads.last_fullscreen_unix = 0
+	GameState.data.ads.levels_since_interstitial = 10
+	AdsService.load_interstitial()
+	AdsService.show_interstitial("level_complete_continue", 18, func() -> void: done[0] += 1)
+	check_eq(done[0], 2)
+	check(bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "pending flag set after 2nd interstitial")
 	_reset()
 
 
@@ -178,8 +186,8 @@ func test_notification_planner_and_permission_rules() -> void:
 	_reset()
 	var now_unix := 1797250000  # arbitrary fixed epoch
 	check(not NotificationService.should_ask_permission(1), "too early at level 1")
-	check(not NotificationService.should_ask_permission(2), "too early at level 2")
-	check(NotificationService.should_ask_permission(3), "asks at level >= 3")
+	check(not NotificationService.should_ask_permission(5), "too early at level 5")
+	check(NotificationService.should_ask_permission(6), "asks at level >= 6")
 
 	# Default enabled + unset permission produces daily reminder (1 alert).
 	var p1 := NotificationService.build_schedule_plan(now_unix)
@@ -278,7 +286,9 @@ func test_phase4_analytics_and_screens_build_en_and_he() -> void:
 
 	GameState.data.ads["first_interstitial_offer_pending"] = true
 	GameState.data.economy["consecutive_fails"] = 2
-	Router.params = {"mode": "level", "level": 5, "restart": true}
+	for lvl_done in range(1, 10):
+		GameState.data.progress.completed[str(lvl_done)] = {"t": 0}
+	Router.params = {"mode": "level", "level": 10, "restart": true}
 	var gp: Control = load(Router.SCREENS["gameplay"]).instantiate()
 	root.add_child(gp)
 	gp._maybe_open_no_ads_offer()

@@ -763,6 +763,10 @@
     "standing_div_jade_short": "Nefryt",
     "standing_div_grandmaster": "Liga Arcymistrzów",
     "standing_div_grandmaster_short": "Mistrz",
-    "standing_offline_note": "Ligi offline · Pozycja obliczana wg wskaźników Harmonii bez konta"
+    "standing_offline_note": "Ligi offline · Pozycja obliczana wg wskaźników Harmonii bez konta",
+    "ftue_guide_match": "Dotknij dwóch identycznych wolnych płytek, aby usunąć je przez tackę.",
+    "ftue_guide_rules": "Płytka jest wolna, gdy nic na niej nie leży i ma wolny bok. Tacka mieści 4 płytki.",
+    "next_discovery_one_away": "Jeszcze 1 Światło do odkrycia: {name}!",
+    "notif_lights_close_body": "Tylko jedna spokojna plansza dzieli Cię od nowego odkrycia w ogrodzie."
   }
 }

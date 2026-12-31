@@ -1,21 +1,22 @@
 class_name WinMultiplierBar
 extends VBoxContainer
-## Animated post-win coin multiplier bar: a needle oscillates across ×2 / ×3 / ×5 / ×3 / ×2
-## segments. Tapping the Watch Ad button locks the current multiplier and pays the extra
-## coins idempotently via EconomyService.grant() after the rewarded video completes.
+## Calm, static post-win coin bonus offer (zero moving needle or timing pressure).
+## Tapping the Watch Ad button multiplies the earned level coins idempotently via
+## EconomyService.grant() after the rewarded video completes.
 
 signal multiplied(mult: int, total_coins: int)
 
 const ZONES := [2, 3, 5, 3, 2]
 const ZONE_COLORS := [UITheme.TEAL, UITheme.VIOLET, UITheme.GOLD, UITheme.VIOLET, UITheme.TEAL]
 const BAR_HEIGHT := 38.0
-const REDUCED_POS := 0.3  ## middle of zone 1 (×3)
+const DEFAULT_POS := 0.1   ## calm steady ×2 bonus (no twitchy reflex gauge)
+const REDUCED_POS := 0.1
 
 var base_coins: int = 0
 var grant_id: String = ""
 
 var _t: float = 0.0
-var _pos: float = 0.5
+var _pos: float = DEFAULT_POS
 var _frozen: bool = false
 var _done: bool = false
 var _locked_mult: int = 2
@@ -25,27 +26,19 @@ var _btn: Button
 
 
 func _init() -> void:
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 6)
 	_bar = Control.new()
-	_bar.custom_minimum_size = Vector2(360, BAR_HEIGHT + 10.0)
-	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bar.layout_direction = Control.LAYOUT_DIRECTION_LTR
+	_bar.visible = false
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
 
-	_btn = UIKit.button("", "violet", "large", _on_pressed)
+	_btn = UIKit.button("", "violet", "small", _on_pressed)
 	add_child(_btn)
 
 
 func _ready() -> void:
-	if AccessibilityService.reduced_motion():
-		_pos = REDUCED_POS
-		set_process(false)
-	else:
-		set_process(true)
+	set_process(false)
 	_update_btn()
-	_bar.queue_redraw()
 
 
 func _exit_tree() -> void:
@@ -56,12 +49,9 @@ func _exit_tree() -> void:
 func setup(p_base_coins: int, p_grant_id: String) -> void:
 	base_coins = maxi(0, p_base_coins)
 	grant_id = p_grant_id
+	_pos = DEFAULT_POS
 	_last_btn_mult = -1
-	if AccessibilityService.reduced_motion():
-		_pos = REDUCED_POS
 	_update_btn()
-	if is_instance_valid(_bar):
-		_bar.queue_redraw()
 
 
 static func zone_index_for(pos: float) -> int:

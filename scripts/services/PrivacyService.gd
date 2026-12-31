@@ -34,6 +34,7 @@ func _ready() -> void:
 	urls = j if typeof(j) == TYPE_DICTIONARY else {}
 	if ads_on():
 		resolve_ads_consent_region()
+	resolve_analytics_consent_region()
 
 
 func url(kind: String) -> String:
@@ -83,9 +84,24 @@ func ads_consent() -> String:
 func record_ads_consent(status: String) -> void:
 	## status: "obtained" | "not_required" | "denied"
 	GameState.data.privacy.ads_consent = status
+	if status == "obtained" and analytics_consent() == "unset":
+		GameState.data.privacy.analytics_consent = "granted"
+	elif status == "denied" and analytics_consent() == "unset":
+		GameState.data.privacy.analytics_consent = "denied"
 	GameState.save_now()
 	consent_changed.emit()
 	_maybe_request_tracking.call_deferred()
+
+
+func resolve_analytics_consent_region(required: bool = consent_region_required()) -> void:
+	## Anonymous first-party funnel events (random installation hash, zero PII): enabled by default
+	## outside opt-in consent regions while respecting explicit Settings opt-out ("denied").
+	if not FeatureFlags.enabled("analytics_enabled"):
+		return
+	if analytics_consent() == "unset" and not required:
+		GameState.data.privacy.analytics_consent = "granted"
+		GameState.request_save()
+		consent_changed.emit()
 
 
 func can_initialize_ads() -> bool:
@@ -150,9 +166,16 @@ func needs_ads_consent_prompt() -> bool:
 	return ads_on() and ads_consent() == "unset"
 
 
+func request_tracking_if_ready() -> void:
+	## Requests iOS ATT only AFTER the player has completed at least 1 level (never on cold boot!).
+	_maybe_request_tracking.call_deferred()
+
+
 func _maybe_request_tracking() -> void:
 	var p := _native()
 	if p == null or not OS.has_feature("ios") or not p.has_method("request_tracking_authorization"):
+		return
+	if GameState.highest_completed() < 1:
 		return
 	if bool(GameState.data.privacy.get("att_requested", false)):
 		return

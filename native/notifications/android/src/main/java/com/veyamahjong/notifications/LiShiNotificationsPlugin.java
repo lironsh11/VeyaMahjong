@@ -14,6 +14,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
+import com.google.android.play.core.review.ReviewInfo;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import org.godotengine.godot.Godot;
 import org.godotengine.godot.plugin.GodotPlugin;
 import org.godotengine.godot.plugin.SignalInfo;
@@ -50,7 +53,7 @@ public class LiShiNotificationsPlugin extends GodotPlugin {
 
     @Override
     public List<String> getPluginMethods() {
-        return Arrays.asList("request_permission", "schedule", "cancel_all");
+        return Arrays.asList("request_permission", "schedule", "cancel_all", "request_review");
     }
 
     @Override
@@ -140,6 +143,27 @@ public class LiShiNotificationsPlugin extends GodotPlugin {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {
             nm.cancelAll();
+        }
+    }
+
+    public boolean request_review() {
+        final Activity activity = getActivity();
+        if (activity == null) {
+            return false;
+        }
+        try {
+            final ReviewManager manager = ReviewManagerFactory.create(activity.getApplicationContext());
+            manager.requestReviewFlow().addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    ReviewInfo info = task.getResult();
+                    if (info != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                        manager.launchReviewFlow(activity, info);
+                    }
+                }
+            });
+            return true;
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 

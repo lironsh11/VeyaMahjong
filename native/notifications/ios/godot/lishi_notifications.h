@@ -19,6 +19,7 @@ public:
 	void request_permission();
 	void schedule(int64_t p_id, const String &p_tag, int64_t p_delay_sec, const String &p_title, const String &p_body);
 	void cancel_all();
+	bool request_review();
 
 	LiShiNotifications();
 	~LiShiNotifications();

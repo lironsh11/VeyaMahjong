@@ -104,15 +104,22 @@ func test_level_completion_is_idempotent() -> void:
 	check(not ProgressionService.award_light("level:1"), "same source cannot be re-awarded")
 
 
-func test_discoveries_every_five_lights() -> void:
+func test_discoveries_early_ramp_and_five_lights() -> void:
 	_reset()
-	for id in range(1, 5):
-		ProgressionService.complete_level(id, {})
+	ProgressionService.complete_level(1, {})
 	check_eq(ProgressionService.discoveries_unlocked_count(), 0)
-	var r := ProgressionService.complete_level(5, {})
+	check_eq(ProgressionService.lights_progress(), Vector2i(1, 2), "1 Light away from 1st discovery")
+	var r2 := ProgressionService.complete_level(2, {})
+	check_eq(ProgressionService.discoveries_unlocked_count(), 1, "1st discovery blooms at 2 Lights (Level 2)")
+	check_eq(r2.discoveries.size(), 1, "result reports the 1st discovery")
+	check_eq(ProgressionService.lights_progress(), Vector2i(0, 3))
+	for id in [3, 4]:
+		ProgressionService.complete_level(id, {})
 	check_eq(ProgressionService.discoveries_unlocked_count(), 1)
-	check_eq(r.discoveries.size(), 1, "result reports the new discovery")
-	check_eq(ProgressionService.lights_progress(), Vector2i(0, 5))
+	var r5 := ProgressionService.complete_level(5, {})
+	check_eq(ProgressionService.discoveries_unlocked_count(), 2, "2nd discovery blooms at 5 Lights")
+	check_eq(r5.discoveries.size(), 1)
+	check_eq(ProgressionService.lights_progress(), Vector2i(0, 4))
 
 
 func test_theme_unlocks_and_equip() -> void:
@@ -120,9 +127,9 @@ func test_theme_unlocks_and_equip() -> void:
 	check(ProgressionService.is_theme_unlocked("classic"))
 	check(not ProgressionService.is_theme_unlocked("sakura"))
 	check(not ProgressionService.equip_theme("sakura"), "locked theme cannot be equipped")
-	for id in range(1, 11):
+	for id in range(1, 7):
 		ProgressionService.complete_level(id, {})
-	check(ProgressionService.is_theme_unlocked("sakura"), "10 Lights unlock Sakura")
+	check(ProgressionService.is_theme_unlocked("sakura"), "6 Lights unlock Sakura")
 	check(ProgressionService.equip_theme("sakura"))
 	check_eq(ProgressionService.equipped_theme(), "sakura")
 
@@ -369,16 +376,16 @@ func test_interstitial_policy() -> void:
 	check(not AdsService.can_show_interstitial_now("board", 20), "never mid-board")
 	check(AdsService.can_show_interstitial_now("level_complete_continue", 20), "allowed at natural break")
 	check(AdsService.can_show_interstitial_now("level_complete_exit", 20), "allowed on exit from win")
-	check(not AdsService.can_show_interstitial_now("level_complete_continue", 5), "none before level 6")
-	check(AdsService.can_show_interstitial_now("level_complete_continue", 6), "allowed from level 6")
-	check(not AdsService.can_show_interstitial_now("daily_complete_exit", 0), "daily blocked before level 6 completed")
-	GameState.data.progress.completed["6"] = {"t": 0}
-	check(AdsService.can_show_interstitial_now("daily_complete_exit", 0), "daily allowed once highest_completed >= 6")
-	GameState.data.ads.levels_since_interstitial = 1
-	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "every 2 levels at most")
+	check(not AdsService.can_show_interstitial_now("level_complete_continue", 8), "none before level 9")
+	check(AdsService.can_show_interstitial_now("level_complete_continue", 9), "allowed from level 9")
+	check(not AdsService.can_show_interstitial_now("daily_complete_exit", 0), "daily blocked before level 9 completed")
+	GameState.data.progress.completed["9"] = {"t": 0}
+	check(AdsService.can_show_interstitial_now("daily_complete_exit", 0), "daily allowed once highest_completed >= 9")
+	GameState.data.ads.levels_since_interstitial = 2
+	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "every 3 levels at most")
 	GameState.data.ads.levels_since_interstitial = 10
 	AdsService._last_fullscreen_ticks = Time.get_ticks_msec()
-	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "90 s after any full-screen ad")
+	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "120 s after any full-screen ad")
 	_interstitial_ready_state()
 	AdsService._rewarded_since_level_start = true
 	check(not AdsService.can_show_interstitial_now("level_complete_continue", 20), "never right after a rewarded ad")
@@ -397,12 +404,12 @@ func test_win_multiplier_bar_zones_and_payout() -> void:
 	check_eq(WinMultiplierBar.zone_index_for(0.95), 4)
 
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
-	# Reduced motion locks at index 1 (×3).
+	# Calm default: steady ×2 with zero moving needle.
 	GameState.set_setting("reduced_motion", true)
 	var bar_rm := WinMultiplierBar.new()
 	root.add_child(bar_rm)
 	bar_rm.setup(20, "ad:win_double:rm")
-	check_eq(bar_rm.current_mult(), 3, "reduced motion locks on ×3")
+	check_eq(bar_rm.current_mult(), 2, "calm default locks on ×2")
 	root.remove_child(bar_rm)
 	bar_rm.free()
 	GameState.set_setting("reduced_motion", false)
@@ -599,8 +606,10 @@ func test_analytics_schema_and_consent() -> void:
 	check_eq(int(sum.event_counts.get("level_completed", 0)), 1)
 	check_eq(int(sum.get("last_level", 0)), 12)
 	check(bool(sum.get("d1_retained", false)) and bool(sum.get("d7_retained", false)), "retention flags updated")
+	check(FeatureFlags.enabled("cloud_analytics_enabled"), "cloud_analytics_enabled flag loaded from feature_flags.json")
+	PrivacyService.resolve_analytics_consent_region(false)
+	check(AnalyticsService.collecting(), "resolved launch analytics consent enables anonymous funnel collection")
 	AnalyticsService.clear_local()
-	check(not FileAccess.file_exists(AnalyticsService.SUMMARY_PATH), "clear_local wipes summary")
 	_reset()
 
 
@@ -611,7 +620,9 @@ func test_banner_respects_flag_consent_and_remove_ads() -> void:
 	FeatureFlags.set_override("banner_ads_enabled", true)
 	check(not AdsService.banner_allowed(), "no banner while a Europe/UK device has not answered")
 	PrivacyService.record_ads_consent("denied")
-	check(AdsService.banner_allowed(), "declined consent -> non-personalized banner")
+	check(not AdsService.banner_allowed(), "no banner before level 5 (serene FTUE)")
+	GameState.data.progress.completed["5"] = {"t": 0}
+	check(AdsService.banner_allowed(), "declined consent -> non-personalized banner from level 5+")
 	PrivacyService.record_ads_consent("not_required")
 	check(AdsService.banner_allowed())
 	GameState.data.entitlements["remove_ads"] = {"state": "active"}

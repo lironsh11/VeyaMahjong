@@ -723,6 +723,10 @@
     "standing_div_jade_short": "비취",
     "standing_div_grandmaster": "그랜드마스터 리그",
     "standing_div_grandmaster_short": "마스터",
-    "standing_offline_note": "오프라인 지원 리그 · 계정 없이 조화 기준치로 산정된 순위"
+    "standing_offline_note": "오프라인 지원 리그 · 계정 없이 조화 기준치로 산정된 순위",
+    "ftue_guide_match": "열려 있는 같은 패 두 개를 탭해 트레이에서 맞춰 보세요.",
+    "ftue_guide_rules": "위가 비어 있고 좌우 중 한쪽이 열린 패를 고르세요. 트레이는 4칸입니다.",
+    "next_discovery_one_away": "빛 1개만 더 모으면 발견: {name}!",
+    "notif_lights_close_body": "차분하게 한 판만 더 클리어하면 정원의 새 발견이 열립니다."
   }
 }

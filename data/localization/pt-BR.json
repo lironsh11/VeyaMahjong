@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Liga Grão-Mestre",
     "standing_div_grandmaster_short": "Mestre",
-    "standing_offline_note": "Ligas offline · Posição baseada em referências de Harmonia sem conta"
+    "standing_offline_note": "Ligas offline · Posição baseada em referências de Harmonia sem conta",
+    "ftue_guide_match": "Toque em duas peças livres idênticas para combiná-las na bandeja.",
+    "ftue_guide_rules": "Uma peça está livre sem nada em cima e com um lado aberto. A bandeja tem 4 espaços.",
+    "next_discovery_one_away": "Falta 1 Luz para florescer: {name}!",
+    "notif_lights_close_body": "Apenas um tabuleiro tranquilo para revelar uma nova descoberta no seu jardim."
   }
 }

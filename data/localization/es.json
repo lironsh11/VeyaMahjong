@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Liga Gran Maestro",
     "standing_div_grandmaster_short": "Maestro",
-    "standing_offline_note": "Ligas sin conexión · Clasificación según referencias de Armonía (sin cuenta)"
+    "standing_offline_note": "Ligas sin conexión · Clasificación según referencias de Armonía (sin cuenta)",
+    "ftue_guide_match": "Toca dos fichas libres idénticas para despejarlas en la bandeja.",
+    "ftue_guide_rules": "Elige fichas sin nada encima y con un lado libre. La bandeja admite 4 fichas.",
+    "next_discovery_one_away": "¡1 Luz más para descubrir: {name}!",
+    "notif_lights_close_body": "Solo falta un tablero tranquilo para revelar un nuevo descubrimiento en tu jardín."
   }
 }

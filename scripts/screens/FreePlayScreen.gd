@@ -320,9 +320,6 @@ func _on_won() -> void:
 	if _won:
 		return
 	_won = true
-	_stop_auto_finish()
-	if _auto_finish_row != null:
-		_auto_finish_row.visible = false
 	board.input_enabled = false
 	var fin := Scoring.final(session.score, level.tiles.size(), session.stats)
 	var stats := {"score": int(fin.score), "stars": int(fin.stars), "clean_bonus": int(fin.bonus),

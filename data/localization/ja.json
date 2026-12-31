@@ -723,6 +723,10 @@
     "standing_div_jade_short": "翡翠",
     "standing_div_grandmaster": "名人リーグ",
     "standing_div_grandmaster_short": "名人",
-    "standing_offline_note": "オフライン対応リーグ・アカウント不要の調和ベンチマーク順位"
+    "standing_offline_note": "オフライン対応リーグ・アカウント不要の調和ベンチマーク順位",
+    "ftue_guide_match": "空いている同じ牌を2つタップして、トレイで消しましょう。",
+    "ftue_guide_rules": "上に何もなく左右どちらかが空いた牌を選べます。トレイは4枠です。",
+    "next_discovery_one_away": "あと1つの光で開花：{name}！",
+    "notif_lights_close_body": "あと1ステージクリアで、庭園に新しい発見が咲きます。"
   }
 }

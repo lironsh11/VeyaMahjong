@@ -22,6 +22,8 @@ func _ready() -> void:
 		SeasonPassService.pass_changed.connect(_on_iap_changed)
 	if not StandingService.standing_changed.is_connected(_on_iap_changed):
 		StandingService.standing_changed.connect(_on_iap_changed)
+	if GameState.highest_completed() >= 1:
+		PrivacyService.request_tracking_if_ready()
 	if EconomyService.welcome_notice_pending():
 		_show_welcome.call_deferred()
 	elif bool(GameState.data.progress.get("new_levels_notice", false)):
@@ -99,10 +101,11 @@ func build_background() -> void:
 
 func build() -> void:
 	var next: int = get_meta("next_level")
+	var hi := GameState.highest_completed()
 	var active := GameState.active_session()
 	var root := UIKit.vbox(10)
 	safe.add_child(root)
-	# Top row: Bloom shortcut and Settings
+	# Top row: Bloom shortcut and Settings (progressive disclosure keeps early Home serene)
 	var top := UIKit.hbox(10)
 	var bloom_btn := UIKit.icon_button("flower", t("veya_bloom"), func() -> void: Router.go("bloom"), 60)
 	top.add_child(bloom_btn)
@@ -117,7 +120,7 @@ func build() -> void:
 		pb.z_index = 1
 	if ProgressionService.streak_count() > 0:
 		top.add_child(UIKit.streak_pill(ProgressionService.streak_count()))
-	if not IAPService.has_entitlement("remove_ads") and not SeasonPassService.is_vip() \
+	if hi >= 5 and not IAPService.has_entitlement("remove_ads") and not SeasonPassService.is_vip() \
 			and IAPService.status == IAPService.Status.READY and IAPService.price_text("remove_ads") != "":
 		top.add_child(_no_ads_pill_button())
 	top.add_child(UIKit.spacer(0, true))
@@ -149,7 +152,8 @@ func build() -> void:
 		var key := "streak_home_bonus" if ProgressionService.streak_bonus_active() else "streak_home"
 		sr.add_child(UIKit.label(t(key, {"count": ProgressionService.streak_count()}), UITheme.FONT_SMALL, true, Color("D9731C"), HORIZONTAL_ALIGNMENT_CENTER, false))
 		cv.add_child(sr)
-	cv.add_child(_standing_home_banner(next, resuming))
+	if hi >= 8:
+		cv.add_child(_standing_home_banner(next, resuming))
 	root.add_child(card)
 	var play := UIKit.button(t("continue") if resuming else t("play"), "green", "large", func() -> void:
 		if resuming:
@@ -160,17 +164,20 @@ func build() -> void:
 	play.add_theme_font_size_override("font_size", UITheme.FONT_TITLE)
 	root.add_child(play)
 	UIKit.focus_initial.call_deferred(play)
-	root.add_child(_retention_row())
-	# The two ways to play beyond the journey: Play Together and Board Studio.
-	var sig := UIKit.hbox(10)
-	var duet_sub := t("duet_in_progress") if not GameState.session(FreePlayService.SLOT_DUET).is_empty() else t("play_together_sub")
-	sig.add_child(_feature_card("duet", t("play_together"), duet_sub, _together_art(), func() -> void: Router.go("duet")))
-	sig.add_child(_feature_card("studio", t("board_studio"), t("board_studio_sub"), _studio_art(), func() -> void: Router.go("studio")))
-	root.add_child(sig)
-	# Bloom progress + Daily, side by side
+	if hi >= 3:
+		root.add_child(_retention_row(hi))
+	# Play Together & Board Studio unlock gently once the solo loop is established (or if resumed).
+	if hi >= 6 or not GameState.session(FreePlayService.SLOT_DUET).is_empty() or not GameState.session(FreePlayService.SLOT_STUDIO).is_empty():
+		var sig := UIKit.hbox(10)
+		var duet_sub := t("duet_in_progress") if not GameState.session(FreePlayService.SLOT_DUET).is_empty() else t("play_together_sub")
+		sig.add_child(_feature_card("duet", t("play_together"), duet_sub, _together_art(), func() -> void: Router.go("duet")))
+		sig.add_child(_feature_card("studio", t("board_studio"), t("board_studio_sub"), _studio_art(), func() -> void: Router.go("studio")))
+		root.add_child(sig)
+	# Bloom progress (+ Daily from level 4)
 	var row := UIKit.hbox(10)
 	row.add_child(_bloom_card())
-	row.add_child(_daily_card())
+	if hi >= 4 or not GameState.data.daily.completed.is_empty():
+		row.add_child(_daily_card())
 	root.add_child(row)
 	root.add_child(UIKit.bottom_nav("home"))
 
@@ -273,7 +280,7 @@ func _feature_card(feature: String, title: String, sub: String, art: Control, on
 	p.add_child(v)
 	b.add_child(p)
 	if not FreePlayService.seen(feature):
-		var c := UIKit.chip(t("new_badge"), "BadgeRed")
+		var c := UIKit.chip(t("new_badge"), "BadgeGold")
 		b.add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
 		c.position.y = -16
@@ -324,7 +331,7 @@ func _studio_art() -> Control:
 	return c
 
 
-func _retention_row() -> Control:
+func _retention_row(hi: int = 99) -> Control:
 	var row := UIKit.hbox(8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 
@@ -336,25 +343,27 @@ func _retention_row() -> Control:
 		dlg.closed.connect(func(_r: String) -> void: _rebuild()))
 	row.add_child(gift_btn)
 
-	# Star Chest pill
-	var chests := RetentionService.star_chests_available()
-	var sp := RetentionService.star_chest_progress()
-	var chest_txt := t("star_chest_open_btn") if chests > 0 else t("star_chest_progress_short", {"have": sp.x, "need": sp.y})
-	var chest_btn := _retention_pill("star", chest_txt, chests > 0, func() -> void:
-		if RetentionService.star_chests_available() > 0:
-			StarChestDialog.open(self, _rebuild)
-		else:
-			var cur := RetentionService.star_chest_progress()
-			Router.toast(t("star_chest_need_more", {"count": cur.y - cur.x})))
-	row.add_child(chest_btn)
+	# Star Chest pill (from level 5+)
+	if hi >= 5 or RetentionService.star_chests_available() > 0:
+		var chests := RetentionService.star_chests_available()
+		var sp := RetentionService.star_chest_progress()
+		var chest_txt := t("star_chest_open_btn") if chests > 0 else t("star_chest_progress_short", {"have": sp.x, "need": sp.y})
+		var chest_btn := _retention_pill("star", chest_txt, chests > 0, func() -> void:
+			if RetentionService.star_chests_available() > 0:
+				StarChestDialog.open(self, _rebuild)
+			else:
+				var cur := RetentionService.star_chest_progress()
+				Router.toast(t("star_chest_need_more", {"count": cur.y - cur.x})))
+		row.add_child(chest_btn)
 
-	# Bloom Pass pill
-	var pass_unclaimed := SeasonPassService.unclaimed_count()
-	var pass_txt := t("bloom_pass_home_btn", {"tier": SeasonPassService.current_tier(), "max": SeasonPassService.max_tiers()})
-	var pass_btn := _retention_pill("flower", pass_txt, pass_unclaimed > 0, func() -> void:
-		var dlg := BloomPassDialog.open(self)
-		dlg.closed.connect(func(_r: String) -> void: _rebuild()))
-	row.add_child(pass_btn)
+	# Bloom Pass pill (from level 10+ or when points/VIP earned)
+	if hi >= 10 or SeasonPassService.is_vip() or SeasonPassService.unclaimed_count() > 0:
+		var pass_unclaimed := SeasonPassService.unclaimed_count()
+		var pass_txt := t("bloom_pass_home_btn", {"tier": SeasonPassService.current_tier(), "max": SeasonPassService.max_tiers()})
+		var pass_btn := _retention_pill("flower", pass_txt, pass_unclaimed > 0, func() -> void:
+			var dlg := BloomPassDialog.open(self)
+			dlg.closed.connect(func(_r: String) -> void: _rebuild()))
+		row.add_child(pass_btn)
 
 	if RetentionService.is_weekend_rush_now():
 		var rush := UIKit.chip(t("weekend_rush_badge"), "BadgeGold")

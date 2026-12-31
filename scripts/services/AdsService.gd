@@ -63,6 +63,8 @@ func _ready() -> void:
 		IAPService.entitlements_changed.connect(_sync_banner)
 	if not SeasonPassService.pass_changed.is_connected(_sync_banner):
 		SeasonPassService.pass_changed.connect(_sync_banner)
+	if not GameState.progress_changed.is_connected(_sync_banner):
+		GameState.progress_changed.connect(_sync_banner)
 	if MonetizationConfig and not MonetizationConfig.policy_changed.is_connected(_on_monetization_policy_changed):
 		MonetizationConfig.policy_changed.connect(_on_monetization_policy_changed)
 	call_deferred("_connect_lifecycle")
@@ -645,7 +647,7 @@ func _finish_interstitial(serial: int) -> void:
 	GameState.data.ads["interstitials_lifetime"] = int(GameState.data.ads.get("interstitials_lifetime", 0)) + 1
 	var life := int(GameState.data.ads.get("interstitials_lifetime", 1))
 	if not _ad_free() and str(GameState.data.ads.get("no_ads_offer_last_day", "")) != _today() \
-			and (not bool(GameState.data.ads.get("no_ads_offer_shown", false)) or life in [3, 6] or (life > 6 and life % 6 == 0)):
+			and (life in [2, 6] or (life > 6 and life % 6 == 0)):
 		GameState.data.ads["first_interstitial_offer_pending"] = true
 	GameState.save_now()
 	cb.call()
@@ -703,6 +705,8 @@ func banner_allowed() -> bool:
 	if not FeatureFlags.enabled("banner_ads_enabled"):
 		return false
 	if _ad_free():
+		return false
+	if GameState.highest_completed() < FeatureFlags.get_int("banner_first_level"):
 		return false
 	# "unset" only means a Europe/UK device that has not answered the consent dialog yet.
 	# A decline still allows non-personalized ads.

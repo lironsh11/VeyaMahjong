@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Jade",
     "standing_div_grandmaster": "Grandmaster League",
     "standing_div_grandmaster_short": "Master",
-    "standing_offline_note": "Offline-friendly leagues · Ranked against Harmony pace benchmarks (no account)"
+    "standing_offline_note": "Offline-friendly leagues · Ranked against Harmony pace benchmarks (no account)",
+    "ftue_guide_match": "Tap two matching free tiles to clear them through the tray.",
+    "ftue_guide_rules": "Pick tiles with nothing on top and an open left or right side. The tray holds 4 tiles.",
+    "next_discovery_one_away": "1 more Light to bloom: {name}!",
+    "notif_lights_close_body": "One calm board away from revealing a new discovery in your garden."
   }
 }

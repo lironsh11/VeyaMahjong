@@ -53,25 +53,25 @@ func test_starter_bundle_min_level_and_recurring_no_ads_schedule() -> void:
 	check_eq(EconomyService.starter_bundle_min_level(), 2, "starter bundle min level lowered to 2")
 	_setup_interstitial_ads()
 
-	# Interstitial #1 -> sets pending offer flag
+	# Interstitial #1 -> calm: does NOT immediately nag with an IAP popup
 	_fire_interstitial()
 	check_eq(int(GameState.data.ads.get("interstitials_lifetime", 0)), 1)
-	check(bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "pending after 1st interstitial")
+	check(not bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "no nag on 1st interstitial")
+
+	# Interstitial #2 -> sets pending offer flag
+	_fire_interstitial()
+	check_eq(int(GameState.data.ads.get("interstitials_lifetime", 0)), 2)
+	check(bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "pending after 2nd interstitial")
 
 	# Simulate offer shown today -> cleared
 	GameState.data.ads["first_interstitial_offer_pending"] = false
 	GameState.data.ads["no_ads_offer_shown"] = true
 	GameState.data.ads["no_ads_offer_last_day"] = AdsService._today()
 
-	# Interstitial #2 -> not pending
-	_fire_interstitial()
-	check_eq(int(GameState.data.ads.get("interstitials_lifetime", 0)), 2)
-	check(not bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "not pending on #2")
-
-	# Interstitial #3 on SAME day -> suppressed by daily cap
+	# Interstitial #3 -> not pending
 	_fire_interstitial()
 	check_eq(int(GameState.data.ads.get("interstitials_lifetime", 0)), 3)
-	check(not bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "once per day cap respected on #3")
+	check(not bool(GameState.data.ads.get("first_interstitial_offer_pending", false)), "not pending on #3")
 
 	# Roll to another day and simulate #6 and #12 triggering
 	GameState.data.ads["interstitials_lifetime"] = 5
@@ -193,6 +193,16 @@ func test_stage3_screens_and_more_games_dialog_en_and_he() -> void:
 	check(mock != null)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 
+	# Before level 5, Home hides no_ads_btn so new players get a serene start.
+	var home0: Control = load(Router.SCREENS["home"]).instantiate()
+	root.add_child(home0)
+	check(home0.find_child("no_ads_btn", true, false) == null, "Home top-bar No Ads pill hidden before level 5")
+	root.remove_child(home0)
+	home0.free()
+
+	for lvl_done in range(1, 6):
+		GameState.data.progress.completed[str(lvl_done)] = {"t": 0}
+
 	for loc in ["en", "he"]:
 		LocalizationService.set_locale(loc)
 		var mg := MoreGamesDialog.open(root, "test")
@@ -207,7 +217,7 @@ func test_stage3_screens_and_more_games_dialog_en_and_he() -> void:
 			root.add_child(scr)
 			check(scr.get_child_count() > 0, "%s built (%s)" % [scr_name, loc])
 			if scr_name == "home":
-				check(scr.find_child("no_ads_btn", true, false) != null, "Home top-bar No Ads pill shown (%s)" % loc)
+				check(scr.find_child("no_ads_btn", true, false) != null, "Home top-bar No Ads pill shown from level 5+ (%s)" % loc)
 			root.remove_child(scr)
 			scr.free()
 

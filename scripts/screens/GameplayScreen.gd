@@ -25,12 +25,10 @@ var _progress: ProgressBar
 var _btn_undo: Button
 var _btn_hint: Button
 var _btn_shuffle: Button
-var _btn_auto_finish: Button
-var _auto_finish_row: Control
-var _auto_finishing: bool = false
-var _auto_finish_timer: Timer
 var _banner: PanelContainer
 var _banner_label: Label
+var _ftue_bar: PanelContainer
+var _ftue_label: Label
 var _won: bool = false
 var _resumed: bool = false
 var _dealt: bool = false
@@ -52,10 +50,10 @@ func _ready() -> void:
 	if _counts_for_ads():
 		AdsService.on_level_started()
 	controller.start_clock()
-	if has_meta("pre_level"):
-		remove_meta("pre_level")
-		_open_level_start.call_deferred()
-	elif bool(GameState.data.ads.get("first_interstitial_offer_pending", false)):
+	if has_meta("streak_slot_toast"):
+		remove_meta("streak_slot_toast")
+		Router.toast(t("streak_bonus_slot", {"count": ProgressionService.streak_count()}), 2.4)
+	if bool(GameState.data.ads.get("first_interstitial_offer_pending", false)) and GameState.highest_completed() >= 9:
 		_maybe_open_no_ads_offer.call_deferred()
 	AudioService.play_world_music(level.world if level.world != "" else "aurora_garden")
 	ContentService.active_world = level.world
@@ -112,14 +110,22 @@ func _init_session() -> bool:
 
 func _start_fresh_attempt() -> void:
 	## A new attempt at a level: a second fresh start of the same new level is a retry (it
-	## ends the win streak). A running streak of 3+ gives this board a free extra slot.
+	## ends the win streak). A running streak of 3+ gives this board a free extra slot
+	## automatically with zero pre-level popup interruption.
 	if ProgressionService.start_attempt(level.id):
 		session.assists.retry = 1
 	elif ProgressionService.streak_bonus_active() and not GameState.is_level_completed(level.id):
 		session.add_slot()
 		session.assists.streak_slot = 1
-	if session.assists.streak_slot == 1 or (_economy_on() and EconomyService.count("extra_slot") > 0):
-		set_meta("pre_level", true)
+		set_meta("streak_slot_toast", true)
+	if level.id == 1 and not GameState.is_level_completed(1) and not bool(GameState.data.get("tutorial_done", false)):
+		GameState.data.tutorial_done = true
+		GameState.request_save()
+		AnalyticsService.track("tutorial_started")
+
+
+func _is_ftue_level_one() -> bool:
+	return mode == "level" and _counts_for_ads() and level != null and level.id == 1 and not GameState.is_level_completed(1)
 
 
 func _streak_applies() -> bool:
@@ -175,6 +181,12 @@ func build() -> void:
 	_progress = UIKit.progress_bar(0, 100, 6)
 	root.add_child(_progress)
 	_after_progress(root)
+	# --- calm inline FTUE guide (Level 1 first run only, never blocks taps) ---
+	_ftue_bar = UIKit.panel("CardFlat")
+	_ftue_bar.visible = false
+	_ftue_label = UIKit.label("", UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER)
+	_ftue_bar.add_child(_ftue_label)
+	root.add_child(_ftue_bar)
 	# --- stuck banner (only when the solver PROVES the board is no longer clearable) ---
 	_banner = UIKit.panel("CardFlat")
 	_banner.visible = false
@@ -209,15 +221,6 @@ func build() -> void:
 		GameState.data["mystery_hint_seen"] = true
 		GameState.request_save()
 		Router.toast(t("mystery_tile_hint"), 4.0)
-	# --- auto-finish ---
-	_auto_finish_row = UIKit.hbox(0)
-	_auto_finish_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_auto_finish_row.visible = false
-	_btn_auto_finish = UIKit.button(t("auto_finish"), "gold", "small", _on_auto_finish_pressed)
-	_btn_auto_finish.name = "auto_finish"
-	_btn_auto_finish.custom_minimum_size = Vector2(220, 56)
-	_auto_finish_row.add_child(_btn_auto_finish)
-	root.add_child(_auto_finish_row)
 	# --- toolbar ---
 	var bar := UIKit.panel("Toolbar")
 	var bh2 := UIKit.hbox(4)
@@ -235,6 +238,8 @@ func build() -> void:
 	_refresh_hud()
 	_banner.visible = controller.dead_known
 	tray.set_danger(session.tray_danger() and not session.failed)
+	if _is_ftue_level_one():
+		_sync_ftue_guide.call_deferred()
 	if session.failed and not session.completed and not has_meta("fail_open"):
 		_open_fail.call_deferred()
 
@@ -261,80 +266,43 @@ func _refresh_hud() -> void:
 	_hud_score.text = LocalizationService.format_number(session.score)
 	AccessibilityService.set_access_name(_hud_score, t("score_n", {"score": session.score}))
 	_progress.value = session.progress() * 100.0
-	if _auto_finishing:
-		for b in [_btn_undo, _btn_hint, _btn_shuffle]:
-			if b != null:
-				b.disabled = true
-				b.modulate.a = 0.45
-	else:
-		_btn_hint.disabled = false
-		_btn_hint.modulate.a = 1.0
-		_btn_shuffle.disabled = false
-		_btn_shuffle.modulate.a = 1.0
-		_btn_undo.disabled = not session.can_undo()
+	_btn_hint.disabled = false
+	_btn_hint.modulate.a = 1.0
+	_btn_shuffle.disabled = false
+	_btn_shuffle.modulate.a = 1.0
+	_btn_undo.disabled = not session.can_undo()
+	if not OS.has_feature("mobile") and not DisplayServer.is_touchscreen_available():
 		_btn_undo.tooltip_text = t("undo") if session.can_undo() else t("undo_nothing")
-		_btn_undo.modulate.a = 1.0 if session.can_undo() else 0.45
+	_btn_undo.modulate.a = 1.0 if session.can_undo() else 0.45
 	_hud_timer.text = _fmt_time(controller.elapsed_ms())
 	if not controller.dead_known and _banner:
 		_banner.visible = false
 	_refresh_badges()
-	_update_auto_finish_visibility()
+	if _is_ftue_level_one():
+		_sync_ftue_guide()
 
 
-func _update_auto_finish_visibility() -> void:
-	if _auto_finish_row == null or not is_instance_valid(_auto_finish_row):
+func _sync_ftue_guide() -> void:
+	if _ftue_bar == null or not is_instance_valid(_ftue_bar):
 		return
-	var should_show := not _won and not _auto_finishing and controller != null and controller.can_auto_finish()
-	if should_show and not _auto_finish_row.visible:
-		_auto_finish_row.visible = true
-		if not AccessibilityService.reduced_motion():
-			_auto_finish_row.modulate.a = 0.0
-			var tw := _auto_finish_row.create_tween()
-			tw.tween_property(_auto_finish_row, "modulate:a", 1.0, 0.2)
-		else:
-			_auto_finish_row.modulate.a = 1.0
-	elif not should_show and _auto_finish_row.visible:
-		_auto_finish_row.visible = false
-
-
-func _on_auto_finish_pressed() -> void:
-	if _won or _auto_finishing or controller == null or not controller.can_auto_finish():
+	var moves_done := int(session.stats.get("moves", 0))
+	if moves_done >= 3 or _won or session.completed:
+		if _ftue_bar.visible:
+			_ftue_bar.visible = false
+			if not has_meta("ftue_done_tracked"):
+				set_meta("ftue_done_tracked", true)
+				AnalyticsService.track("tutorial_completed", {"skipped": false})
 		return
-	_auto_finishing = true
-	if board != null:
-		board.input_enabled = false
-	_track("auto_finish_used", {"level": level.id})
-	_refresh_hud()
-	controller.step_auto_finish()
-	if session.completed or _won:
-		_stop_auto_finish()
-		return
-	var step_s := 0.02 if AccessibilityService.reduced_motion() else 0.09
-	_auto_finish_timer = Timer.new()
-	_auto_finish_timer.wait_time = step_s
-	_auto_finish_timer.one_shot = false
-	add_child(_auto_finish_timer)
-	_auto_finish_timer.timeout.connect(_on_auto_finish_tick)
-	_auto_finish_timer.start()
-
-
-func _on_auto_finish_tick() -> void:
-	if not is_inside_tree() or _won or session.completed:
-		_stop_auto_finish()
-		return
-	if not controller.step_auto_finish():
-		_stop_auto_finish()
-		if not session.completed and is_instance_valid(board):
-			board.input_enabled = not _won
-			_refresh_hud()
-
-
-func _stop_auto_finish() -> void:
-	_auto_finishing = false
-	if _auto_finish_timer != null and is_instance_valid(_auto_finish_timer):
-		_auto_finish_timer.stop()
-		_auto_finish_timer.queue_free()
-		_auto_finish_timer = null
+	_ftue_bar.visible = true
+	if moves_done == 0:
+		_ftue_label.text = t("ftue_guide_match")
+		if board != null and session.tray.is_empty() and not has_meta("ftue_pair_shown"):
+			set_meta("ftue_pair_shown", true)
+			var hint_picks := BoardController.best_guess(session.state, session.tray)
+			if hint_picks.size() >= 2:
+				board.show_hint(hint_picks)
+	else:
+		_ftue_label.text = t("ftue_guide_rules")
 
 
 func _economy_on() -> bool:
@@ -370,7 +338,6 @@ func _on_inventory_changed(_item: String) -> void:
 
 
 func _exit_tree() -> void:
-	_stop_auto_finish()
 	if EconomyService.inventory_changed.is_connected(_on_inventory_changed):
 		EconomyService.inventory_changed.disconnect(_on_inventory_changed)
 	if AdsService.availability_changed.is_connected(_refresh_badges):
@@ -613,7 +580,7 @@ func _counts_for_ads() -> bool:
 
 
 func _on_matched(_tile: int, _partner: int, combo: int, _points: int) -> void:
-	tray.show_combo(combo, BoardController.COMBO_WINDOW_MS / 1000.0)
+	tray.show_combo(combo)
 	if combo in [4, 6, 8] and AccessibilityService.effects_on():
 		tray.play_harmony_milestone(combo)
 	# No board jolt on big combos (owner request 2026-10-20: the other tiles shaking felt bad).
@@ -642,15 +609,11 @@ func _streak_warning(text: String) -> Control:
 
 
 func _on_tray_failed() -> void:
+	## Calm full-tray handling: never wipes out the player's win streak prematurely when they
+	## can recover using their free Send-Back continue, Undo, or Extra Slot.
 	GameState.data.economy["consecutive_fails"] = int(GameState.data.economy.get("consecutive_fails", 0)) + 1
 	GameState.request_save()
-	if _streak_applies():
-		var lost := ProgressionService.break_streak("fail")
-		if lost > 0:
-			set_meta("streak_lost", lost)
-			if is_instance_valid(_hud_streak):
-				_hud_streak.visible = false
-	var delay := 0.05 if AccessibilityService.reduced_motion() else 0.7
+	var delay := 0.05 if AccessibilityService.reduced_motion() else 0.55
 	get_tree().create_timer(delay).timeout.connect(func() -> void:
 		if is_inside_tree() and session.failed:
 			_open_fail())
@@ -987,9 +950,6 @@ func _on_won() -> void:
 	if _won:
 		return
 	_won = true
-	_stop_auto_finish()
-	if _auto_finish_row != null:
-		_auto_finish_row.visible = false
 	board.input_enabled = false
 	var stats: Dictionary = session.stats.duplicate()
 	stats.elapsed_ms = controller.elapsed_ms()
@@ -1036,11 +996,12 @@ func _open_win(result: Dictionary, stats: Dictionary) -> void:
 	if bool(result.get("new_best", false)):
 		box.add_child(UIKit.label(t("new_best_score"), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER, false))
 	_add_streak_rows(box, result)
-	_add_standing_card(box, result, stats)
+	if mode == "daily" or level.id >= 8:
+		_add_standing_card(box, result, stats)
 	if result.light_awarded:
 		var row := UIKit.hbox(10)
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
-		row.add_child(UIKit.texrect(ContentService.tex("ui/rewards/light.png"), Vector2(44, 44)))
+		row.add_child(UIKit.texrect(ContentService.tex("ui/rewards/light.png"), Vector2(40, 40)))
 		row.add_child(UIKit.label(t("light_earned"), UITheme.FONT_H2, true, null, HORIZONTAL_ALIGNMENT_CENTER, false))
 		box.add_child(row)
 		AudioService.play("reward")
@@ -1048,35 +1009,17 @@ func _open_win(result: Dictionary, stats: Dictionary) -> void:
 		box.add_child(UIKit.label(t("replay_no_light"), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
 	_add_coin_rows(box, result)
 	var harmony_bonus := int(result.get("harmony_bonus", 0))
-	if harmony_bonus > 0:
-		var hp := PanelContainer.new()
-		hp.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.VIOLET, 0.14), 16, UITheme.GOLD, 2, 10))
-		var hh := UIKit.hbox(8)
-		hh.alignment = BoxContainer.ALIGNMENT_CENTER
-		hh.add_child(UIKit.texrect(ContentService.icon("sparkle", false), Vector2(24, 24)))
-		hh.add_child(UIKit.label(t("harmony_bonus", {"count": harmony_bonus}), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER, false))
-		hp.add_child(hh)
-		box.add_child(hp)
 	var golden_bonus := int(result.get("golden_bonus", 0))
-	if golden_bonus > 0:
-		var gp := PanelContainer.new()
-		gp.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.GOLD, 0.18), 16, UITheme.GOLD.darkened(0.15), 2, 10))
-		var gh := UIKit.hbox(8)
-		gh.alignment = BoxContainer.ALIGNMENT_CENTER
-		gh.add_child(UIKit.texrect(ContentService.tex("ui/rewards/star.png"), Vector2(24, 24)))
-		gh.add_child(UIKit.label(t("golden_bonus", {"count": golden_bonus}), UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
-		gp.add_child(gh)
-		box.add_child(gp)
 	var weekend_bonus := int(result.get("weekend_bonus", 0))
-	if weekend_bonus > 0:
-		var wp := PanelContainer.new()
-		wp.add_theme_stylebox_override("panel", UITheme.flat(Color(UITheme.GOLD, 0.2), 16, UITheme.GOLD.darkened(0.15), 2, 10))
-		var wh := UIKit.hbox(8)
-		wh.alignment = BoxContainer.ALIGNMENT_CENTER
-		wh.add_child(UIKit.texrect(ContentService.icon("coin"), Vector2(24, 24)))
-		wh.add_child(UIKit.label(t("weekend_rush_bonus", {"count": weekend_bonus}), UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER, false))
-		wp.add_child(wh)
-		box.add_child(wp)
+	if harmony_bonus > 0 or golden_bonus > 0 or weekend_bonus > 0:
+		var bonus_wrap := UIKit.vbox(4)
+		if harmony_bonus > 0:
+			bonus_wrap.add_child(UIKit.label(t("harmony_bonus", {"count": harmony_bonus}), UITheme.FONT_SMALL, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER))
+		if golden_bonus > 0:
+			bonus_wrap.add_child(UIKit.label(t("golden_bonus", {"count": golden_bonus}), UITheme.FONT_SMALL, true, UITheme.NAVY, HORIZONTAL_ALIGNMENT_CENTER))
+		if weekend_bonus > 0:
+			bonus_wrap.add_child(UIKit.label(t("weekend_rush_bonus", {"count": weekend_bonus}), UITheme.FONT_SMALL, true, UITheme.GREEN.darkened(0.2), HORIZONTAL_ALIGNMENT_CENTER))
+		box.add_child(bonus_wrap)
 	var album_card := str(result.get("album_card", ""))
 	if album_card != "":
 		var d := RetentionService.card_discovery(album_card)
@@ -1084,7 +1027,9 @@ func _open_win(result: Dictionary, stats: Dictionary) -> void:
 		ar.alignment = BoxContainer.ALIGNMENT_CENTER
 		if not d.is_empty():
 			ar.add_child(UIKit.texrect(ContentService.discovery_texture(d, false), Vector2(36, 36)))
-		ar.add_child(UIKit.label(t("album_card_unlocked"), UITheme.FONT_BODY, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER))
+		var al := UIKit.label(t("album_card_unlocked"), UITheme.FONT_BODY, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER, false)
+		UIKit.fit_label(al, 310.0, UITheme.FONT_BODY, 12)
+		ar.add_child(al)
 		box.add_child(ar)
 	if bool(GameState.setting("show_timer")):
 		box.add_child(UIKit.label(t("time_taken", {"time": _fmt_time(int(stats.elapsed_ms))}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
@@ -1092,15 +1037,30 @@ func _open_win(result: Dictionary, stats: Dictionary) -> void:
 		box.add_child(UIKit.label(t("discovery_unlocked", {"name": t("disc_" + str(d.sprite))}), UITheme.FONT_BODY, true, UITheme.VIOLET, HORIZONTAL_ALIGNMENT_CENTER))
 	var np: Vector2i = result.next_progress
 	if np.x >= 0 and result.discoveries.is_empty():
-		box.add_child(UIKit.label(t("lights_to_next", {"count": np.y - np.x, "have": np.x, "need": np.y}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
-		box.add_child(UIKit.progress_bar(np.x, np.y, 14))
+		var rem_lights := np.y - np.x
+		var next_d := ProgressionService.next_discovery_def()
+		if rem_lights == 1 and not next_d.is_empty():
+			var teaser := UIKit.hbox(8)
+			teaser.alignment = BoxContainer.ALIGNMENT_CENTER
+			var sil := UIKit.texrect(ContentService.discovery_texture(next_d, false), Vector2(30, 30))
+			sil.modulate = Color(0.16, 0.28, 0.34, 0.55)
+			teaser.add_child(sil)
+			var tl := UIKit.label(t("next_discovery_one_away", {"name": t("disc_" + str(next_d.sprite))}), UITheme.FONT_SMALL, true, UITheme.TEAL.darkened(0.3), HORIZONTAL_ALIGNMENT_CENTER, false)
+			UIKit.fit_label(tl, 325.0, UITheme.FONT_SMALL, 12)
+			teaser.add_child(tl)
+			box.add_child(teaser)
+		else:
+			box.add_child(UIKit.label(t("lights_to_next", {"count": rem_lights, "have": np.x, "need": np.y}), UITheme.FONT_SMALL, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER))
+		box.add_child(UIKit.progress_bar(np.x, np.y, 12))
 	for th in result.themes:
 		box.add_child(UIKit.label(t("collection_unlocked") + " " + t("theme_" + str(th)), UITheme.FONT_BODY, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
 	for back in result.get("backs", []):
 		var brow := UIKit.hbox(10)
 		brow.alignment = BoxContainer.ALIGNMENT_CENTER
 		brow.add_child(UIKit.texrect(ContentService.tile_back_texture(str(back)), Vector2(36, 45)))
-		brow.add_child(UIKit.label(t("tile_back_unlocked", {"world": t(ContentService.world_name_key(str(back)))}), UITheme.FONT_BODY, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
+		var bl := UIKit.label(t("tile_back_unlocked", {"world": t(ContentService.world_name_key(str(back)))}), UITheme.FONT_BODY, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER, false)
+		UIKit.fit_label(bl, 310.0, UITheme.FONT_BODY, 12)
+		brow.add_child(bl)
 		box.add_child(brow)
 	if str(result.get("world_unlocked", "")) != "":
 		box.add_child(UIKit.label(t("world_unlock") + " " + t(ContentService.world_name_key(result.world_unlocked)), UITheme.FONT_BODY, true, UITheme.BLUE, HORIZONTAL_ALIGNMENT_CENTER))
@@ -1127,11 +1087,17 @@ func _next_level_id(first_time: bool) -> int:
 	return mini(level.id + 1, ContentService.level_count())
 
 
-func _on_win_closed(r: String, result: Dictionary, _stats: Dictionary) -> void:
+func _on_win_closed(r: String, result: Dictionary, stats: Dictionary) -> void:
+	PrivacyService.request_tracking_if_ready()
+	if PrivacyService.needs_ads_consent_prompt():
+		ConsentDialog.open(self).closed.connect(func(_ans: String) -> void:
+			_finish_win_navigation(r, result))
+		return
 	match r:
 		"next":
 			var next_id := _next_level_id(bool(result.get("first_time", false)))
-			if mode == "level" and ProgressionService.should_prompt_rating(level.id, bool(result.get("first_time", false))):
+			var clean_win := int(stats.get("fails", 0)) == 0
+			if mode == "level" and ProgressionService.should_prompt_rating(level.id, bool(result.get("first_time", false)), clean_win):
 				_open_rating_prompt(next_id)
 				return
 			if mode == "level" and NotificationService.should_ask_permission(level.id):
@@ -1151,6 +1117,19 @@ func _on_win_closed(r: String, result: Dictionary, _stats: Dictionary) -> void:
 			AdsService.show_interstitial(ctx, lid, Router.reset_to.bind("home"))
 
 
+func _finish_win_navigation(r: String, result: Dictionary) -> void:
+	match r:
+		"next":
+			var next_id := _next_level_id(bool(result.get("first_time", false)))
+			Router.replace("gameplay", {"mode": "level", "level": next_id})
+		"daily":
+			Router.replace("daily")
+		"bloom":
+			Router.replace("bloom", {"world": str(result.discoveries[0].world)})
+		_:
+			Router.reset_to("home")
+
+
 func _open_rating_prompt(next_id: int) -> void:
 	_track("rating_prompt_shown", {"level": level.id})
 	var m := ModalDialog.open(self, t("rating_title"), t("rating_body"))
@@ -1161,13 +1140,14 @@ func _open_rating_prompt(next_id: int) -> void:
 		ProgressionService.record_rating_prompt(level.id, rated)
 		_track("rating_prompt_response", {"choice": "rate_now" if rated else "later", "level": level.id})
 		if rated:
-			var opened := false
-			if OS.has_feature("android"):
-				opened = OS.shell_open("market://details?id=com.lishimahjong.app") == OK
-			if not opened:
-				var store_kind := "store_ios" if OS.has_feature("ios") else "store_android"
-				if not PrivacyService.open(store_kind):
-					PrivacyService.open("store")
+			if not NotificationService.request_in_app_review():
+				var opened := false
+				if OS.has_feature("android"):
+					opened = OS.shell_open("market://details?id=com.lishimahjong.app") == OK
+				if not opened:
+					var store_kind := "store_ios" if OS.has_feature("ios") else "store_android"
+					if not PrivacyService.open(store_kind):
+						PrivacyService.open("store")
 			Router.toast(t("rating_thanks"))
 		Router.replace("gameplay", {"mode": "level", "level": next_id}))
 
@@ -1183,8 +1163,8 @@ func _open_notification_prompt(next_id: int) -> void:
 				if granted:
 					Router.toast(LocalizationService.t("notif_enabled_toast")), CONNECT_ONE_SHOT)
 		NotificationService.request_permission(choice == "allow")
-		AdsService.show_interstitial("level_complete_continue", level.id,
-			Router.replace.bind("gameplay", {"mode": "level", "level": next_id})))
+		# Single-interruption rule: never chain an interstitial right after a permission prompt.
+		Router.replace("gameplay", {"mode": "level", "level": next_id}))
 
 
 func _maybe_open_no_ads_offer() -> void:
@@ -1370,7 +1350,9 @@ func _add_coin_rows(box: VBoxContainer, result: Dictionary) -> void:
 	if bonus > 0:
 		box.add_child(UIKit.label(t("world_bonus", {"count": bonus}), UITheme.FONT_BODY, true, UITheme.GREEN, HORIZONTAL_ALIGNMENT_CENTER))
 	AudioService.play("coin")
-	# Optional: animated multiplier bar (×2 / ×3 / ×5) by watching a video.
+	# Optional: calm static ×2 bonus offer by watching a video (shown only from Level 5+ / Daily).
+	if mode == "level" and (level == null or level.id < 5):
+		return
 	if not AdsService.is_rewarded_ready("win_double"):
 		AdsService.load_rewarded("win_double")
 		return

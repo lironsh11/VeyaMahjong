@@ -723,6 +723,10 @@
     "standing_div_jade_short": "Giok",
     "standing_div_grandmaster": "Liga Grandmaster",
     "standing_div_grandmaster_short": "Master",
-    "standing_offline_note": "Liga ramah offline · Peringkat berdasarkan tolok ukur Harmoni tanpa akun"
+    "standing_offline_note": "Liga ramah offline · Peringkat berdasarkan tolok ukur Harmoni tanpa akun",
+    "ftue_guide_match": "Ketuk dua ubin bebas yang sama untuk menghapusnya lewat baki.",
+    "ftue_guide_rules": "Pilih ubin tanpa tindihan di atas dan sisi kiri atau kanan terbuka. Baki memuat 4 ubin.",
+    "next_discovery_one_away": "1 Cahaya lagi untuk mekar: {name}!",
+    "notif_lights_close_body": "Satu papan santai lagi untuk membuka penemuan baru di tamanmu."
   }
 }

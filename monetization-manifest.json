@@ -1,8 +1,8 @@
 {
   "appId": "lishi-mahjong",
   "platform": "android",
-  "appVersion": "1.1.10",
-  "buildNumber": 23,
+  "appVersion": "1.1.11",
+  "buildNumber": 24,
   "mediationSdkName": "unity_levelplay",
   "mediationSdkVersion": "9.6.0",
   "installedAdapters": [

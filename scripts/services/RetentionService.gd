@@ -27,7 +27,7 @@ const DAILY_STREAK_ORDER := [3, 7, 14, 30]
 
 const LOGIN_REWARDS: Array = [
 	{"coins": 100},
-	{"undo": 2},
+	{"coins": 150, "hint": 1},
 	{"hint": 2},
 	{"shuffle": 2},
 	{"coins": 250},
@@ -158,7 +158,7 @@ func double_login_today(grant_id: String) -> Dictionary:
 
 
 func should_auto_open_daily_rewards() -> bool:
-	return GameState.highest_completed() >= 3 \
+	return GameState.highest_completed() >= 4 \
 		and (can_claim_login() or can_repair_daily_streak()) \
 		and str(_ret().get("login_popup_day", "")) != _cap_day()
 
@@ -168,31 +168,18 @@ func mark_daily_rewards_auto_opened() -> void:
 	GameState.request_save()
 
 
-# --- True Daily Play Streak -----------------------------------------------------------
+# --- Calm Cumulative Play Days (Zero-Punishment Daily Streak) -------------------------
 
 func _sync_daily_streak() -> void:
+	## Calm progression: missed days NEVER reset accumulated play days or demand a repair fee.
+	## If an older save carried a broken_count, restore it seamlessly into `daily_streak`.
 	var r := _ret()
-	var cap := _cap_day()
-	var broken_day := str(r.get("daily_streak_broken_day", ""))
-	if broken_day != "" and broken_day != cap:
-		if str(r.get("daily_streak_last_day", "")) == broken_day:
-			r["daily_streak_run"] = int(r.get("daily_streak_run", 0)) + 1
-			r["daily_streak_claimed"] = []
+	var broken := int(r.get("daily_streak_broken_count", 0))
+	if broken > 0:
+		r["daily_streak"] = maxi(int(r.get("daily_streak", 0)), broken)
+		r["daily_streak_best"] = maxi(int(r.get("daily_streak_best", 0)), int(r["daily_streak"]))
 		r["daily_streak_broken_count"] = 0
 		r["daily_streak_broken_day"] = ""
-	var last := str(r.get("daily_streak_last_day", ""))
-	var cur := int(r.get("daily_streak", 0))
-	if last != "" and cur > 0 and DailyGenerator.is_valid_date(last):
-		var gap := DailyService.days_between(last, cap)
-		if gap == 2:
-			if cur >= 2:
-				r["daily_streak_broken_count"] = cur
-				r["daily_streak_broken_day"] = cap
-			r["daily_streak"] = 0
-		elif gap > 2:
-			r["daily_streak"] = 0
-			r["daily_streak_broken_count"] = 0
-			r["daily_streak_broken_day"] = ""
 
 
 func daily_play_streak() -> int:
@@ -211,15 +198,13 @@ func record_daily_play() -> int:
 	var last := str(r.get("daily_streak_last_day", ""))
 	if last == d:
 		return int(r.get("daily_streak", 0))
-	if last == "":
-		r["daily_streak"] = 1
-	elif DailyGenerator.is_valid_date(last) and DailyService.days_between(last, d) == 1:
-		r["daily_streak"] = int(r.get("daily_streak", 0)) + 1
-	else:
-		r["daily_streak"] = 1
-		if str(r.get("daily_streak_broken_day", "")) != d:
-			r["daily_streak_run"] = int(r.get("daily_streak_run", 0)) + 1
-			r["daily_streak_claimed"] = []
+	# Wrap cleanly to a fresh milestone cycle only after all milestones (up to 30) were claimed.
+	var cur_before := int(r.get("daily_streak", 0))
+	if cur_before >= DAILY_STREAK_ORDER.back() and not has_claimable_daily_streak_milestone():
+		r["daily_streak_run"] = int(r.get("daily_streak_run", 0)) + 1
+		r["daily_streak_claimed"] = []
+		cur_before = 0
+	r["daily_streak"] = cur_before + 1
 	r["daily_streak_last_day"] = d
 	var cur := int(r.get("daily_streak", 0))
 	r["daily_streak_best"] = maxi(int(r.get("daily_streak_best", 0)), cur)
@@ -231,8 +216,7 @@ func record_daily_play() -> int:
 
 func can_repair_daily_streak() -> bool:
 	_sync_daily_streak()
-	var r := _ret()
-	return int(r.get("daily_streak_broken_count", 0)) >= 2 and str(r.get("daily_streak_broken_day", "")) == _cap_day()
+	return false
 
 
 func broken_daily_streak_count() -> int:

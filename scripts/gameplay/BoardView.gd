@@ -55,6 +55,7 @@ var _hi_res: bool = false
 var input_enabled: bool = true
 var _golden_tiles := PackedInt32Array()
 var _mystery_tiles := PackedInt32Array()
+var _pending_hint := PackedInt32Array()
 
 
 func _ready() -> void:
@@ -188,6 +189,10 @@ func _relayout() -> void:
 		tv.scale = Vector2.ONE
 		tv.fit_back()
 	refresh_free()
+	if not _pending_hint.is_empty():
+		var ph := _pending_hint
+		_pending_hint = PackedInt32Array()
+		show_hint(ph)
 	if _deal_back != null:
 		_start_deal()
 
@@ -302,6 +307,10 @@ func tile_global_rect(i: int) -> Rect2:
 
 
 func show_hint(picks: PackedInt32Array) -> void:
+	if not tiles.is_empty() and (tiles[0] == null or tiles[0].body == null):
+		_pending_hint = picks.duplicate()
+		return
+	_pending_hint = PackedInt32Array()
 	clear_hint()
 	for i in picks:
 		if i >= 0 and i < tiles.size():

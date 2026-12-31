@@ -303,6 +303,8 @@ func set_selected(on: bool, animate: bool) -> void:
 
 
 func set_hint(on: bool, animate: bool) -> void:
+	if hint_ring == null:
+		return
 	hint_ring.visible = on
 	_apply_tint()
 	z_index = 1 if (on or ring.visible) else 0
@@ -349,6 +351,9 @@ func lift_off() -> void:
 	## Picked into the tray: the tray draws the flight, so this copy vanishes at once.
 	gone = true
 	_kill()
+	if ring == null:
+		hide()
+		return
 	ring.visible = false
 	hint_ring.visible = false
 	blocked_ov.visible = false

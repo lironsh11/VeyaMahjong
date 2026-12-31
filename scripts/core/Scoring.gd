@@ -2,18 +2,19 @@ class_name Scoring
 extends RefCounted
 ## Score and stars for tray play. Pure functions so the numbers are unit-tested.
 ##
-## - Each pair is worth POINTS_PER_PAIR × the combo multiplier (BoardController owns combo
-##   timing; the multiplier is capped at MAX_MULTIPLIER).
+## - Each pair is worth POINTS_PER_PAIR × the combo multiplier (BoardController owns timer-free
+##   clean-pair Harmony Flow; the multiplier is capped at MAX_MULTIPLIER).
 ## - A clean board (no undo, no full tray) earns CLEAN_BONUS_PER_PAIR per pair on top.
 ## - Stars compare the final score with the board's base score (every pair without a combo):
 ##   any win is 1 star; TWO_STAR_RATIO × base is 2; THREE_STAR_RATIO × base is 3.
-##   A relaxed clean player lands near 1.5× base; steady combos reach 3×. Tune here.
+##   A clean board always earns at least 2 stars (1.5× base), and steady clean pairs earn 3 stars
+##   with zero time pressure.
 
 const POINTS_PER_PAIR := 10
 const MAX_MULTIPLIER := 10
 const CLEAN_BONUS_PER_PAIR := 5
-const TWO_STAR_RATIO := 1.6
-const THREE_STAR_RATIO := 3.0
+const TWO_STAR_RATIO := 1.5
+const THREE_STAR_RATIO := 2.4
 
 
 static func points_for(combo: int) -> int:

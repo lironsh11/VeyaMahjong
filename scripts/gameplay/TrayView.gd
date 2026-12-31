@@ -30,7 +30,7 @@ const PULL_S := 0.1
 const HIT_STOP_S := 0.05
 const POP_S := 0.16
 const WELL := Color(0.02, 0.2, 0.12, 0.62)
-const WELL_DANGER := Color(0.88, 0.2, 0.17, 0.92)
+const WELL_DANGER := Color(0.92, 0.68, 0.22, 0.72)   ## Calm warm amber highlight (never alarm red)
 const FRAME := Color(0.05, 0.33, 0.2, 0.92)
 const FRAME_EDGE := Color(0.45, 0.78, 0.5, 0.9)
 const SPARK_COLORS: Array[Color] = [Color("F4C568"), Color("FFF8EC"), Color("49BDB7"), Color("20A878"), Color("F4A3C7")]
@@ -87,6 +87,8 @@ func _ready() -> void:
 	_bar_bg.visible = false
 	resized.connect(_relayout)
 	AccessibilityService.set_access_name(self, LocalizationService.t("a11y_tray"))
+	if size.x > 0.0:
+		_relayout()
 
 
 static func _box(c: Color, radius: int, edge: Color = Color.TRANSPARENT, edge_w: int = 0) -> StyleBoxFlat:
@@ -590,33 +592,44 @@ func _spawn_flipbook(effect: String, center: Vector2, px: float) -> void:
 	tw.tween_callback(tr.queue_free)
 
 
-# --- combo, danger, fail -------------------------------------------------------------
+# --- harmony flow, last-slot cue, full tray ------------------------------------------
 
-func show_combo(combo: int, window_s: float) -> void:
-	## The gold bar under the tray drains while another match would extend the combo.
+func show_combo(combo: int, _window_s: float = 0.0) -> void:
+	## Calm, timer-free Harmony Flow indicator under the tray: grows steadily with clean pairs
+	## and NEVER drains or ticks down against a clock.
 	if _bar_tw and _bar_tw.is_valid():
 		_bar_tw.kill()
-	_bar_bg.visible = combo >= 1
-	if combo < 1:
-		return
-	_bar.size.x = _bar_bg.size.x
-	_bar.color = UITheme.GOLD if combo < 4 else UITheme.ROSE
-	_bar_tw = _bar.create_tween()
-	_bar_tw.tween_property(_bar, "size:x", 0.0, window_s)
-	_bar_tw.tween_callback(func() -> void: _bar_bg.visible = false)
-
-
-func set_combo_paused(paused: bool) -> void:
-	## The combo window stops while the game is paused, so the bar stops draining too.
-	if _bar_tw and _bar_tw.is_valid():
-		if paused:
-			_bar_tw.pause()
+	if combo < 2:
+		if _bar_bg.visible and _anim():
+			_bar_tw = _bar_bg.create_tween()
+			_bar_tw.tween_property(_bar_bg, "modulate:a", 0.0, 0.22)
+			_bar_tw.tween_callback(func() -> void:
+				_bar_bg.visible = false
+				_bar_bg.modulate.a = 1.0)
 		else:
-			_bar_tw.play()
+			_bar_bg.visible = false
+			_bar_bg.modulate.a = 1.0
+		return
+	var was_visible := _bar_bg.visible
+	_bar_bg.visible = true
+	_bar_bg.modulate.a = 1.0
+	var fill_frac := clampf(float(combo - 1) / 7.0, 0.22, 1.0)
+	var target_w := maxf(1.0, _bar_bg.size.x * fill_frac)
+	_bar.color = UITheme.GOLD if combo < 5 else Color("49BDB7")
+	if _anim() and was_visible:
+		_bar_tw = _bar.create_tween()
+		_bar_tw.tween_property(_bar, "size:x", target_w, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		_bar.size.x = target_w
+
+
+func set_combo_paused(_paused: bool) -> void:
+	## No-op: Harmony Flow has no countdown timer.
+	pass
 
 
 func set_danger(on: bool) -> void:
-	## One slot left: the last empty well pulses red.
+	## One slot left: the last empty well breathes gently in warm amber (no frantic red flash).
 	if _danger_tw and _danger_tw.is_valid():
 		_danger_tw.kill()
 	for w in _wells:
@@ -628,8 +641,8 @@ func set_danger(on: bool) -> void:
 	last.add_theme_stylebox_override("panel", _well_box(true))
 	if _anim():
 		_danger_tw = last.create_tween().set_loops()
-		_danger_tw.tween_property(last, "self_modulate:a", 0.45, 0.4)
-		_danger_tw.tween_property(last, "self_modulate:a", 1.0, 0.4)
+		_danger_tw.tween_property(last, "self_modulate:a", 0.42, 1.1).set_trans(Tween.TRANS_SINE)
+		_danger_tw.tween_property(last, "self_modulate:a", 0.92, 1.1).set_trans(Tween.TRANS_SINE)
 
 
 func celebrate() -> void:
@@ -647,6 +660,7 @@ func celebrate() -> void:
 
 
 func play_fail() -> void:
+	## Calm full-tray feedback: warm amber tint + a subtle, non-startling settle.
 	set_danger(false)
 	for w in _wells:
 		w.add_theme_stylebox_override("panel", _well_box(true))
@@ -656,8 +670,8 @@ func play_fail() -> void:
 		_shake_tw.kill()
 	_shake_tw = _root.create_tween()
 	_shake_tw.tween_interval(FLY_S)
-	for dx in [-12.0, 12.0, -9.0, 8.0, -5.0, 3.0, 0.0]:
-		_shake_tw.tween_property(_root, "position:x", dx, 0.04)
+	for dx in [-4.0, 4.0, -2.0, 0.0]:
+		_shake_tw.tween_property(_root, "position:x", dx, 0.045)
 
 
 func float_text(text: String, color: Color) -> void:

@@ -180,6 +180,20 @@ func _run() -> void:
 			await _standing_tour()
 			get_tree().quit()
 			return
+		if a == "--win-check":
+			await _wait(0.8)
+			GameState.data.tutorial_done = true
+			for lvl in [1, 2]:
+				await _go("gameplay", {"mode": "level", "level": lvl, "restart": true})
+				var gscr: Node = Router.current_screen()
+				var Ldef: LevelDefinition = gscr.level
+				for k in Ldef.solution.size():
+					gscr.controller._on_tap(Ldef.solution[k].x)
+					gscr.controller._on_tap(Ldef.solution[k].y)
+				await _wait(1.8)
+				await _shot("win_level_%02d" % lvl)
+			get_tree().quit()
+			return
 		if a == "--consent":
 			# Ads consent dialog as a Europe/UK device sees it at first launch, then from Settings.
 			await _wait(1.0)

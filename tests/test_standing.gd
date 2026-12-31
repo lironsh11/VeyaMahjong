@@ -115,6 +115,16 @@ func test_profile_and_standing_ui_locales() -> void:
 	check(av1 != av0, "cycling avatar picks next Mahjong tile")
 
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	# At level 2, HomeScreen keeps the Continue card serene (no #50 / Top 99% shock).
+	var early_home: Control = load(Router.SCREENS["home"]).instantiate()
+	root.add_child(early_home)
+	check(early_home.find_child("standing_banner_btn", true, false) == null, "HomeScreen hides standing banner before level 8")
+	root.remove_child(early_home)
+	early_home.free()
+
+	for id in range(3, 9):
+		ProgressionService.complete_level(id, {"score": 300, "stars": 3, "moves": 20, "hints": 0})
+
 	for loc in ["en", "he"]:
 		LocalizationService.set_locale(loc)
 		var dlg := StandingDialog.open(root, true)
@@ -123,7 +133,7 @@ func test_profile_and_standing_ui_locales() -> void:
 
 		var home_scr: Control = load(Router.SCREENS["home"]).instantiate()
 		root.add_child(home_scr)
-		check(home_scr.find_child("standing_banner_btn", true, false) != null, "HomeScreen standing banner built (%s)" % loc)
+		check(home_scr.find_child("standing_banner_btn", true, false) != null, "HomeScreen standing banner built at level 8+ (%s)" % loc)
 		while Router.has_modal():
 			var m: Node = Router._modals.back()
 			Router.pop_modal(m)

@@ -9,6 +9,7 @@ signal closed(result: String)
 var dismissible: bool = true
 var body_box: VBoxContainer
 var buttons_box: VBoxContainer
+var _scroll: ScrollContainer
 var _closing: bool = false
 
 
@@ -50,12 +51,24 @@ func _build(title_text: String, body_text: String) -> void:
 		var tl := UIKit.label(title_text, UITheme.FONT_H2 + 2, true, null, HORIZONTAL_ALIGNMENT_CENTER)
 		tl.custom_minimum_size.x = 380
 		v.add_child(tl)
+	_scroll = TouchScroll.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size.x = 384
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(_scroll)
 	body_box = UIKit.vbox(10)
-	v.add_child(body_box)
+	body_box.custom_minimum_size.x = 384
+	body_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(body_box)
 	if body_text != "":
 		var bl := UIKit.label(body_text, UITheme.FONT_BODY, false, UITheme.text_soft(), HORIZONTAL_ALIGNMENT_CENTER)
 		bl.custom_minimum_size.x = 380
 		body_box.add_child(bl)
+	tree_entered.connect(_queue_sync_scroll)
+	resized.connect(_sync_scroll_h)
+	body_box.resized.connect(_sync_scroll_h)
+	body_box.minimum_size_changed.connect(_queue_sync_scroll)
 	buttons_box = UIKit.vbox(10)
 	v.add_child(buttons_box)
 	panel.pivot_offset = Vector2(220, 200)
@@ -77,6 +90,24 @@ func add_action(text: String, id: String, color: String = "green", size: String 
 
 func add_content(c: Control) -> void:
 	body_box.add_child(c)
+	_queue_sync_scroll()
+
+
+func _queue_sync_scroll() -> void:
+	call_deferred("_sync_scroll_h")
+
+
+func _sync_scroll_h() -> void:
+	if _closing or not is_inside_tree() or _scroll == null or body_box == null:
+		return
+	var vp_h := get_viewport_rect().size.y
+	var max_body_h := clampf(vp_h - 240.0, 220.0, 660.0) if vp_h > 0.0 else 580.0
+	var want_h := body_box.get_combined_minimum_size().y
+	var needs_scroll := want_h > max_body_h + 1.0
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if needs_scroll else ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size.y = max_body_h if needs_scroll else want_h
+	if not needs_scroll:
+		_scroll.scroll_vertical = 0
 
 
 func try_dismiss() -> void:

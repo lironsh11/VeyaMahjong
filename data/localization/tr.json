@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Yeşim",
     "standing_div_grandmaster": "Büyükusta Ligi",
     "standing_div_grandmaster_short": "Usta",
-    "standing_offline_note": "Çevrimdışı ligler · Hesap gerektirmeden Uyum ölçütlerine göre sıralanır"
+    "standing_offline_note": "Çevrimdışı ligler · Hesap gerektirmeden Uyum ölçütlerine göre sıralanır",
+    "ftue_guide_match": "Tepsi üzerinden eşleştirmek için iki aynı açık taşa dokunun.",
+    "ftue_guide_rules": "Üstü boş ve sağ ya da sol yanı açık taşları seçin. Tepside 4 yer vardır.",
+    "next_discovery_one_away": "Çiçek açmasına 1 Işık kaldı: {name}!",
+    "notif_lights_close_body": "Bahçenizde yeni bir keşif açmak için sakin bir bulmaca yeter."
   }
 }

@@ -8,8 +8,11 @@ extends RefCounted
 ##   (TraySolver) runs on a worker thread. A proven-solvable result moves the rescue
 ##   checkpoint forward; a proven-unsolvable result raises a gentle "stuck" notice. "Unknown"
 ##   (budget) is never presented as either.
-## - Combo: matches less than COMBO_WINDOW_MS apart build a combo that multiplies points and
-##   raises the match sound's pitch. It is presentation and score only; it never gates play.
+## - Combo (Harmony Flow): completely timer-free. In solo play, consecutive clean pairs (at most
+##   one unmatched tile placed before its twin is matched, or clearing a waiting tray tile) build
+##   the combo multiplier with zero time limit; parking a 2nd unmatched tile in the tray resets it
+##   quietly. In Play Together (`chain_combo`), consecutive matches build the chain and any pick
+##   into the tray resets it. Presentation and score only; never gates play or rushes the player.
 ## - Hints name the next pick(s) of a proven solution when one is found in the time budget;
 ##   otherwise the hint is labelled as unverified, never as "safe".
 
@@ -27,7 +30,7 @@ const CHECK_NODES := 40000
 const CHECK_MS := 600
 const HINT_TOTAL_MS := 700
 const HINT_NODES := 60000
-const COMBO_WINDOW_MS := 3000
+const COMBO_WINDOW_MS := 0   ## Timer-free Harmony Flow (no countdown window)
 
 var session: GameSession
 var view: BoardView
@@ -36,13 +39,13 @@ var mode: String = "level"
 var persist: bool = true
 var combo: int = 0
 var dead_known: bool = false
-var _last_match_ms: int = -COMBO_WINDOW_MS
+var _unmatched_picks: int = 0   ## unmatched picks into the tray since the last match
 var _gen: int = 0
 var _hint_busy: bool = false
 var _hint_shown_gen: int = -1   ## _gen at which the last hint was shown (repeat is free)
 var _hint_last: Dictionary = {}
 var _clock_start: int = -1
-var _paused_at: int = -1   ## when the clock was last stopped (pauses keep the combo window)
+var _paused_at: int = -1
 ## Where save() keeps the board (GameState resume slot) and extra fields saved with it.
 var slot: String = "active_session"
 var extra: Dictionary = {}
@@ -104,29 +107,10 @@ func active_golden_tiles() -> PackedInt32Array:
 	return golden_tiles
 
 
-func can_auto_finish() -> bool:
-	if chain_combo or session == null:
-		return false
-	return session.can_auto_finish()
-
-
-func step_auto_finish() -> bool:
-	if session == null or session.completed or session.failed:
-		return false
-	var idx := session.next_auto_finish_tile()
-	if idx < 0:
-		return false
-	_on_tap(idx)
-	return true
-
-
 func start_clock() -> void:
 	if _clock_start < 0 and not session.completed:
 		_clock_start = Time.get_ticks_msec()
-		if _paused_at >= 0:
-			# Time spent paused (dialogs, settings) does not use up the combo window.
-			_last_match_ms += _clock_start - _paused_at
-			_paused_at = -1
+		_paused_at = -1
 		if is_instance_valid(tray_view):
 			tray_view.set_combo_paused(false)
 
@@ -149,10 +133,8 @@ func elapsed_ms() -> int:
 
 
 func combo_left() -> float:
-	## 1.0 right after a match, draining to 0.0 when the combo window closes.
-	if combo <= 0:
-		return 0.0
-	return clampf(1.0 - float(Time.get_ticks_msec() - _last_match_ms) / COMBO_WINDOW_MS, 0.0, 1.0)
+	## Timer-free Harmony Flow: stays at 1.0 whenever a chain is active (never drains).
+	return 1.0 if combo >= 2 else 0.0
 
 
 static func points_for(p_combo: int) -> int:
@@ -205,14 +187,19 @@ func _on_tap(i: int) -> void:
 
 
 func _after_pick(i: int, tray_slot: int) -> void:
+	_unmatched_picks += 1
 	if chain_combo:
-		combo = 0  # a pick into the tray ends the chain
+		combo = 0  # Play Together: any pick into the tray ends the chain
+		if tray_view:
+			tray_view.show_combo(0, 0.0)
+	elif _unmatched_picks >= 2:
+		# Solo Harmony Flow: placing the 1st tile of a clean pair keeps the flow; parking a 2nd
+		# unmatched tile (digging) quietly resets the flow with zero time pressure.
+		combo = 0
 		if tray_view:
 			tray_view.show_combo(0, 0.0)
 	if tray_view:
 		tray_view.set_danger(session.tray_danger())
-	if session.tray_danger():
-		AudioService.play("tray_alert")
 	_gen += 1
 	save()
 	picked.emit(i, tray_slot)
@@ -221,9 +208,8 @@ func _after_pick(i: int, tray_slot: int) -> void:
 
 
 func _after_match(i: int, partner: int, partner_slot: int, from: Rect2) -> void:
-	var now := Time.get_ticks_msec()
-	combo = next_combo(combo, chain_combo, now - _last_match_ms)
-	_last_match_ms = now
+	combo = next_combo(combo, chain_combo, _unmatched_picks)
+	_unmatched_picks = 0
 	var pts := points_for(combo)
 	session.award(pts, combo)
 	if tray_view:
@@ -264,9 +250,11 @@ func _on_popped(_center: Vector2, p_combo: int) -> void:
 
 func _after_fail() -> void:
 	combo = 0
+	_unmatched_picks = 0
 	if tray_view:
+		tray_view.show_combo(0, 0.0)
 		tray_view.play_fail()
-	AudioService.play("fail")
+	AudioService.play("soft_pop", 0.82)
 	AccessibilityService.haptic("fail")
 	_gen += 1
 	save()
@@ -297,6 +285,9 @@ func undo() -> bool:
 		view.update_golden_tiles(active_golden_tiles())
 	AudioService.play("undo")
 	combo = 0
+	_unmatched_picks = 0
+	if tray_view:
+		tray_view.show_combo(0, 0.0)
 	dead_known = false
 	_gen += 1
 	save()
@@ -315,6 +306,9 @@ func send_back(n: int) -> bool:
 	_return_to_board(r.tiles)
 	AudioService.play("undo")
 	combo = 0
+	_unmatched_picks = 0
+	if tray_view:
+		tray_view.show_combo(0, 0.0)
 	dead_known = false
 	_gen += 1
 	save()
@@ -367,6 +361,9 @@ func shuffle() -> Dictionary:
 	view.play_reshuffle()
 	AudioService.play("shuffle")
 	combo = 0
+	_unmatched_picks = 0
+	if tray_view:
+		tray_view.show_combo(0, 0.0)
 	dead_known = false
 	_gen += 1
 	save()
@@ -491,9 +488,11 @@ func tracked() -> bool:
 	return mode == "level" or mode == "daily"
 
 
-static func next_combo(prev: int, chain: bool, since_last_match_ms: int) -> int:
-	## The combo after a match: a chain grows on every consecutive match (a pick into the tray
-	## already reset it to 0); a timed combo grows when this match came within the window.
+static func next_combo(prev: int, chain: bool, unmatched_picks_before_match: int = 0) -> int:
+	## Timer-free Harmony Flow: time never expires a combo.
+	## - Play Together (`chain = true`): grows while consecutive taps each finish a pair.
+	## - Solo (`chain = false`): grows while pairs are matched cleanly (<= 1 unmatched pick into
+	##   the tray before completing the pair); resets to 1 after digging (2+ unmatched picks).
 	if chain:
 		return prev + 1
-	return prev + 1 if since_last_match_ms <= COMBO_WINDOW_MS else 1
+	return prev + 1 if unmatched_picks_before_match <= 1 else 1

@@ -2,6 +2,8 @@
 // Exposed to native/notifications/ios/godot/lishi_notifications.mm via @_cdecl.
 
 import Foundation
+import StoreKit
+import UIKit
 import UserNotifications
 
 public typealias LiShiNotificationsCallback = @convention(c) (Bool) -> Void
@@ -53,4 +55,17 @@ public func lishi_notif_cancel_all() {
     let center = UNUserNotificationCenter.current()
     center.removeAllPendingNotificationRequests()
     center.removeAllDeliveredNotifications()
+}
+
+@_cdecl("lishi_notif_request_review")
+public func lishi_notif_request_review() -> Bool {
+    DispatchQueue.main.async {
+        if let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState == .foregroundActive })
+            ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+            SKStoreReviewController.requestReview(in: scene)
+        }
+    }
+    return true
 }

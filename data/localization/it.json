@@ -743,6 +743,10 @@
     "standing_div_jade_short": "Giada",
     "standing_div_grandmaster": "Lega Gran Maestro",
     "standing_div_grandmaster_short": "Maestro",
-    "standing_offline_note": "Leghe offline · Classifica basata su riferimenti Armonia senza account"
+    "standing_offline_note": "Leghe offline · Classifica basata su riferimenti Armonia senza account",
+    "ftue_guide_match": "Tocca due tessere libere identiche per rimuoverle tramite il vassoio.",
+    "ftue_guide_rules": "Una tessera è libera se non ha nulla sopra e ha un lato aperto. Il vassoio ha 4 posti.",
+    "next_discovery_one_away": "Ancora 1 Luce per svelare: {name}!",
+    "notif_lights_close_body": "Basta un'ultima partita rilassante per svelare una nuova scoperta nel giardino."
   }
 }

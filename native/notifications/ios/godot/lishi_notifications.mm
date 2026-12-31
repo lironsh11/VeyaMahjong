@@ -9,6 +9,7 @@ void lishi_notif_set_permission_callback(lishi_notif_callback cb);
 void lishi_notif_request_permission(void);
 void lishi_notif_schedule(int32_t id, const char *tag, int32_t delay_sec, const char *title, const char *body);
 void lishi_notif_cancel_all(void);
+bool lishi_notif_request_review(void);
 }
 
 LiShiNotifications *LiShiNotifications::singleton = nullptr;
@@ -29,6 +30,7 @@ void LiShiNotifications::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("request_permission"), &LiShiNotifications::request_permission);
 	ClassDB::bind_method(D_METHOD("schedule", "id", "tag", "delay_sec", "title", "body"), &LiShiNotifications::schedule);
 	ClassDB::bind_method(D_METHOD("cancel_all"), &LiShiNotifications::cancel_all);
+	ClassDB::bind_method(D_METHOD("request_review"), &LiShiNotifications::request_review);
 
 	ADD_SIGNAL(MethodInfo("permission_result", PropertyInfo(Variant::BOOL, "granted")));
 }
@@ -43,6 +45,10 @@ void LiShiNotifications::schedule(int64_t p_id, const String &p_tag, int64_t p_d
 
 void LiShiNotifications::cancel_all() {
 	lishi_notif_cancel_all();
+}
+
+bool LiShiNotifications::request_review() {
+	return lishi_notif_request_review();
 }
 
 LiShiNotifications::LiShiNotifications() {
